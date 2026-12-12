@@ -21,12 +21,11 @@ typst compile example.typ
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=mono example.typ mono.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
-typst compile --root . examples/custom.typ custom.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
 
-Edit the resume in [template/content.typ](template/content.typ) and choose a theme in [template/main.typ](template/main.typ). The command-line option `--input theme=…` takes precedence. Run `typst watch example.typ` for a live preview. The [custom theme example](examples/custom.typ) draws cards around entries using the same data.
+Edit the resume in [template/content.typ](template/content.typ) and choose a theme in [template/main.typ](template/main.typ). The command-line option `--input theme=…` takes precedence. Run `typst watch example.typ` for a live preview.
 
 The [entry examples](examples/entries.typ) show how a design student can group projects under an internship, link to a portfolio project, and mention an award alongside the work that earned it. You can copy any individual `#entry(...)` into your resume.
 
@@ -195,20 +194,18 @@ Explicit settings in `resume(...)` override the theme. For example, `resume(them
 
 ### Write your own theme
 
-Pass a dictionary to `theme`. The `base` key selects a built-in theme and defaults to `"classic"`. Explicit arguments to `resume` take precedence over the dictionary, which overrides the base theme. You can save your dictionary in `my-theme.typ` and import it with `#import "my-theme.typ": cards` without editing the package.
+Pass a dictionary to `theme`. The `base` key selects a built-in theme and defaults to `"classic"`. Explicit arguments to `resume` take precedence over the dictionary, which overrides the base theme. You can save your dictionary in `my-theme.typ` and import it with `#import "my-theme.typ": custom` without editing the package.
+
+This example keeps the Mono layout and sets entry titles in blue.
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let cards = (
-  base: "mono", accent: rgb("#6b3885"),
-  entry: (t, job) => block(
-    width: 100%, inset: 0.85em, fill: t.accent.lighten(96%),
-    stroke: (left: 2pt + t.accent),
-    (t.base.entry)(t, job),
-  ),
+#let custom = (
+  base: "mono",
+  entry: (t, job) => (t.base.entry)(t, (..job, title: text(fill: rgb("#23558a"), job.title))),
 )
-#let (doc, entry, ..) = resume(theme: cards)
+#let (doc, entry, ..) = resume(theme: custom)
 #show: doc
 = Experience
 #entry(title: [Example Tech], subtitle: [Engineer], period: [2021 – Present])

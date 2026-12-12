@@ -21,12 +21,11 @@ typst compile example.typ
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=mono example.typ mono.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
-typst compile --root . examples/custom.typ custom.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
 
-在 [template/content.typ](template/content.typ) 编辑简历，在 [template/main.typ](template/main.typ) 选择主题。编译时的 `--input theme=…` 参数优先。用 `typst watch example.typ` 实时预览。[自定义主题示例](examples/custom.typ) 读取同一份数据，把经历排成卡片。
+在 [template/content.typ](template/content.typ) 编辑简历，在 [template/main.typ](template/main.typ) 选择主题。编译时的 `--input theme=…` 参数优先。用 `typst watch example.typ` 实时预览。
 
 [条目示例](examples/entries.typ) 展示了设计专业学生如何整理实习与项目经历、添加作品链接、把奖项写进对应项目。可以单独复制其中任意一条 `#entry(...)`。
 
@@ -195,20 +194,18 @@ typst compile --package-path build ../my-resume/main.typ
 
 ### 编写自己的主题
 
-`theme` 也接受字典。`base` 选择基础主题，默认是 `"classic"`。优先级从高到低为 `resume` 的显式参数、主题字典、基础主题。可以把字典单独保存在 `my-theme.typ`，用 `#import "my-theme.typ": cards` 导入，无需修改包源码。
+`theme` 也接受字典。`base` 选择基础主题，默认是 `"classic"`。优先级从高到低为 `resume` 的显式参数、主题字典、基础主题。可以把字典单独保存在 `my-theme.typ`，用 `#import "my-theme.typ": custom` 导入，无需修改包源码。
+
+下面的示例沿用黑白主题的排版，将经历标题改为蓝色。
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let cards = (
-  base: "mono", accent: rgb("#6b3885"),
-  entry: (t, job) => block(
-    width: 100%, inset: 0.85em, fill: t.accent.lighten(96%),
-    stroke: (left: 2pt + t.accent),
-    (t.base.entry)(t, job),
-  ),
+#let custom = (
+  base: "mono",
+  entry: (t, job) => (t.base.entry)(t, (..job, title: text(fill: rgb("#23558a"), job.title))),
 )
-#let (doc, entry, ..) = resume(theme: cards)
+#let (doc, entry, ..) = resume(theme: custom)
 #show: doc
 = 工作经历
 #entry(title: [某科技公司], subtitle: [工程师], period: [2021 – 至今])

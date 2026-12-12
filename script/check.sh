@@ -7,7 +7,6 @@ fail() { echo "检查失败：$*" >&2; exit 1; }
 
 typst --version
 typst compile --root . examples/minimal.typ "$tmp/minimal.pdf"
-typst compile --root . examples/custom.typ "$tmp/custom-example.pdf"
 for test in classic custom sidebar; do
   typst compile --root . "tests/$test.typ" "$tmp/$test.pdf"
 done
