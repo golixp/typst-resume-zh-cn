@@ -1,8 +1,9 @@
 #import "../lib.typ": resume, timeline, compact
 
-// 将 timeline 改成 compact，日期会移到标题右侧，正文保持不变。
+// 将默认值 "timeline" 改成 "compact"，或编译时传入 --input layout=compact。
+#let layouts = (timeline: timeline, compact: compact)
 #let (doc, header, entry, skills, ..) = resume(
-  layout: timeline,
+  layout: layouts.at(sys.inputs.at("layout", default: "timeline")),
   accent: rgb("#15556b"),
 )
 #show: doc
