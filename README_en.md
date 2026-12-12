@@ -110,7 +110,9 @@ The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you
 
 Use `details` for short phrases such as years of experience, location, and availability. Each item can be a string or Typst content. These appear below your name and role. For a single item, use `details: ([Beijing],)`. You choose whether to include personal information such as age or gender.
 
-Use `contacts` for phone numbers, email addresses, and websites. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. Contacts move below the personal details if there are more than four or if the groups cannot fit side by side. For long URLs, use a short label for `content` and keep the full URL in `link`.
+Use `contacts` for phone numbers, email addresses, and websites. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. For long URLs, use a short label for `content` and keep the full URL in `link`.
+
+Classic arranges four contacts in two columns on the right, switching to one column if space is tight. If the contacts still don't fit or there are more than four, they move below the personal details.
 
 To include a photo, pass `photo: path("photo.jpg")` to `header`. Typst resolves the path relative to the file that calls `path`. The photo fills the column set by `photo-width`, which defaults to `2.5cm`. You can also pass Typst content for a custom crop or border.
 

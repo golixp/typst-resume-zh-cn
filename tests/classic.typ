@@ -4,7 +4,20 @@
 #let (doc, header, entry, skills) = resume(accent: accent, icons: none)
 #show: doc
 
-#header("林青", contacts: ((icon: "email", content: "lin@example.org"),))
+// 空间充足时保留两列，有照片且宽度不足时改用右侧单列。
+#header("林青", contacts: ([#box[邮箱]<left>], [#box[电话]<right>], [主页], [作品集]))
+#header(
+  "林青",
+  role: [交互设计师],
+  details: ([#box(width: 6cm)[上海 · 两周内到岗]<details>],),
+  contacts: (
+    (icon: "email", content: [#box(width: 4cm, "lin@example.org")<email>]),
+    [#box(width: 4cm)[138-0000-0000]<phone>],
+    [个人主页],
+    [#box[作品集]<portfolio>],
+  ),
+  photo: rect(width: 100%, height: 3.5cm),
+)
 
 = 工作与项目经历
 
@@ -36,6 +49,12 @@
 
 #context {
   let pos = label => locate(label).position()
+  assert.eq(pos(<left>).y, pos(<right>).y)
+  assert(pos(<left>).x < pos(<right>).x)
+  assert(pos(<email>).x >= pos(<details>).x + 6cm)
+  assert.eq(pos(<phone>).x, pos(<email>).x)
+  assert.eq(pos(<portfolio>).x, pos(<email>).x)
+  assert(pos(<email>).y < pos(<phone>).y and pos(<phone>).y < pos(<portfolio>).y)
   let main = pos(<title>).x
   assert(pos(<date>).x < main and pos(<short>).x < main)
   assert(pos(<short>).y > pos(<date>).y)

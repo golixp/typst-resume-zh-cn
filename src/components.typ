@@ -26,19 +26,24 @@
   if contacts.len() == 0 { return identity }
   let items = contacts.map(item => _contact(theme, item))
   let contact-text = text.with(size: 0.94em, fill: theme.secondary)
-  let group = contact-text(grid(
-    columns: if items.len() <= 3 { (auto,) } else { (auto, auto) },
-    column-gutter: theme.header.contact-columns, row-gutter: theme.spacing * theme.header.contact-rows,
-    ..items,
-  ))
+  // 墨青主题的四项联系方式优先排成两列。照片或补充信息占用较多宽度时再试单列。
+  let choices = if items.len() < 4 { (1,) }
+    else if items.len() > 4 { () }
+    else if theme.name == "classic" { (2, 1) }
+    else { (2,) }
   layout(region => {
-    if items.len() <= 4 and measure(identity).width + measure(group).width + 2em.to-absolute() <= region.width {
-      grid(columns: (1fr, auto), align: horizon, column-gutter: 2em, identity, group)
-    } else {
-      identity
-      v(theme.spacing, weak: true)
-      contact-text(items.join(h(1.2em, weak: true)))
+    for columns in choices {
+      let group = contact-text(grid(
+        columns: columns, column-gutter: theme.header.contact-columns,
+        row-gutter: theme.spacing * theme.header.contact-rows, ..items,
+      ))
+      if measure(identity).width + measure(group).width + 2em.to-absolute() <= region.width {
+        return grid(columns: (1fr, auto), align: horizon, column-gutter: 2em, identity, group)
+      }
     }
+    identity
+    v(theme.spacing, weak: true)
+    contact-text(items.join(h(1.2em, weak: true)))
   })
 }
 
