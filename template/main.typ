@@ -2,7 +2,7 @@
 
 // 将默认值 "timeline" 改成 "compact"，或编译时传入 --input layout=compact。
 #let layouts = (timeline: timeline, compact: compact)
-#let (doc, header, entry, skills, ..) = resume(
+#let (doc, header, entry, skills) = resume(
   layout: layouts.at(sys.inputs.at("layout", default: "timeline")),
 )
 #show: doc
@@ -22,7 +22,7 @@
 
 = 个人总结
 
-专注交易系统和分布式任务调度，熟悉 Go、Python 与 Kubernetes。曾带领 5 人团队拆分订单服务，负责从接口设计、数据迁移到上线监控的全过程。
+专注交易系统和分布式任务调度。曾带领 5 人团队拆分订单服务，负责接口设计、数据迁移和上线监控。
 
 = 工作经历
 
@@ -31,11 +31,10 @@
   subtitle: [高级后端工程师],
   location: [北京],
   period: [2021.06 – 至今],
-  tags: ("Go", "Python", "Kubernetes", "PostgreSQL"),
   body: [
     - 负责日均百万级订单的交易系统，设计支付回调的幂等处理与异常补偿机制。
     - 将单体应用拆分为 15 个服务，按业务域分批迁移流量，支持各模块独立发布。
-    - 调整订单表索引和查询策略，将核心接口响应时间从 200 ms 降至 *50 ms*。
+    - 优化 PostgreSQL 订单表索引，将核心接口响应时间从 200 ms 降至 *50 ms*。
   ],
 )
 
@@ -44,10 +43,9 @@
   subtitle: [后端开发工程师],
   location: [上海],
   period: [2019.07 – 2021.05],
-  tags: ("Java", "Spring Boot", "MySQL", "Redis"),
   body: [
     - 开发电商平台的订单和支付模块，补充订单状态流转的自动化测试。
-    - 通过库存预扣和请求排队，支持限时抢购期间每秒 *10 万次* 请求。
+    - 用 Redis 预扣库存并将请求排队，支持限时抢购期间每秒 *10 万次* 请求。
   ],
 )
 
@@ -79,7 +77,7 @@
 
 = 专业技能
 
-#skills([编程语言], ((name: "Go", level: [精通]), (name: "Python", level: [熟练]), "Java", "TypeScript"))
+#skills([编程语言], ("Go", "Python", "Java", "TypeScript"))
 #skills([后端技术], ("Gin", "FastAPI", "Spring Boot", "gRPC", "GraphQL"))
 #skills([数据存储], ("PostgreSQL", "MySQL", "Redis", "MongoDB", "ClickHouse"))
 #skills([运维与监控], ("Docker", "Kubernetes", "Prometheus", "Grafana", "Helm"))

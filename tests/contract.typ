@@ -1,11 +1,12 @@
-#import "../lib.typ": resume, compact, timeline
+#import "../lib.typ": resume, compact
 
-#let (doc, header, entry, tags, skills, icon) = resume(
+#let components = resume(
   layout: compact, icons: none, accent: red, secondary: navy,
-  font: "Libertinus Serif", mono: "DejaVu Sans Mono",
+  font: "Libertinus Serif",
   margin: 1cm, size: 11pt, leading: 0.77em, spacing: 0.94em, justify: true,
 )
-#let (icon: builtin, ..) = resume()
+#assert.eq(components.keys().sorted(), ("doc", "entry", "header", "skills"))
+#let (doc, header, entry, skills) = components
 #let (header: alternate, ..) = resume(display-font: "DejaVu Sans Mono")
 #show: doc
 
@@ -17,22 +18,25 @@
   assert.eq(par.leading, 0.77em)
   assert.eq(par.spacing, 0.94em)
   assert.eq(par.justify, true)
-  for name in (
-    "phone", "email", "location", "link", "website", "github",
-    "code", "calendar", "work", "graduation", "project", "award",
-  ) {
-    assert.eq(measure([#builtin(name, color: red, size: 12pt)]).width, 12pt)
-  }
-  assert.eq(measure([#icon("email")]).width, 0pt)
 }
 
 // 自定义正文字体默认延伸到姓名，也可单独覆盖标题字体。
 #header([#context assert.eq(text.font, "libertinus serif")Alex])
-#alternate([#context assert.eq(text.font, "dejavu sans mono")Alex])
+#let common = ("phone", "email", "location", "link", "website", "github")
+#let contact(name) = (icon: name, content: name)
+#alternate([#context assert.eq(text.font, "dejavu sans mono")Alex], contacts: common.map(contact))
 #header("Alex", role: [Engineer], photo: rect(width: 100%, height: 2cm), contacts: (
   [Shanghai],
   (icon: "email", content: [Email], link: "mailto:alex@example.org"),
 ))
+
+// 只有内置图标生成图片。关闭图标后联系方式和链接仍然可用。
+#if sys.inputs.at("nerd", default: "false") == "true" {
+  let (header, ..) = resume(icons: "nerd")
+  let extra = ("gitlab", "linkedin", "twitter", "blog", "wechat", "qq", "zhihu", "weibo")
+  header("Alex", contacts: (common + extra).map(contact))
+}
+#context assert.eq(query(image).len(), common.len())
 
 = Experience
 
@@ -44,15 +48,15 @@
 ])
 #context assert.eq(text.size, 11pt)
 #let jobs = (
-  (title: [Team A], period: [2021–2023], layout: timeline.with(width: 3cm)),
+  (title: [Team A], period: [2021–2023]),
   (
     title: [Team B], period: [2023–], subtitle: [Engineer], location: [Shanghai],
     link: "https://example.org", tags: ("Rust", [Go]), body: [Built *tools*.],
   ),
 )
 #for job in jobs { entry(..job) }
-#tags(("Git", [Linux]))
-#skills("Tools", ("Git", [Linux], (name: "Rust", icon: "code", level: "B2")))
+#skills("Tools", ("Git", [*Linux*]))
+#skills("Languages", ("English (B2)", [French]), width: 3cm)
 
 #context {
   assert.eq(query(heading.where(level: 1)).len(), 1)

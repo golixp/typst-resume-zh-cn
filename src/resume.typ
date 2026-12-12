@@ -9,7 +9,6 @@
   secondary: rgb("#526371"),
   font: auto,
   display-font: auto,
-  mono: ("Noto Sans Mono", "Noto Sans CJK SC"),
   size: 10.5pt,
   margin: (x: 1.7cm, top: 1.75cm, bottom: 1.4cm),
   leading: 0.79em,
@@ -32,7 +31,6 @@
     display-font: if display-font != auto { display-font }
       else if font == auto { "Noto Serif CJK SC" }
       else { font },
-    mono: mono,
     size: size,
     margin: margin,
     leading: leading,
@@ -45,7 +43,5 @@
     header: components.header.with(theme),
     entry: components.entry.with(theme),
     skills: components.skills.with(theme),
-    tags: components.render-tags.with(theme),
-    icon: components.icon.with(theme),
   )
 }

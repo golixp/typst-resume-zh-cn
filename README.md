@@ -2,7 +2,7 @@
 
 [English](README_en.md) | 中文
 
-用同一份 Typst 正文生成时间轴或紧凑版简历。姓名和章节采用宋体，正文用黑体，日期按等宽数字对齐。内置 12 个矢量图标，无需安装图标字体。
+用同一份 Typst 正文生成时间轴或紧凑版简历。姓名和章节采用宋体，正文用黑体，日期按等宽数字对齐。内置 6 个联系方式图标，无需安装图标字体。
 
 ## 布局预览
 
@@ -39,7 +39,7 @@ typst compile --package-path build ../my-resume/main.typ
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume, timeline, compact
 
-#let (doc, header, entry, skills, ..) = resume(layout: timeline)
+#let (doc, header, entry, skills) = resume(layout: timeline)
 #show: doc
 
 #header(
@@ -57,7 +57,7 @@ typst compile --package-path build ../my-resume/main.typ
   title: [某科技公司],
   subtitle: [高级后端工程师],
   period: [2021.06 – 至今],
-  tags: ("Go", "PostgreSQL"),
+  tags: ("PostgreSQL", "Redis"),
   body: [
     - 优化订单查询，将接口响应时间从 200 ms 降至 *50 ms*。
     - 负责交易系统的服务拆分和数据迁移。
@@ -66,41 +66,46 @@ typst compile --package-path build ../my-resume/main.typ
 
 = 专业技能
 
-#skills([编程语言], ((name: "Go", level: [精通]), "Python", "Java"))
+#skills([编程语言], ("Go（熟练）", "Python", "Java"))
 ```
 
 默认字体为 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC。若只安装了黑体，可在 `resume(...)` 中加入 `display-font: "Noto Sans CJK SC"`。
 
-把 `layout: timeline` 换成 `layout: compact` 即可将日期移到右侧。使用 `timeline.with(width: 22%)` 或 `timeline.with(width: 3.5cm)` 调整时间栏。单条记录也能指定 `layout`。
+在 `resume(...)` 中统一设置布局。把 `layout: timeline` 换成 `layout: compact` 即可将日期移到右侧。使用 `timeline.with(width: 22%)` 或 `timeline.with(width: 3.5cm)` 调整时间栏。
 
 ## 组件与配置
 
-`resume(...)` 返回已绑定同一主题的六个函数，按需解构即可。`#show: doc` 应放在简历正文之前。
+`resume(...)` 返回共享同一主题的四个函数，按需解构即可。`#show: doc` 应放在简历正文之前。
 
 | 函数 | 用法 |
 | --- | --- |
-| `doc` | 设置 A4 页面、正文、代码、列表、链接和原生一级标题的样式。可在后面添加局部 `set` 或 `show` 规则。 |
+| `doc` | 设置 A4 页面、正文、列表、链接和原生一级标题的样式。可在后面添加局部 `set` 或 `show` 规则。 |
 | `header(name)` | 可选 `role`、`contacts`、`photo` 和 `photo-width`。联系方式接受普通内容或带 `content` 的记录，`icon` 和 `link` 可省略。 |
-| `entry(title: …)` | 仅标题必填。可选 `subtitle`、`period`、`location`、`link`、`tags`、`body` 和 `layout`。无日期时使用整行。 |
-| `skills(category, items)` | 接受字符串、Typst 内容及含 `name` 的记录。`level` 和 `icon` 跟随各自的技能，`width` 控制分类列宽。 |
-| `tags(items)` | 显示可换行的标签组。单个标签写成 `("Go",)`。 |
-| `icon(name)` | 插入图标。可指定 `color` 和 `size`。 |
+| `entry(title: …)` | 仅标题必填。可选 `subtitle`、`period`、`location`、`link`、`tags` 和 `body`。无日期时使用整行。单个标签写成 `tags: ("Go",)`。 |
+| `skills(category, items)` | 每项写成字符串或 Typst 内容。熟练度可直接写进名称，如 `[英语（C1）]`。`width` 控制分类列宽。 |
 
 照片由用户文档加载。在 `header` 中传入 `photo: image("photo.jpg", width: 100%)`，并按需设置 `photo-width: 2.5cm`。文件路径相对于调用 `image` 的文件。联系方式多于四项，或与姓名并排时宽度不够，模板会把联系方式移到姓名和职位下方。列宽较小时，长网址可用简短的 `content` 配合完整的 `link`。
+
+### 联系方式图标
+
+在 `resume(...)` 中选择图标模式，在 `header` 的 `contacts` 中填写图标名。
+
+- 默认的 `icons: "builtin"` 支持 `phone`、`email`、`location`、`link`、`website` 和 `github`。其中 `github` 使用分支图案。
+- `icons: "nerd"` 还支持 `wechat`、`qq`、`zhihu`、`weibo`、`gitlab`、`linkedin`、`twitter` 和 `blog`。此模式需要自行安装 Symbols Nerd Font，包内只保存字符映射。
+- `icons: none` 隐藏图标和条目标题旁的箭头，保留文字与链接。
 
 ### 默认主题
 
 | 参数 | 默认值 |
 | --- | --- |
 | `layout` | `timeline` |
-| `accent`、`secondary` | `rgb("#106562")`、`rgb("#526371")` |
+| `accent` | `rgb("#106562")` |
+| `font` | Noto Sans，中文回退到 Noto Sans CJK SC |
 | `display-font` | 姓名和一级标题默认使用 Noto Serif CJK SC。只指定 `font` 时，标题跟随正文字体。 |
-| `font`、`mono` | Noto Sans、Noto Sans Mono，中文均回退到 Noto Sans CJK SC |
 | `size`、`leading`、`spacing` | `10.5pt`、`0.79em`、`0.95em`，分别控制字号、行间距、段落与组件间距 |
-| `margin`、`justify` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)`、`false` |
-| `icons` | `"builtin"`。传入 `none` 关闭图标，或安装 Symbols Nerd Font 后使用 `"nerd"`。 |
+| `margin` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)` |
 
-内置名称有 `phone`、`email`、`location`、`link`、`website`、`github`、`code`、`calendar`、`work`、`graduation`、`project`、`award`。`github` 使用分支图案。`"nerd"` 模式还支持 `go`、`rust`、`docker` 等扩展名称。
+如需微调，可用 `secondary` 修改次要文字颜色（默认 `rgb("#526371")`），用 `justify: true` 开启正文两端对齐。
 
 ### 批量生成
 
@@ -137,7 +142,8 @@ typst compile --package-path build ../my-resume/main.typ
 | `section-header`、`summary-paragraph`、`summary-list` | 原生标题 `= 工作经历`、段落和列表 |
 | `work-item`、`education-item`、`project-item`、`award-item` | `entry` 的 `title` 表示公司、学校、项目或奖项，`subtitle` 放职位或专业，`tech-stack` 改为 `tags`，描述、职责和成果放进 `body` |
 | `work-list`、`education-list`、`project-list`、`award-list` | 将记录字段改为新名称，使用 `#for item in items { entry(..item) }` |
-| `skill-category`、`skill-list`、`skill-cloud` | `skills` 或 `tags`。图标和级别写进同一条技能记录。 |
+| `skill-category`、`skill-list`、`skill-cloud` | 用 `skills` 分类列出技能，级别随名称填写。某段经历用到的技术可放进 `entry` 的 `tags`。 |
+| `icon`、`icon-label`、`tech-icon` | 联系方式图标改用 `contacts` 中的 `icon` 字段，章节和技能直接写文字。 |
 | `two-col`、`three-col`、卡片和间距辅助函数 | 使用原生 `grid`、`block`、`box`、`v` 和 `h` |
 
 ## 开发与验证

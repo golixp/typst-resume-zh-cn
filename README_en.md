@@ -2,7 +2,7 @@
 
 English | [中文](README.md)
 
-Write your resume once and switch between timeline and compact layouts. Serif headings contrast with sans-serif body text, and tabular numerals keep dates aligned. The template includes 12 vector icons that work without an icon font.
+Write your resume once and switch between timeline and compact layouts. Serif headings contrast with sans-serif body text, and tabular numerals keep dates aligned. The template includes six contact icons that work without an icon font.
 
 ## Layout previews
 
@@ -39,7 +39,7 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume, timeline, compact
 
-#let (doc, header, entry, skills, ..) = resume(layout: timeline)
+#let (doc, header, entry, skills) = resume(layout: timeline)
 #show: doc
 
 #header(
@@ -57,7 +57,7 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
   title: [Example Tech],
   subtitle: [Senior Backend Engineer],
   period: [Jun 2021 – Present],
-  tags: ("Go", "PostgreSQL"),
+  tags: ("PostgreSQL", "Redis"),
   body: [
     - Optimized order queries to cut API response time from 200 ms to *50 ms*.
     - Split the transaction system into services and migrated the data.
@@ -66,41 +66,46 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
 
 = Skills
 
-#skills([Languages], ((name: "Go", level: [Expert]), "Python", "Java"))
+#skills([Languages], ("Go (advanced)", "Python", "Java"))
 ```
 
 The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
 
-Change `layout: timeline` to `layout: compact` to move dates to the right. To resize the date column, use `timeline.with(width: 22%)` or `timeline.with(width: 3.5cm)`. You can also set `layout` on individual entries.
+Choose the layout for the whole resume in `resume(...)`. Change `layout: timeline` to `layout: compact` to move dates to the right. To resize the date column, use `timeline.with(width: 22%)` or `timeline.with(width: 3.5cm)`.
 
 ## Components and configuration
 
-`resume(...)` returns six functions that share a theme. Destructure the ones you need and place `#show: doc` before the resume content.
+`resume(...)` returns four functions that share a theme. Destructure the ones you need and place `#show: doc` before the resume content.
 
 | Function | Usage |
 | --- | --- |
-| `doc` | Sets up A4 pages and styles body text, code, lists, links, and native level-one headings. Add local `set` or `show` rules afterward to override the defaults. |
+| `doc` | Sets up A4 pages and styles body text, lists, links, and native level-one headings. Add local `set` or `show` rules afterward to override the defaults. |
 | `header(name)` | Accepts optional `role`, `contacts`, `photo`, and `photo-width`. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. |
-| `entry(title: …)` | Only `title` is required. Optional fields include `subtitle`, `period`, `location`, `link`, `tags`, `body`, and `layout`. Omit `period` to use the full width. |
-| `skills(category, items)` | Mix strings, Typst content, and dictionaries with a `name` field. Each skill can have its own `level` and `icon`. Set `width` to resize the category column. |
-| `tags(items)` | Renders tags that wrap across lines. For a single tag, use `("Go",)`. |
-| `icon(name)` | Inserts an icon with optional `color` and `size`. |
+| `entry(title: …)` | Only `title` is required. Optional fields include `subtitle`, `period`, `location`, `link`, `tags`, and `body`. Omit `period` to use the full width. For one tag, use `tags: ("Go",)`. |
+| `skills(category, items)` | Use strings or Typst content. Include proficiency in the item itself, such as `[English (C1)]`. Set `width` to resize the category column. |
 
 To include a photo, pass `photo: image("photo.jpg", width: 100%)` to `header`. Adjust the column width with `photo-width: 2.5cm`. Typst resolves the path relative to the file that calls `image`. Contacts move below the name and role if there are more than four or if the two groups cannot fit side by side. For long URLs in narrow columns, use a short label for `content` and keep the full URL in `link`.
+
+### Contact icons
+
+Select a mode in `resume(...)` and specify the icon name in each contact in `header`.
+
+- The default `icons: "builtin"` supports `phone`, `email`, `location`, `link`, `website`, and `github`. The GitHub icon depicts a branch.
+- `icons: "nerd"` also supports `wechat`, `qq`, `zhihu`, `weibo`, `gitlab`, `linkedin`, `twitter`, and `blog`. Install Symbols Nerd Font separately. The package stores only the character mappings for this mode.
+- `icons: none` hides the icons and the arrows next to linked titles while keeping all text and links.
 
 ### Default theme
 
 | Parameter | Default |
 | --- | --- |
 | `layout` | `timeline` |
-| `accent`, `secondary` | `rgb("#106562")`, `rgb("#526371")` |
+| `accent` | `rgb("#106562")` |
+| `font` | Noto Sans with Noto Sans CJK SC for Chinese |
 | `display-font` | Noto Serif CJK SC for the name and level-one headings. If you set only `font`, headings use that same font. |
-| `font`, `mono` | Noto Sans and Noto Sans Mono. Both fall back to Noto Sans CJK SC for Chinese text. |
 | `size`, `leading`, `spacing` | `10.5pt` for text size, `0.79em` between lines, and `0.95em` between paragraphs and components |
-| `margin`, `justify` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)`, `false` |
-| `icons` | `"builtin"`. Use `none` to hide icons or install Symbols Nerd Font and use `"nerd"`. |
+| `margin` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)` |
 
-Built-in icons include `phone`, `email`, `location`, `link`, `website`, `github`, `code`, `calendar`, `work`, `graduation`, `project`, and `award`. The `github` icon depicts a branch. The `"nerd"` mode adds names such as `go`, `rust`, and `docker`.
+Use `secondary` to change the secondary text color (default `rgb("#526371")`) and `justify: true` to justify body text.
 
 ### Generating entries from an array
 
@@ -137,7 +142,8 @@ Version 0.2.0 changes the public API. You can keep your current package version 
 | `section-header`, `summary-paragraph`, `summary-list` | Use native headings such as `= Work experience`, paragraphs, and lists. |
 | `work-item`, `education-item`, `project-item`, `award-item` | Use `entry`. Put the company, school, project, or award in `title` and the role or major in `subtitle`. Rename `tech-stack` to `tags`. Move descriptions, responsibilities, and achievements into `body`. |
 | `work-list`, `education-list`, `project-list`, `award-list` | Rename the fields in each dictionary and loop with `#for item in items { entry(..item) }`. |
-| `skill-category`, `skill-list`, `skill-cloud` | Use `skills` or `tags`. Store the icon and proficiency level in the same dictionary as the skill name. |
+| `skill-category`, `skill-list`, `skill-cloud` | Group skills with `skills` and include proficiency in the name. Use the `tags` field of `entry` for technologies used in a specific role or project. |
+| `icon`, `icon-label`, `tech-icon` | Set `icon` on individual contacts in `contacts`. Write headings and skills as text. |
 | `two-col`, `three-col`, card and spacing helpers | Use Typst's built-in `grid`, `block`, `box`, `v`, and `h`. |
 
 ## Development

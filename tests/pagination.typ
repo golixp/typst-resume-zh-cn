@@ -1,6 +1,6 @@
 #import "../lib.typ": resume, timeline, compact
 
-#let layout = if sys.inputs.at("layout") == "timeline" { timeline } else { compact }
+#let layout = if sys.inputs.at("layout") == "timeline" { timeline.with(width: 3cm) } else { compact }
 #let (doc, entry, ..) = resume(layout: layout, margin: 1cm)
 #show: doc
 #set page(width: 12cm, height: 8cm)

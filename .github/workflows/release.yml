@@ -21,7 +21,7 @@ jobs:
       - name: 安装中文和拉丁字体
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-core fonts-noto-cjk fonts-noto-mono
+          sudo apt-get install -y fonts-noto-core fonts-noto-cjk
       # 复制到独立的个人简历仓库时无需同时复制模板测试。
       - name: 验证模板和包
         if: hashFiles('script/check.sh') != ''

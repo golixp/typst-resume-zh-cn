@@ -1,25 +1,13 @@
-#import "icons.typ": render-icon
+#import "icons.typ": contact-icon
 #import "layout.typ": side-width, gutter, body-start
-
-#let icon(theme, name, color: auto, size: 1em) = render-icon(
-  name,
-  mode: theme.icons,
-  color: if color == auto { theme.accent } else { color },
-  size: size,
-)
-
-// 图标和间距同时消失，关闭图标不影响联系方式和技能名称。
-#let _prefix(theme, item) = {
-  let name = item.at("icon", default: none)
-  if theme.icons != none and name != none {
-    icon(theme, name)
-    h(0.35em)
-  }
-}
 
 #let _contact(theme, item) = box({
   if type(item) == dictionary {
-    _prefix(theme, item)
+    let name = item.at("icon", default: none)
+    if theme.icons != none and name != none {
+      contact-icon(name, theme.icons, theme.accent)
+      h(0.35em)
+    }
     let url = item.at("link", default: none)
     if url == none { item.content } else { link(url, item.content) }
   } else {
@@ -78,8 +66,7 @@
   })
 }
 
-#let render-tags(theme, items) = {
-  set par(justify: false)
+#let _tags(theme, items) = {
   items.map(item => box(
     fill: theme.accent.lighten(93%),
     radius: 0.2em,
@@ -98,7 +85,6 @@
   link: none,
   tags: (),
   body: none,
-  layout: auto,
 ) = {
   assert(title != none, message: "entry 缺少 title，请填写条目标题")
   let date = if period != none {
@@ -132,33 +118,24 @@
     }
     if tags.len() > 0 {
       v(theme.spacing * 0.87, weak: true)
-      render-tags(theme, tags)
+      _tags(theme, tags)
     }
   }
-  let render = if layout == auto { theme.layout } else { layout }
   block(
     above: theme.spacing * 1.4,
     below: theme.spacing,
     breakable: true,
-    render(date, label, body, theme),
+    (theme.layout)(date, label, body, theme),
   )
 }
 
-/// 单个技能可以是普通文本、Typst 内容，或包含 name / icon / level 的记录。
+/// 技能直接写成字符串或 Typst 内容，熟练度可随名称一起填写。
 #let skills(theme, category, items, width: side-width) = {
   if items.len() == 0 { return }
-  let row = items.map(item => box({
-    if type(item) == dictionary {
-      _prefix(theme, item)
-      item.name
-      let level = item.at("level", default: none)
-      if level not in (none, "") {
-        text(size: 0.9em, fill: theme.secondary, [（#level）])
-      }
-    } else {
-      item
-    }
-  }))
+  let row = items.map(item => {
+    assert(type(item) in (str, content), message: "请用字符串或 Typst 内容填写技能，例如 [Go（熟练）]")
+    box(item)
+  })
   set par(justify: false)
   block(above: theme.spacing * 0.9, below: theme.spacing * 0.9, grid(
     columns: (width, 1fr),

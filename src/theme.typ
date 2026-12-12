@@ -36,7 +36,6 @@
     body-indent: 0.6em,
     spacing: theme.leading * 0.94,
   )
-  show raw: set text(font: theme.mono)
   show link: set text(fill: theme.accent)
   show heading.where(level: 1): _section.with(theme)
   body
