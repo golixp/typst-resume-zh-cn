@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+export TYPST_FONT_PATHS="$PWD/fonts${TYPST_FONT_PATHS:+:$TYPST_FONT_PATHS}"
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 fail() { echo "检查失败：$*" >&2; exit 1; }
 
 typst --version
+typst fonts --ignore-system-fonts --font-path fonts | grep -Fx 'Google Sans' >/dev/null || fail "无法加载花信主题的 Google Sans 字体"
 typst compile --root . examples/minimal.typ "$tmp/minimal.pdf"
-for test in classic ivory clay custom print sidebar index; do
+for test in classic ivory clay custom print sidebar index bloom; do
   typst compile --root . "tests/$test.typ" "$tmp/$test.pdf"
 done
 nerd=false
@@ -47,7 +49,7 @@ TYP
   # 竖线只在已有的时间轴与行内排版之间比较，其他主题可自行决定。
   case "$theme" in
     classic) timeline=yes ;;
-    ivory|clay|print|sidebar|index) timeline=no ;;
+    ivory|clay|print|sidebar|index|bloom) timeline=no ;;
     *) continue ;;
   esac
   for page in "$tmp/$theme-"*.svg; do

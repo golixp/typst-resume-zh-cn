@@ -19,7 +19,7 @@
   let title = locate(<title>).position()
   assert.eq(date.page, title.page)
   if theme == "classic" { assert(date.x < title.x) }
-  if theme in ("ivory", "clay", "print", "sidebar") { assert(date.x > title.x) }
+  if theme in ("ivory", "clay", "print", "sidebar", "bloom") { assert(date.x > title.x) }
   if theme == "index" {
     assert.eq(date.x, title.x)
     assert(date.y > title.y)

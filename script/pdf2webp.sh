@@ -2,6 +2,7 @@
 # 仅用公开示例更新 GitHub README 中各主题的预览图。
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+export TYPST_FONT_PATHS="$PWD/fonts${TYPST_FONT_PATHS:+:$TYPST_FONT_PATHS}"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT

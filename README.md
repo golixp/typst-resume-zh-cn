@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) |
 
-| 黑白打印 `print` | 技能速览 `sidebar` | 索引 `index` |
-| --- | --- | --- |
-| [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) | [![索引主题](docs/index.webp)](docs/index.webp) |
+| 黑白打印 `print` | 技能速览 `sidebar` | 索引 `index` | 花信 `bloom` |
+| --- | --- | --- | --- |
+| [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) | [![索引主题](docs/index.webp)](docs/index.webp) | [![花信主题](docs/bloom.webp)](docs/bloom.webp) |
 
 ## 从源码运行
 
@@ -27,6 +27,7 @@ typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --input theme=index example.typ index.pdf
+typst compile --font-path fonts --input theme=bloom example.typ bloom.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
@@ -202,6 +203,7 @@ typst compile --package-path build ../my-resume/main.typ
 | `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
 | `"sidebar"` | 右侧等宽日期，空间不足时移到标题下方 | 技能速览。左栏集中展示个人信息和技能，右栏展示经历和成果。项目标题统一用炭黑色，绿色 ↗ 表示整个标题均可点击。 |
 | `"index"` | 职务下方，数字等宽 | 索引。白底、黑灰无衬线字体。左侧列出职务和日期，右侧对齐公司、项目和成果。浅灰圆角底色标记可点击的联系方式。 |
+| `"bloom"` | 右对齐，数字等宽 | 花信。浅蓝页头、彩色章节标记和圆角标签。项目标题统一用深蓝色，蓝色 ↗ 表示整个标题可点击。 |
 
 在 `resume(...)` 中显式指定的参数优先于主题。例如，在白纸上打印时，可以用 `resume(theme: "ivory", background: white)` 去掉底色，保留原有的排版和图形。
 
@@ -211,6 +213,12 @@ typst compile --package-path build ../my-resume/main.typ
 
 - 左栏默认占正文宽度的 23%。把职务填在 `subtitle`，任职时间填在 `period`。短标签排在日期下方，放不下一行或省略正文时，标签移到项目标题下方。项目名称较长时，可以用 `theme: (base: "index", side-width: 21%)` 给右栏多留些空间。
 - 省略日期或版面过窄时，条目使用整行宽度。相邻经历之间的细线在换页时自动隐藏。多页简历在右下角显示当前页和总页数。
+
+### 花信
+
+用 `resume(theme: "bloom", data: data)` 生成参考 Material Design 3 的单栏简历。提供照片后，照片会替换页头插画。章节标记按 `id` 选择，`"skills"` 用新芽，`"education"` 用书页，其他章节用花朵。设置 `icons: none` 可以隐藏插画、标记和箭头，链接仍可点击。
+
+西文和数字优先使用 [Google Sans](https://fonts.google.com/specimen/Google+Sans)，中文使用 Noto Sans CJK SC。从源码编译时，加上 `--font-path fonts` 即可加载仓库中的拉丁字形子集。Typst 包不含字体，使用时可在本机安装 Google Sans，或把字体上传到 Typst 网页项目。缺少 Google Sans 时，西文回退到 Noto Sans。
 
 ### 技能速览
 

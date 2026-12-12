@@ -12,9 +12,9 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 | --- | --- | --- |
 | [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) |
 
-| Black and white `print` | Skills overview `sidebar` | Index `index` |
-| --- | --- | --- |
-| [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) | [![Index theme](docs/index.webp)](docs/index.webp) |
+| Black and white `print` | Skills overview `sidebar` | Index `index` | Bloom `bloom` |
+| --- | --- | --- | --- |
+| [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) | [![Index theme](docs/index.webp)](docs/index.webp) | [![Bloom theme](docs/bloom.webp)](docs/bloom.webp) |
 
 ## From source
 
@@ -27,6 +27,7 @@ typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --input theme=index example.typ index.pdf
+typst compile --font-path fonts --input theme=bloom example.typ bloom.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
@@ -202,6 +203,7 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
 | `"sidebar"` | Monospaced dates on the right, below the title when space is tight | Skills overview. Profile and skills on the left, experience and results on the right. All project titles use charcoal. A green ↗ marks a clickable title. |
 | `"index"` | Tabular digits below the role | Black and gray sans-serif text on white. Roles and dates sit on the left, with employers, projects, and results on the right. Linked contacts have a rounded gray background. |
+| `"bloom"` | Right-aligned, tabular digits | Bloom. A pale blue header, colorful section marks, and rounded tags. All project titles use navy. A blue ↗ marks a clickable title. |
 
 Explicit settings in `resume(...)` override the theme. For example, use `resume(theme: "ivory", background: white)` to print on white paper while keeping the layout and section marks.
 
@@ -211,6 +213,12 @@ Use `resume(theme: "index", data: data)` for a layout inspired by the [OpenAI re
 
 - The left column takes up 23% of the text area. Use `subtitle` for the role and `period` for the dates. Short tags sit below the dates. Tags move below the project title if they need more than one line or the entry has no body. To give long project names more room, try `theme: (base: "index", side-width: 21%)`.
 - Undated entries and entries in narrow spaces use the full width. Fine rules separate consecutive entries on the same page. Multi-page resumes show the current page and total page count at the bottom right.
+
+### Bloom
+
+Use `resume(theme: "bloom", data: data)` for a single-column layout inspired by Material Design 3. A photo replaces the header illustration. Section IDs select the marks. The `"skills"` section uses a sprout, `"education"` an open book, and other sections a flower. Set `icons: none` to hide the illustration, marks, and arrows while keeping the links active.
+
+Bloom pairs [Google Sans](https://fonts.google.com/specimen/Google+Sans) for Latin text and numbers with Noto Sans CJK SC for Chinese. When building from source, use `--font-path fonts` to load the included Latin subset. The Typst package omits the font. Install Google Sans locally or upload it to your Typst web project to match the preview. Otherwise, Latin text falls back to Noto Sans.
 
 ### Skills overview
 

@@ -4,10 +4,12 @@
 #import "themes/print.typ": print
 #import "themes/sidebar.typ": sidebar
 #import "themes/index.typ": index
+#import "themes/bloom.typ": bloom
 
 // 内置主题唯一的注册表。外部主题通过字典传入，无需在此注册。
 #let presets = (
-  classic: classic, ivory: ivory, clay: clay, print: print, sidebar: sidebar, index: index,
+  classic: classic, ivory: ivory, clay: clay, print: print,
+  sidebar: sidebar, index: index, bloom: bloom,
 )
 #let default-theme = "classic"
 
