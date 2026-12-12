@@ -60,7 +60,7 @@ awk '
   }
   FNR == 3 { print "[中文](#zh) | [English](#en)"; next }
   # 包已有 thumbnail.png，仓库内的预览图和开发命令仅供源码读者使用。
-  /^## / { skip = ($0 ~ /^## (布局预览|Layout previews|从源码运行|From source|开发与验证|Development)$/) }
+  /^## / { skip = ($0 ~ /^## (主题预览|Theme previews|从源码运行|From source|开发与验证|Development)$/) }
   !skip
 ' README.md README_en.md > "$pkg/README.md"
 

@@ -2,13 +2,13 @@
 
 English | [中文](README.md)
 
-Write your resume once and switch between timeline and compact layouts. Serif headings contrast with sans-serif body text, and tabular numerals keep dates aligned. The template includes six contact icons that work without an icon font.
+Write your resume once and use `theme` to switch between Classic, Clay, and Mono. Each theme has its own fixed layout. Tabular numerals keep dates aligned. The template includes six contact icons that work without an icon font.
 
-## Layout previews
+## Theme previews
 
-| Timeline · dates on the left | Compact · dates at the top right |
-| --- | --- |
-| [![Timeline resume](docs/timeline.webp)](docs/timeline.webp) | [![Compact resume](docs/compact.webp)](docs/compact.webp) |
+| Teal `classic` | Terracotta `clay` | Black and white `mono` |
+| --- | --- | --- |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) | [![Mono theme](docs/mono.webp)](docs/mono.webp) |
 
 ## From source
 
@@ -16,11 +16,12 @@ Install [Typst](https://typst.app/) 0.14.0 or later, Noto Sans, Noto Sans CJK SC
 
 ```bash
 typst compile example.typ
-typst compile --input layout=compact example.typ compact.pdf
+typst compile --input theme=clay example.typ clay.pdf
+typst compile --input theme=mono example.typ mono.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 ```
 
-Edit [template/main.typ](template/main.typ) to change the full example. [example.typ](example.typ) is the entry point. Run `typst watch example.typ` to preview changes as you work.
+Edit the default `theme` at the top of [template/main.typ](template/main.typ) to change the full example. The command-line option `--input theme=…` takes precedence. [example.typ](example.typ) is the entry point. Run `typst watch example.typ` to preview changes as you work.
 
 To keep your resume separate, copy the [minimal example](examples/minimal.typ) to the repository root and change the import path on the first line to `"lib.typ"`. You can also install the package locally and import `@local/golixp-resume-zh-cn:0.2.0` from a private project. Keep personal details out of any template you plan to publish.
 
@@ -37,9 +38,9 @@ typst compile --package-path build ../my-resume/main.typ
 Once version 0.2.0 is available on Typst Universe, create a project in the [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) or run `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`. You can also paste this example into an existing document.
 
 ```typst
-#import "@preview/golixp-resume-zh-cn:0.2.0": resume, timeline, compact
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let (doc, header, entry, skills) = resume(layout: timeline)
+#let (doc, header, entry, skills) = resume(theme: "classic")
 #show: doc
 
 #header(
@@ -71,8 +72,6 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
 
 The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
 
-Choose the layout for the whole resume in `resume(...)`. Change `layout: timeline` to `layout: compact` to move dates to the right. To resize the date column, use `timeline.with(width: 22%)` or `timeline.with(width: 3.5cm)`.
-
 ## Components and configuration
 
 `resume(...)` returns four functions that share a theme. Destructure the ones you need and place `#show: doc` before the resume content.
@@ -94,11 +93,23 @@ Select a mode in `resume(...)` and specify the icon name in each contact in `hea
 - `icons: "nerd"` also supports `wechat`, `qq`, `zhihu`, `weibo`, `gitlab`, `linkedin`, `twitter`, and `blog`. Install Symbols Nerd Font separately. The package stores only the character mappings for this mode.
 - `icons: none` hides the icons and the arrows next to linked titles while keeping all text and links.
 
-### Default theme
+### Switching themes
+
+Change `theme` in `resume(...)` to update colors, headings, and date placement while keeping the same content.
+
+| `theme` | Dates | Style |
+| --- | --- | --- |
+| `"classic"` (default) | Timeline on the left | Teal serif headings on white. Section rules align with the body column. |
+| `"clay"` | Right of the title | Inspired by Claude's warm palette, with an ivory background, dark serif headings, terracotta asterisks, and slightly more space between lines and paragraphs. |
+| `"mono"` | Right of the title | Bold sans-serif headings and thin gray rules on white for black-and-white printing. |
+
+Explicit settings in `resume(...)` override the theme. For example, `resume(theme: "clay", background: white)` keeps the Clay headings and accents on white paper.
+
+### Default settings
 
 | Parameter | Default |
 | --- | --- |
-| `layout` | `timeline` |
+| `theme` | `"classic"` |
 | `accent` | `rgb("#106562")` |
 | `font` | Noto Sans with Noto Sans CJK SC for Chinese |
 | `display-font` | Noto Serif CJK SC for the name and level-one headings. If you set only `font`, headings use that same font. |
@@ -109,15 +120,14 @@ Use `secondary` to change the secondary text color (default `rgb("#526371")`) an
 
 ### Generating entries from an array
 
-Store entries in an array so you can filter or sort them before passing each one to `entry`. This example uses the compact layout with a blue accent and sans-serif headings.
+Store entries in an array so you can filter or sort them before passing each one to `entry`. This example gives the Mono theme a blue accent.
 
 ```typst
-#import "@preview/golixp-resume-zh-cn:0.2.0": resume, compact
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
 #let (doc, entry, ..) = resume(
-  layout: compact,
+  theme: "mono",
   accent: rgb("#23558a"),
-  display-font: "Noto Sans CJK SC",
   icons: none,
 )
 #show: doc
@@ -148,7 +158,7 @@ Version 0.2.0 changes the public API. You can keep your current package version 
 
 ## Development
 
-- `bash script/check.sh` compiles both layouts, the minimal example, API and pagination tests, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
+- `bash script/check.sh` checks date placement, pagination, and examples with and without photos for each theme. It also checks the minimal example, the API, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
 - `bash script/pdf2webp.sh` regenerates the preview images from the public example. It requires `cwebp` or ImageMagick.
 - `script/publish.sh` builds a local package. The script rewrites the template import using `typst.toml` and copies only the listed files. Review the sample resume and thumbnail before submitting the package.
 - GitHub Actions runs tests on branch pushes and pull requests. Run `release.yml` manually to download a preview. Pushing a tag publishes the PDF. If you copy the workflow to your own repository, set `TYPST_SOURCE` to your document path without the extension.

@@ -1,18 +1,22 @@
-#import "../lib.typ": resume, compact
+#import "../lib.typ" as api
+#assert.eq(dictionary(api).keys(), ("resume",))
 
-#let components = resume(
-  layout: compact, icons: none, accent: red, secondary: navy,
+#let components = api.resume(
+  theme: "clay", icons: none,
+  accent: red, secondary: navy, background: white,
   font: "Libertinus Serif",
   margin: 1cm, size: 11pt, leading: 0.77em, spacing: 0.94em, justify: true,
 )
 #assert.eq(components.keys().sorted(), ("doc", "entry", "header", "skills"))
 #let (doc, header, entry, skills) = components
-#let (header: alternate, ..) = resume(display-font: "DejaVu Sans Mono")
+#let (header: alternate, ..) = api.resume(theme: "clay", display-font: "DejaVu Sans Mono")
 #show: doc
 
 // 检查排版实际使用的样式，避免只验证传给模板的参数。
 #context {
   assert.eq(page.margin, 1cm)
+  assert.eq(page.fill, white)
+  assert.eq(text.fill, rgb("#37342f"))
   assert.eq(text.size, 11pt)
   assert.eq(text.font, "libertinus serif")
   assert.eq(par.leading, 0.77em)
@@ -21,10 +25,18 @@
 }
 
 // 自定义正文字体默认延伸到姓名，也可单独覆盖标题字体。
-#header([#context assert.eq(text.font, "libertinus serif")Alex])
+#header(
+  [#context assert.eq(text.font, "libertinus serif")Alex],
+  role: [#context assert.eq(text.fill, red)Engineer],
+)
 #let common = ("phone", "email", "location", "link", "website", "github")
 #let contact(name) = (icon: name, content: name)
-#alternate([#context assert.eq(text.font, "dejavu sans mono")Alex], contacts: common.map(contact))
+// 第一份简历的颜色覆盖不能改变下一份简历的同名主题。
+#alternate(
+  [#context assert.eq(text.font, "dejavu sans mono")Alex],
+  role: [#context assert.eq(text.fill, rgb("#ad4e30"))Engineer],
+  contacts: common.map(contact),
+)
 #header("Alex", role: [Engineer], photo: rect(width: 100%, height: 2cm), contacts: (
   [Shanghai],
   (icon: "email", content: [Email], link: "mailto:alex@example.org"),
@@ -32,7 +44,7 @@
 
 // 只有内置图标生成图片。关闭图标后联系方式和链接仍然可用。
 #if sys.inputs.at("nerd", default: "false") == "true" {
-  let (header, ..) = resume(icons: "nerd")
+  let (header, ..) = api.resume(icons: "nerd")
   let extra = ("gitlab", "linkedin", "twitter", "blog", "wechat", "qq", "zhihu", "weibo")
   header("Alex", contacts: (common + extra).map(contact))
 }
@@ -48,7 +60,7 @@
 ])
 #context assert.eq(text.size, 11pt)
 #let jobs = (
-  (title: [Team A], period: [2021–2023]),
+  (title: [Team A], period: [#context assert.eq(text.fill, navy)2021–2023]),
   (
     title: [Team B], period: [2023–], subtitle: [Engineer], location: [Shanghai],
     link: "https://example.org", tags: ("Rust", [Go]), body: [Built *tools*.],

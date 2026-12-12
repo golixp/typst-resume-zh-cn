@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# 仅用公开示例更新 GitHub README 中的两张预览图。
+# 仅用公开示例更新 GitHub README 中各主题的预览图。
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p docs
-for layout in timeline compact; do
-  typst compile --input "layout=$layout" --format png --pages 1 --ppi 144 \
-    example.typ "$tmp/$layout.png"
+for theme in classic clay mono; do
+  typst compile --input "theme=$theme" --format png --pages 1 --ppi 144 \
+    example.typ "$tmp/$theme.png"
   if command -v cwebp >/dev/null; then
-    cwebp -quiet -lossless "$tmp/$layout.png" -o "docs/$layout.webp"
+    cwebp -quiet -lossless "$tmp/$theme.png" -o "docs/$theme.webp"
   else
-    magick "$tmp/$layout.png" -define webp:lossless=true "docs/$layout.webp"
+    magick "$tmp/$theme.png" -define webp:lossless=true "docs/$theme.webp"
   fi
 done

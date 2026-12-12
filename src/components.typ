@@ -1,5 +1,5 @@
 #import "icons.typ": contact-icon
-#import "layout.typ": side-width, gutter, body-start
+#import "layout.typ": side-width, gutter
 
 #let _contact(theme, item) = box({
   if type(item) == dictionary {
@@ -58,11 +58,7 @@
       )
     }
     v(theme.spacing * (if photo == none { 1.45 } else { 0.82 }), weak: true)
-    grid(
-      columns: (body-start, 1fr),
-      line(length: 100%, stroke: 1.35pt + theme.accent),
-      line(length: 100%, stroke: 1.35pt + theme.rule),
-    )
+    (theme.divider)(theme)
   })
 }
 
@@ -125,7 +121,7 @@
     above: theme.spacing * 1.4,
     below: theme.spacing,
     breakable: true,
-    (theme.layout)(date, label, body, theme),
+    (theme.entry)(date, label, body, theme),
   )
 }
 

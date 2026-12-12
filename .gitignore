@@ -11,5 +11,6 @@
 *.jpg
 
 # 公开示例预览
-!docs/timeline.webp
-!docs/compact.webp
+!docs/classic.webp
+!docs/clay.webp
+!docs/mono.webp

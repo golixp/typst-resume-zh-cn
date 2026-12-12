@@ -2,13 +2,13 @@
 
 [English](README_en.md) | 中文
 
-用同一份 Typst 正文生成时间轴或紧凑版简历。姓名和章节采用宋体，正文用黑体，日期按等宽数字对齐。内置 6 个联系方式图标，无需安装图标字体。
+同一份 Typst 简历，用 `theme` 切换墨青、陶土或黑白主题。每个主题自带固定排版。日期按等宽数字对齐，内置 6 个联系方式图标，无需安装图标字体。
 
-## 布局预览
+## 主题预览
 
-| 时间轴 · 日期在左侧 | 紧凑版 · 日期在右上角 |
-| --- | --- |
-| [![时间轴简历](docs/timeline.webp)](docs/timeline.webp) | [![紧凑版简历](docs/compact.webp)](docs/compact.webp) |
+| 墨青 `classic` | 陶土 `clay` | 黑白 `mono` |
+| --- | --- | --- |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) | [![黑白主题](docs/mono.webp)](docs/mono.webp) |
 
 ## 从源码运行
 
@@ -16,11 +16,12 @@
 
 ```bash
 typst compile example.typ
-typst compile --input layout=compact example.typ compact.pdf
+typst compile --input theme=clay example.typ clay.pdf
+typst compile --input theme=mono example.typ mono.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 ```
 
-完整示例只维护在 [template/main.typ](template/main.typ)。[example.typ](example.typ) 是编译入口。开发时用 `typst watch example.typ` 实时预览。
+完整示例只维护在 [template/main.typ](template/main.typ)。可在文件开头修改 `theme` 的默认值，编译时的 `--input theme=…` 参数优先。[example.typ](example.typ) 是编译入口。开发时用 `typst watch example.typ` 实时预览。
 
 想单独维护自己的简历，可以把 [最小示例](examples/minimal.typ) 复制到仓库根目录，首行的路径改为 `"lib.typ"`。也可以在私有项目中安装本地包，使用 `@local/golixp-resume-zh-cn:0.2.0` 导入。不要把个人资料写入准备公开发布的模板。
 
@@ -37,9 +38,9 @@ typst compile --package-path build ../my-resume/main.typ
 对应版本上架后，可在 [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) 新建项目，或运行 `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`。也可以在现有文档中直接使用下面的代码。
 
 ```typst
-#import "@preview/golixp-resume-zh-cn:0.2.0": resume, timeline, compact
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let (doc, header, entry, skills) = resume(layout: timeline)
+#let (doc, header, entry, skills) = resume(theme: "classic")
 #show: doc
 
 #header(
@@ -71,8 +72,6 @@ typst compile --package-path build ../my-resume/main.typ
 
 默认字体为 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC。若只安装了黑体，可在 `resume(...)` 中加入 `display-font: "Noto Sans CJK SC"`。
 
-在 `resume(...)` 中统一设置布局。把 `layout: timeline` 换成 `layout: compact` 即可将日期移到右侧。使用 `timeline.with(width: 22%)` 或 `timeline.with(width: 3.5cm)` 调整时间栏。
-
 ## 组件与配置
 
 `resume(...)` 返回共享同一主题的四个函数，按需解构即可。`#show: doc` 应放在简历正文之前。
@@ -94,11 +93,23 @@ typst compile --package-path build ../my-resume/main.typ
 - `icons: "nerd"` 还支持 `wechat`、`qq`、`zhihu`、`weibo`、`gitlab`、`linkedin`、`twitter` 和 `blog`。此模式需要自行安装 Symbols Nerd Font，包内只保存字符映射。
 - `icons: none` 隐藏图标和条目标题旁的箭头，保留文字与链接。
 
-### 默认主题
+### 主题切换
+
+在 `resume(...)` 中修改 `theme` 即可切换整份简历的配色、标题和日期位置，正文无需改动。
+
+| `theme` | 日期位置 | 样式 |
+| --- | --- | --- |
+| `"classic"`（默认） | 左侧时间轴 | 白底、墨青色宋体标题，章节横线与正文列对齐。 |
+| `"clay"` | 标题右侧 | 灵感来自 Claude 页面。暖白底、深色宋体标题、陶土色星号，行距和段间距略宽。 |
+| `"mono"` | 标题右侧 | 白底、黑体标题、灰色细分隔线，适合黑白打印。 |
+
+在 `resume(...)` 中显式指定的参数优先于主题。例如，打印陶土版时可用 `resume(theme: "clay", background: white)` 去掉暖白底色，保留标题和强调色。
+
+### 默认配置
 
 | 参数 | 默认值 |
 | --- | --- |
-| `layout` | `timeline` |
+| `theme` | `"classic"` |
 | `accent` | `rgb("#106562")` |
 | `font` | Noto Sans，中文回退到 Noto Sans CJK SC |
 | `display-font` | 姓名和一级标题默认使用 Noto Serif CJK SC。只指定 `font` 时，标题跟随正文字体。 |
@@ -109,15 +120,14 @@ typst compile --package-path build ../my-resume/main.typ
 
 ### 批量生成
 
-用数组保存多条记录，筛选或排序后交给同一个 `entry`。下面的例子把紧凑版改成蓝色主题，并使用黑体标题。
+用数组保存多条记录，筛选或排序后交给同一个 `entry`。下面的例子基于黑白主题，将强调色改为蓝色。
 
 ```typst
-#import "@preview/golixp-resume-zh-cn:0.2.0": resume, compact
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
 #let (doc, entry, ..) = resume(
-  layout: compact,
+  theme: "mono",
   accent: rgb("#23558a"),
-  display-font: "Noto Sans CJK SC",
   icons: none,
 )
 #show: doc
@@ -148,7 +158,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 ## 开发与验证
 
-- `bash script/check.sh` 编译两种布局、最小示例、接口与跨页用例、打包模板和两份 README 的代码块。临时目录会自动清理。
+- `bash script/check.sh` 检查三种主题的有无照片示例、日期位置和跨页排版，也会验证最小示例、组件接口、打包模板和两份 README 的代码块。临时目录会自动清理。
 - `bash script/pdf2webp.sh` 从公开示例重新生成预览图，需要 `cwebp` 或 ImageMagick。
 - `script/publish.sh` 仅在本地生成包。打包时根据 `typst.toml` 替换模板导入，只复制清单内的文件。提交前仍应核对示例正文和缩略图。
 - GitHub Actions 在分支推送和 PR 时执行测试。手动运行 `release.yml` 可下载预览，推送标签会发布 PDF。复制该工作流到自己的仓库时，可修改 `TYPST_SOURCE`，路径不含扩展名。

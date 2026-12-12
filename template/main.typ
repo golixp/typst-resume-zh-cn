@@ -1,9 +1,8 @@
-#import "../lib.typ": resume, timeline, compact
+#import "../lib.typ": resume
 
-// 将默认值 "timeline" 改成 "compact"，或编译时传入 --input layout=compact。
-#let layouts = (timeline: timeline, compact: compact)
+// 修改默认主题，或在编译时传入 --input theme=clay。
 #let (doc, header, entry, skills) = resume(
-  layout: layouts.at(sys.inputs.at("layout", default: "timeline")),
+  theme: sys.inputs.at("theme", default: "classic"), // classic、clay、mono
 )
 #show: doc
 #set document(title: "张三 · 后端开发工程师", author: "张三")

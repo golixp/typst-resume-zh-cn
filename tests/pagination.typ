@@ -1,15 +1,21 @@
-#import "../lib.typ": resume, timeline, compact
+#import "../lib.typ": resume
 
-#let layout = if sys.inputs.at("layout") == "timeline" { timeline.with(width: 3cm) } else { compact }
-#let (doc, entry, ..) = resume(layout: layout, margin: 1cm)
+#let theme = sys.inputs.at("theme", default: "classic")
+#let (doc, entry, ..) = resume(theme: theme, margin: 1cm)
 #show: doc
 #set page(width: 12cm, height: 8cm)
 
 // 单条经历必须能跨页。样例中唯一的竖线来自时间轴。
-#entry(title: [Long entry], period: [2021–2026], body: {
+#entry(title: [#box[Long entry]<title>], period: [#box[2021–2026]<date>], body: {
   for i in range(24) {
     [Paragraph #i]
     parbreak()
   }
 })
-#context assert(counter(page).final().first() >= 3)
+#context {
+  assert(counter(page).final().first() >= 3)
+  let date = locate(<date>).position()
+  let title = locate(<title>).position()
+  assert.eq(date.page, title.page)
+  assert.eq(date.x < title.x, theme == "classic")
+}
