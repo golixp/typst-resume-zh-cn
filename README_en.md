@@ -8,9 +8,9 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Ivory `ivory` | Black and white `print` | Blue `sidebar` |
+| Teal `classic` | Ivory `ivory` | Black and white `print` | Skills overview `sidebar` |
 | --- | --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Sidebar theme](docs/sidebar.webp)](docs/sidebar.webp) |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## From source
 
@@ -55,7 +55,8 @@ Pass your data to `resume(data: …)` to generate the document directly. Omit `#
   summary: [I work on transaction systems and distributed scheduling.],
   sections: (
     (id: "work", title: [Experience], items: (
-      (title: [Example Tech], period: [2021 – Present], body: [Built a task scheduler.]),
+      (title: [Task scheduler], period: [2021 – Present], link: "https://example.org/tasks",
+       tags: ("Go", "gRPC"), body: [Added retries and status tracking for scheduled tasks.]),
     )),
     (id: "skills", title: [Skills], items: (
       (category: [Languages], items: ("Go", "Python")),
@@ -68,7 +69,7 @@ Pass your data to `resume(data: …)` to generate the document directly. Omit `#
 - `profile`, `summary`, and `sections` are optional. The profile uses the fields of `header` below, including `name`. The summary accepts a string or Typst content.
 - Each section has a unique nonempty string `id`, a visible `title`, and an `items` array. Each item can be an entry dictionary with `title`, a skill group with `category` and `items`, a string, or Typst content. You can translate the headings without changing the IDs.
 - Ivory places a short summary beside the name when space allows and below the header otherwise. Section IDs determine the marks in the left margin. `"experience"`, `"skills"`, and `"education"` use book spines, tiles, and an open book respectively. Other sections use stacked pages. On narrow pages and in handwritten Typst, the stacked pages and heading sit above the text.
-- Sidebar puts the profile and the section with ID `"skills"` on the left. The summary and other sections go on the right. Use `theme: (base: "sidebar", sidebar-width: 34%, sidebar-sections: ("skills", "education"))` to change the width and choose sections. Each column keeps its original order. If one column is empty, the other uses the full width.
+- By default, `sidebar` places the profile and the section with ID `"skills"` on the left. The summary and other sections go on the right. Each column preserves its original order and can span multiple pages. If one column is empty or the page is too narrow, the resume uses a single column in source order.
 
 ### Write the document by hand
 
@@ -178,8 +179,8 @@ In Classic, entries with both a date and body text show tags below the date when
 When the timeline would leave less than `12em` for body text, Classic places dates above entry titles and skill categories above their contents. Set `width` on `skills` to keep the category and its contents side by side.
 
 
-- **Keywords** go in an array, as in `#skills([Languages], ("English (C1)", "Japanese (N2)"))`. Dots separate items on one line. When the row wraps, spaces replace the dots.
-- **Descriptions** can be strings or content blocks such as `#skills([Databases])[Design indexes and analyze slow queries.]`. Long sentences wrap within the right column.
+- **Keywords** go in an array, as in `#skills([Languages], ("English (C1)", "Japanese (N2)"))`. Skills overview displays each keyword as a tag. The other built-in themes separate keywords with dots on a single line and spaces when the row wraps.
+- **Descriptions** can be strings or content blocks such as `#skills([Databases])[Design indexes and analyze slow queries.]`. Long sentences wrap within the column.
 - **Lists** use native Typst bullets inside `#skills([Operations])[...]`. If you don't need categories, write the list directly under the section heading.
 
 ### Switching themes
@@ -191,9 +192,16 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | `"classic"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
 | `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). Ink-black headings and warm gray rules on ivory. With `data`, section headings and geometric marks sit in the left column. |
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
-| `"sidebar"` | Right of the title | Blue headings and a pale blue sidebar. With `data`, each column can span multiple pages. |
+| `"sidebar"` | Monospaced dates on the right, below the title when space is tight | Skills overview. Profile and skills on the left, experience and results on the right. All project titles use charcoal. A green ↗ marks a clickable title. |
 
 Explicit settings in `resume(...)` override the theme. For example, use `resume(theme: "ivory", background: white)` to print on white paper while keeping the layout and section marks.
+
+### Skills overview
+
+Use `resume(theme: "sidebar", data: data)` for a two-column layout inspired by GitHub profiles. The left column takes up 27% of the text area by default. Keep skill names short on the left. On the right, use `tags` to show which tools you used on each project and describe the results in a sentence or two.
+
+- The theme generates a pixel pattern locally from your name. It hides the pattern if your name needs the space, you supply a photo, or you set `icons: none`. Use `theme: (base: "sidebar", avatar: none)` to hide only the pattern.
+- Use `sidebar-sections` to select section IDs for the left column and `sidebar-width` to set its width. To also move education to the left and tighten paragraph spacing, use `theme: (base: "sidebar", sidebar-sections: ("skills", "education"), sidebar-width: 34%, spacing: 1em)`.
 
 ### Black-and-white printing
 

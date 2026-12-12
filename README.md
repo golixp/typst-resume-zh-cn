@@ -8,9 +8,9 @@
 
 ## 主题预览
 
-| 墨青 `classic` | 象牙白 `ivory` | 黑白打印 `print` | 侧边栏 `sidebar` |
+| 墨青 `classic` | 象牙白 `ivory` | 黑白打印 `print` | 技能速览 `sidebar` |
 | --- | --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![侧边栏主题](docs/sidebar.webp)](docs/sidebar.webp) |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## 从源码运行
 
@@ -55,7 +55,8 @@ typst compile --package-path build ../my-resume/main.typ
   summary: [专注交易系统与分布式调度。],
   sections: (
     (id: "work", title: [工作经历], items: (
-      (title: [某科技公司], period: [2021 – 至今], body: [开发任务调度平台。]),
+      (title: [任务调度平台], period: [2021 – 至今], link: "https://example.org/tasks",
+       tags: ("Go", "gRPC"), body: [为定时任务增加失败重试和状态追踪。]),
     )),
     (id: "skills", title: [专业技能], items: (
       (category: [编程语言], items: ("Go", "Python")),
@@ -68,7 +69,7 @@ typst compile --package-path build ../my-resume/main.typ
 - `profile`、`summary`、`sections` 均可省略。`profile` 使用下文 `header` 的字段，姓名写作 `name`。`summary` 接受字符串或 Typst 内容。
 - 每个章节包含唯一的非空字符串 `id`、显示标题 `title` 和数组 `items`。每项可以是经历字典（含 `title`）、技能字典（含 `category` 和 `items`）、字符串或 Typst 内容。章节标题可以翻译，排版依据是 `id`。
 - `ivory` 把短简介排在姓名右侧，空间不足时移到页头下方。左侧的章节标记按 `id` 选择，`"experience"`、`"skills"` 和 `"education"` 分别对应书脊、拼片和展开的书页。其他章节使用叠页标记。窄版或手写 Typst 时，叠页标记和标题排在正文上方。
-- `sidebar` 把个人信息和 `id` 为 `"skills"` 的章节排在左栏，简介和其他章节排在右栏。用 `theme: (base: "sidebar", sidebar-width: 34%, sidebar-sections: ("skills", "education"))` 调整栏宽和分栏。两栏分别保留原顺序，只有一栏有内容时使用整行。
+- `sidebar` 默认将个人信息和 `id` 为 `"skills"` 的章节放在左栏，简介和其他章节放在右栏。两栏各自保留原顺序，可以分别跨页。只有一栏有内容或页面过窄时，整份简历按原顺序排成单栏。
 
 ### 手写 Typst 正文
 
@@ -178,8 +179,8 @@ typst compile --package-path build ../my-resume/main.typ
 在窄栏中，如果时间轴右侧放不下 12 个汉字，墨青主题会将日期移到条目标题上方，技能分类也会移到内容上方。给 `skills` 指定 `width` 可以保留并排布局。
 
 
-- **关键词**用数组，如 `#skills([语言], ("英语（C1）", "日语（N2）"))`。单行用间隔点分隔，换行时改用空白。
-- **分类描述**可以直接写字符串，也可以用 `#skills([数据库])[熟悉索引设计和慢查询分析。]`。长句会在右栏自然换行。
+- **关键词**用数组，如 `#skills([语言], ("英语（C1）", "日语（N2）"))`。技能速览主题将每一项排成标签。其他内置主题在单行内用间隔点分隔，换行时改用空白。
+- **分类描述**可以直接写字符串，也可以用 `#skills([数据库])[熟悉索引设计和慢查询分析。]`。长句在栏内自然换行。
 - **列表**在 `#skills([运维])[...]` 的内容块中用 `-` 分项。若无需分类，直接在章节下写 Typst 列表即可。
 
 ### 主题切换
@@ -191,9 +192,16 @@ typst compile --package-path build ../my-resume/main.typ
 | `"classic"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
 | `"ivory"` | 标题右侧，数字等宽 | 参考 [Anthropic 研究页](https://www.anthropic.com/research) 的配色。象牙白底、墨黑标题、暖灰分隔线。传入 `data` 时，章节标题和几何图形排在左栏。 |
 | `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
-| `"sidebar"` | 标题右侧 | 蓝色标题、浅蓝侧栏。传入 `data` 时，左右栏可分别跨页。 |
+| `"sidebar"` | 右侧等宽日期，空间不足时移到标题下方 | 技能速览。左栏集中展示个人信息和技能，右栏展示经历和成果。项目标题统一用炭黑色，绿色 ↗ 表示整个标题均可点击。 |
 
 在 `resume(...)` 中显式指定的参数优先于主题。例如，在白纸上打印时，可以用 `resume(theme: "ivory", background: white)` 去掉底色，保留原有的排版和图形。
+
+### 技能速览
+
+用 `resume(theme: "sidebar", data: data)` 生成双栏简历。布局参考 GitHub 个人主页，左栏默认占正文宽度的 27%。建议把简短的技能关键词放在左栏，在右栏用 `tags` 标出每个项目用到的工具，再用一两句话说明成果。
+
+- 姓名旁的像素图案由姓名在本地生成。姓名较长、提供照片或设置 `icons: none` 时自动隐藏。用 `theme: (base: "sidebar", avatar: none)` 可以只关闭图案。
+- 用 `sidebar-sections` 指定左栏章节的 `id`，用 `sidebar-width` 调整栏宽。例如，要把教育经历也移到左栏并缩小段间距，可用 `theme: (base: "sidebar", sidebar-sections: ("skills", "education"), sidebar-width: 34%, spacing: 1em)`。
 
 ### 黑白打印
 

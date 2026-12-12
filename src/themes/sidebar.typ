@@ -1,97 +1,257 @@
-#import "base.typ": defaults, flow, heading-block, sans
+#import "base.typ": defaults, document, flow, heading-block, sans
 #import "../shared/components.typ": contact, portrait, inline-items
-#import "../shared/entries.typ": stack, linked-title
+#import "../shared/entries.typ": linked-title, stack
 
-// 分栏只依赖章节 id。留在同一栏内的章节仍按原顺序显示。
+#let _document(theme, body) = {
+  set list(
+    marker: box(baseline: -0.26em, circle(radius: 0.115em, fill: theme.accent)),
+    body-indent: 0.6em, spacing: theme.leading * 1.05,
+  )
+  set par(linebreaks: "optimized")
+  show strong: set text(fill: theme.accent)
+  document(theme, body)
+}
+
+// 分栏只依赖章节 id。两栏分别跨页，标题与条目沿用公开的渲染函数。
 #let _layout(theme, data, render) = {
   let side = data.sections.filter(s => s.id in theme.sidebar-sections)
   let main = data.sections.filter(s => s.id not in theme.sidebar-sections)
-  if (data.profile == none and side.len() == 0) or (data.summary == none and main.len() == 0) {
-    return flow(theme, data, render)
+  let summary = if data.summary not in (none, "", []) {
+    block(above: theme.spacing * 1.65, below: theme.spacing * 2.1, layout(region => {
+      // 只有略超一行的简介才缩小字号，避免末尾一两个字单独成行。
+      let lead(size) = text(size: size, weight: 500, fill: theme.strong, data.summary)
+      let width = measure(lead(1.32em)).width
+      let fit = region.width < width and width <= region.width * 1.15
+      set par(leading: 1.08em, justify: false)
+      lead(if fit { 1.32em * (region.width / width) } else { 1.32em })
+    }))
   }
-  grid(
-    columns: (theme.sidebar-width, 1fr), column-gutter: 2.1em,
-    grid.cell(
-      inset: (x: 1.45em, y: 1.85em), fill: theme.accent.lighten(93%),
-      stroke: (top: 3pt + theme.accent), breakable: true,
-      {
+  layout(region => {
+    let width = theme.sidebar-width
+    if type(width) == fraction {
+      width = (region.width - theme.gutter.to-absolute()) * (width / (width + 1fr))
+    } else {
+      width = measure(box(width: width), width: region.width).width
+    }
+    if (
+      (data.profile == none and side.len() == 0) or (summary == none and main.len() == 0)
+      or width < 10em.to-absolute() or region.width - width - theme.gutter.to-absolute() < 20em.to-absolute()
+    ) {
+      return flow(theme, (..data, summary: summary), render)
+    }
+    grid(
+      columns: (width, 1fr), column-gutter: theme.gutter,
+      grid.cell(breakable: true, {
+        set par(justify: false)
         (render.profile)(data.profile)
         for section in side { (render.section)(section) }
-      },
-    ),
-    grid.cell(breakable: true, inset: (y: 1.85em), stroke: (top: 0.9pt + theme.rule), {
-      data.summary
-      for section in main { (render.section)(section) }
-    }),
-  )
+      }),
+      grid.cell(breakable: true, {
+        summary
+        for section in main { (render.section)(section) }
+      }),
+    )
+  })
 }
 
-#let _header(theme, person) = {
-  set par(justify: false)
+// 姓名的 UTF-8 字节给出初值。为五行各生成三个色块，再沿中轴镜像。
+#let _avatar(theme, name) = {
+  let key = if type(name) == str { name } else if name.func() == text { name.text } else { repr(name) }
+  let seed = array(bytes(key)).fold(5381, (n, b) => calc.rem(n * 33 + b, 65536))
+  let shades = (92%, 92%, 56%, 24%, 0%).map(level => theme.accent.lighten(level))
+  let tiles = ()
+  for _ in range(15) {
+    seed = calc.rem(seed * 25173 + 13849, 65536)
+    tiles.push(shades.at(calc.quo(seed * shades.len(), 65536)))
+  }
+  grid(columns: 5, gutter: 0.07em, ..range(25).map(i => {
+    let x = calc.rem(i, 5)
+    let fill = tiles.at(3 * calc.quo(i, 5) + calc.min(x, 4 - x))
+    square(size: 0.64em, radius: 0.09em, fill: fill)
+  }))
+}
+
+// 只有无法整词放下一行的连续字母、数字才允许在字符间换行。
+#let _wrap(width, body) = {
+  show regex("[\\p{Latin}0-9]+"): it => context {
+    if measure(it).width > width { it.text.clusters().join("\u{200b}") } else { it }
+  }
+  body
+}
+
+#let _identity(theme, person) = {
+  let (name, role, details, ..) = person
+  let display(size) = text(font: theme.display-font, size: size, weight: 900, fill: theme.strong, {
+    show regex("\\p{Han}+"): set text(tracking: theme.name-tracking)
+    name
+  })
+  layout(region => {
+    let natural = measure(display(theme.name-size)).width
+    let fit(width) = {
+      if natural <= width { return display(theme.name-size) }
+      let size = theme.name-size * calc.max(0.54, width / natural)
+      par(linebreaks: "simple", leading: theme.leading * 0.65, _wrap(width, display(size)))
+    }
+    if person.photo == none and theme.icons != none and theme.avatar != none {
+      let mark = (theme.avatar)(theme, name)
+      let room = region.width - measure(mark).width - 1.15em.to-absolute()
+      // 不为图案挤压长姓名。宽页头中让图案紧随姓名。
+      if room >= natural * 0.75 {
+        let first = if region.width >= 24em.to-absolute() { auto } else { 1fr }
+        return grid(columns: (first, auto), align: left + horizon, column-gutter: 1.15em, fit(room), mark)
+      }
+    }
+    fit(region.width)
+  })
+  if role != none {
+    v(theme.spacing * 1.75, weak: true)
+    text(size: 1.29em, weight: 650, tracking: theme.role-tracking, fill: theme.strong, role)
+  }
+  if details.len() > 0 {
+    v(theme.spacing * 1.56, weak: true)
+    inline-items(theme, details)
+  }
+}
+
+#let _contacts(theme, items) = {
+  for item in items {
+    block(spacing: theme.spacing * 1.22, layout(region => {
+      let value = contact(theme, item)
+      if measure(value).width <= region.width { return value }
+      // 地址过长时优先在分隔符后折行，并让续行与图标右侧的文字对齐。
+      let icon = type(item) == dictionary and item.at("icon", default: none) != none and theme.icons != none
+      let indent = if icon { theme.icon-width } else { 0pt }
+      show regex("[/@._-]"): it => it + "\u{200b}"
+      par(hanging-indent: indent, linebreaks: "simple", _wrap(region.width - indent.to-absolute(), value))
+    }))
+  }
+}
+
+#let _header(theme, person) = layout(region => {
+  set par(justify: false, leading: theme.leading * 0.8)
   show link: set text(fill: theme.ink)
-  if person.photo != none {
+  let wide = region.width >= 24em.to-absolute()
+  let theme = if person.photo != none and not wide { (..theme, spacing: theme.spacing * 0.7) } else { theme }
+  let photo = if person.photo != none {
     let width = if person.photo-width == auto { theme.photo-width } else { person.photo-width }
-    block(width: width, below: 1.2em, portrait(person.photo))
+    block(width: width, portrait(person.photo))
   }
-  text(font: theme.display-font, size: theme.name-size, weight: 800, tracking: 0.1em, fill: theme.strong, person.name)
-  if person.role != none {
-    v(1.35em, weak: true)
-    text(size: 1.08em, weight: "bold", fill: theme.accent, person.role)
+  let identity = _identity(theme, person)
+  let contacts = _contacts(theme, person.contacts)
+  let gap = theme.spacing * 1.65
+  // 手写正文或退回单栏时，充足的横向空间可容纳照片、姓名和联系方式。
+  let info = if photo == none { identity } else if wide {
+    grid(columns: (auto, 1fr), column-gutter: gap, align: left + horizon, photo, identity)
+  } else {
+    block(below: gap, breakable: false, sticky: true, photo)
+    identity
   }
-  if person.details.len() > 0 {
-    v(1em, weak: true)
-    text(size: 0.91em, fill: theme.secondary, inline-items(theme, person.details))
+  if person.contacts.len() == 0 {
+    info
+  } else if region.width >= 42em.to-absolute() {
+    grid(columns: (1fr, 34%), column-gutter: gap, align: left + horizon, info, contacts)
+  } else {
+    info
+    v(theme.spacing * 1.75, weak: true)
+    line(length: 100%, stroke: 0.5pt + theme.rule)
+    v(theme.spacing * 1.72, weak: true)
+    contacts
   }
-  if person.contacts.len() > 0 {
-    v(1.35em, weak: true)
-    line(length: 100%, stroke: 0.6pt + theme.rule)
-    v(1.35em, weak: true)
-    set text(size: 0.92em)
-    for item in person.contacts { block(spacing: 1.1em, contact(theme, item)) }
-  }
-}
+})
 
-#let _section(theme, title) = heading-block(theme, grid(
-  columns: (auto, 1fr), column-gutter: 0.85em, align: left + horizon,
-  text(font: theme.display-font, fill: theme.accent, size: 1.35em, weight: 800, tracking: 0.06em, title),
-  line(length: 100%, stroke: 0.6pt + theme.rule),
-), above: 2.1, below: 1.4)
-
-#let _entry(theme, item) = {
-  let label = {
+#let _section(theme, title) = {
+  let label = text(
+    font: theme.display-font, fill: theme.strong, size: 1.5em, weight: 800, tracking: 0.035em, title,
+  )
+  heading-block(theme, layout(region => {
     set par(justify: false)
-    let name = linked-title(theme, item, 1.14em)
-    if item.period == none {
-      name
-    } else {
-      grid(
-        columns: (1fr, auto), column-gutter: 0.65em, align: horizon,
-        name, text(size: 0.9em, fill: theme.accent, weight: "medium", number-width: "tabular", item.period),
-      )
-    }
-    let details = (item.subtitle, item.location).filter(value => value != none) + item.tags
-    if details.len() > 0 {
-      v(theme.spacing * 0.82, weak: true)
-      text(size: 0.94em, fill: theme.secondary, details.join(h(0.4em) + [·] + h(0.4em)))
-    }
-  }
-  block(above: theme.spacing * 1.75, below: theme.spacing, stack(label, item.body, theme.spacing * 1.05))
+    label
+    v(1.05em, weak: true)
+    let width = calc.min(region.width, measure(label).width)
+    grid(columns: (width, 1fr), align: horizon,
+      line(length: 100%, stroke: 2pt + theme.accent),
+      line(length: 100%, stroke: 0.6pt + theme.rule),
+    )
+  }), above: 2.62, below: 1.52)
 }
+
+// 每个关键词独立换行。超过整栏宽度的词在标签内折行。
+#let _tags(theme, items, width) = {
+  let tag = box.with(fill: theme.accent.lighten(theme.tag-lighten), radius: 0.38em, inset: theme.tag-inset)
+  items.map(item => {
+    let value = text(fill: theme.accent, size: 0.92em, weight: 550, item)
+    if measure(tag(value)).width <= width { return tag(value) }
+    tag(width: 100%, layout(area => _wrap(area.width, value)))
+  }).join(h(0.4em, weak: true))
+}
+
+#let _title(theme, item) = layout(region => {
+  set par(justify: false, leading: theme.leading * 0.83)
+  let name = linked-title(theme, item, 1.32em)
+  let width = measure(name).width
+  let date = if item.period != none {
+    text(font: ("DejaVu Sans Mono", theme.font).flatten(), size: 0.92em,
+      fill: theme.secondary, number-width: "tabular", item.period)
+  }
+  let gap = theme.spacing * 0.88
+  if width > region.width { _wrap(region.width, name) } else { name }
+  if date != none {
+    if width + measure(date).width + 1em.to-absolute() <= region.width {
+      h(1fr)
+    } else { v(gap, weak: true) }
+    date
+  }
+  let details = (item.subtitle, item.location).filter(value => value != none)
+  let meta = if details.len() > 0 {
+    text(fill: theme.secondary, details.join((theme.separator)(theme)))
+  }
+  if meta != none {
+    v(gap, weak: true)
+    meta
+  }
+  if item.tags.len() > 0 {
+    let tags = _tags(theme, item.tags, region.width)
+    if meta != none and measure(meta).width + measure(tags).width + 1em.to-absolute() <= region.width {
+      h(1em)
+    } else { v(gap, weak: true) }
+    tags
+  }
+})
+
+#let _entry(theme, item) = block(
+  above: theme.spacing * 1.75, below: theme.spacing * 2.55,
+  stack(_title(theme, item), item.body, theme.spacing * 1.08),
+)
 
 #let _skills(theme, group) = {
-  set par(justify: false, leading: theme.leading * 0.9)
-  let values = if type(group.items) == array { inline-items(theme, group.items) } else { group.items }
-  block(above: theme.spacing * 1.6, {
-    block(sticky: true, below: 1.05em, text(fill: theme.strong, weight: "bold", group.category))
-    text(size: 0.95em, values)
-  })
+  set par(justify: false)
+  let label = text(fill: theme.strong, size: 1.08em, weight: "bold", group.category)
+  let values = if type(group.items) == array {
+    layout(region => {
+      set par(leading: theme.leading * 0.66)
+      _tags(theme, group.items, region.width)
+    })
+  } else { group.items }
+  block(above: theme.spacing * 2, layout(region => {
+    if group.width == auto and region.width < 24em.to-absolute() {
+      stack(label, values, theme.spacing * 0.86)
+    } else {
+      let width = if group.width == auto { theme.side-width } else { group.width }
+      grid(columns: (width, 1fr), column-gutter: 1em, label, values)
+    }
+  }))
 }
 
 #let sidebar = (
   ..defaults,
-  accent: rgb("#34568c"), secondary: rgb("#50617b"),
-  ink: rgb("#283646"), strong: rgb("#192c48"),
-  display-font: sans, margin: (x: 1.45cm, y: 1.6cm), leading: 0.93em, spacing: 1.15em, justify: true,
-  sidebar-width: 32%, sidebar-sections: ("skills",),
-  layout: _layout, header: _header, section: _section, entry: _entry, skills: _skills,
+  accent: rgb("#13743b"), secondary: rgb("#576370"), rule: rgb("#cbd3d9"),
+  ink: rgb("#303942"), strong: rgb("#18212a"),
+  display-font: sans, size: 10pt, margin: (x: 1.52cm, top: 2.16cm, bottom: 1.64cm),
+  leading: 1.12em, spacing: 1.3em, justify: true,
+  name-size: 3.48em, name-tracking: 0.08em, role-tracking: 0.02em,
+  side-width: 6em, sidebar-width: 27%, sidebar-sections: ("skills",), gutter: 2.45em, avatar: _avatar,
+  tag-inset: (x: 0.48em, y: 0.3em), tag-lighten: 89%,
+  icon-width: 1.57em, decorate-icon: (theme, icon) => box(width: theme.icon-width, icon),
+  separator: theme => h(0.58em) + [·] + h(0.58em),
+  document: _document, layout: _layout, header: _header, section: _section, entry: _entry, skills: _skills,
 )
