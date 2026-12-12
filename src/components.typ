@@ -42,8 +42,27 @@
   })
 }
 
-/// 用 path 在用户文档中定位照片，也可传入自定义排版的内容。
-#let header(theme, name, role: none, contacts: (), photo: none, photo-width: 2.5cm) = {
+// 补充信息和技能短语共用分隔点。多行时改用空白，避免行首或行尾出现分隔点。
+#let _inline-items(theme, items) = {
+  let row = items.map(item => {
+    assert(type(item) in (str, content), message: "每项请填写字符串或 Typst 内容")
+    box(item)
+  })
+  let separator = if theme.name == "classic" {
+    h(0.75em) + box(baseline: -0.26em, circle(radius: 0.09em, fill: theme.accent)) + h(0.75em)
+  } else {
+    h(0.5em) + text(fill: theme.accent, [·]) + h(0.5em)
+  }
+  layout(region => {
+    let inline = row.join(separator)
+    if measure(inline).width <= region.width { inline }
+    else { row.join(h(1.25em, weak: true)) }
+  })
+}
+
+/// details 随姓名和职位排版，contacts 单独排列。照片接受 path 或自定义内容。
+#let header(theme, name, role: none, details: (), contacts: (), photo: none, photo-width: 2.5cm) = {
+  assert(type(details) == array, message: "details 请传入数组，例如 ([北京], [两周内到岗])")
   set par(justify: false)
   show link: set text(fill: theme.secondary)
   let style = theme.header
@@ -55,6 +74,10 @@
     if role != none {
       v(theme.spacing * style.role-gap, weak: true)
       text(size: 1.12em, fill: theme.accent, tracking: style.role-tracking, weight: "medium", role)
+    }
+    if details.len() > 0 {
+      v(theme.spacing * 0.85, weak: true)
+      text(size: 0.94em, fill: theme.secondary, _inline-items(theme, details))
     }
   }
   let info = _profile(theme, identity, contacts)
@@ -180,27 +203,14 @@
   )
 }
 
-/// 技能直接写成字符串或 Typst 内容，熟练度可随名称一起填写。
+/// 数组排成关键词，文字、段落和列表直接在右栏排版，长句可以自然折行。
 #let skills(theme, category, items, width: side-width) = {
-  if items.len() == 0 { return }
-  let row = items.map(item => {
-    assert(type(item) in (str, content), message: "请用字符串或 Typst 内容填写技能，例如 [Go（熟练）]")
-    box(item)
-  })
+  assert(type(items) in (array, str, content), message: "技能请传入数组、字符串或 Typst 内容")
+  if items in ((), "", []) { return }
   set par(justify: false)
   let classic = theme.name == "classic"
   let gap = theme.spacing * (if classic { 1.13 } else { 0.9 })
-  let separator = if classic {
-    h(0.75em) + box(baseline: -0.26em, circle(radius: 0.09em, fill: theme.accent)) + h(0.75em)
-  } else {
-    h(0.5em) + text(fill: theme.accent, [·]) + h(0.5em)
-  }
-  // 多行时用空白分组，避免行首或行尾遗留分隔点。
-  let values = layout(region => {
-    let inline = row.join(separator)
-    if measure(inline).width <= region.width { inline }
-    else { row.join(h(1.25em, weak: true)) }
-  })
+  let values = if type(items) == array { _inline-items(theme, items) } else { items }
   block(above: gap, below: gap, {
     if classic {
       timeline-grid(

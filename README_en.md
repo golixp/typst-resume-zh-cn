@@ -26,7 +26,7 @@ typst compile --root . examples/entries.typ entries.pdf
 
 Edit the default `theme` at the top of [template/main.typ](template/main.typ) to change the full example. The command-line option `--input theme=…` takes precedence. [example.typ](example.typ) is the entry point. Run `typst watch example.typ` to preview changes as you work.
 
-The [entry examples](examples/entries.typ) show how a design student can list a degree, group projects under an internship, link to a portfolio project, and name an award in one line. You can copy any individual `#entry(...)` into your resume.
+The [entry examples](examples/entries.typ) show how a design student can group projects under an internship, link to a portfolio project, and mention an award alongside the work that earned it. You can copy any individual `#entry(...)` into your resume.
 
 To keep your resume separate, copy the [minimal example](examples/minimal.typ) to the repository root and change the import path on the first line to `"lib.typ"`. You can also install the package locally and import `@local/golixp-resume-zh-cn:0.2.0` from a private project. Keep personal details out of any template you plan to publish.
 
@@ -51,13 +51,15 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
 #header(
   "Zhang San",
   role: [Backend Engineer],
+  details: ("7 years of experience", [Beijing], [Available in two weeks]),
   contacts: (
     (icon: "email", content: "zhangsan@example.com", link: "mailto:zhangsan@example.com"),
-    (icon: "location", content: [Beijing]),
   ),
 )
 
-= Work experience
+I work on transaction systems and distributed scheduling. I led a team of five that split a monolithic order service into smaller services.
+
+= Work experience and projects
 
 #entry(
   title: [Example Tech],
@@ -66,14 +68,12 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
   location: [Beijing],
   body: [
     *Orders*
-    - Optimized PostgreSQL indexes to cut order lookup time from 200 ms to *50 ms*.
+    - Cut order lookup time from 200 ms to *50 ms* by tuning PostgreSQL indexes, earning the company’s innovation award.
 
     *Payments*
     - Added idempotency checks to prevent duplicate callbacks from crediting an order twice.
   ],
 )
-
-= Projects
 
 #entry(
   title: [Log analyzer],
@@ -86,6 +86,11 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
 = Skills
 
 #skills([Languages], ("Go (advanced)", "Python", "Java"))
+#skills([Databases])[Analyze PostgreSQL execution plans and tune indexes for slow queries.]
+#skills([Operations])[
+  - Build Docker images and manage deployments and rollbacks on Kubernetes.
+  - Monitor request latency and error rates with Prometheus.
+]
 ```
 
 The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
@@ -97,13 +102,19 @@ The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you
 | Function | Usage |
 | --- | --- |
 | `doc` | Sets up A4 pages and styles body text, lists, links, and native level-one headings. Add local `set` or `show` rules afterward to override the defaults. |
-| `header(name)` | Accepts optional `role`, `contacts`, `photo`, and `photo-width`. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. |
+| `header(name)` | Accepts optional `role`, `details`, `contacts`, `photo`, and `photo-width`. |
 | `entry(title: …)` | Only `title` is required. Optional fields include `subtitle`, `period`, `location`, `link`, `tags`, and `body`. Omit `period` to use the full width. For one tag, use `tags: ("Go",)`. |
-| `skills(category, items)` | Use strings or Typst content. Include proficiency in the item itself, such as `[English (C1)]`. Set `width` to resize the category column. |
+| `skills(category, items)` | Pass an array of keywords, a string, or Typst content for the right column. Set `width` to resize the category column. |
+
+### Personal details and introduction
+
+Use `details` for short phrases such as years of experience, location, and availability. Each item can be a string or Typst content. These appear below your name and role. For a single item, use `details: ([Beijing],)`. You choose whether to include personal information such as age or gender.
+
+Use `contacts` for phone numbers, email addresses, and websites. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. Contacts move below the personal details if there are more than four or if the groups cannot fit side by side. For long URLs, use a short label for `content` and keep the full URL in `link`.
 
 To include a photo, pass `photo: path("photo.jpg")` to `header`. Typst resolves the path relative to the file that calls `path`. The photo fills the column set by `photo-width`, which defaults to `2.5cm`. You can also pass Typst content for a custom crop or border.
 
-Contacts move below the name and role if there are more than four or if the two groups cannot fit side by side. For long URLs in narrow columns, use a short label for `content` and keep the full URL in `link`.
+To introduce yourself, write one or two sentences as a normal paragraph directly after `#header(...)`. You can also skip the paragraph and start with your first section.
 
 ### Contact icons
 
@@ -115,19 +126,25 @@ Select a mode in `resume(...)` and specify the icon name in each contact in `hea
 
 ### Organizing entries
 
-Start with a `title` and add a `subtitle`, dates, location, or details as needed. An award can be as short as `#entry(title: [Outstanding Graduation Project])`.
+The full example combines work experience and projects in one section. The current job comes first, followed by the remaining entries in descending order of end date.
 
 | Entry | `title` | `subtitle` | `body` |
 | --- | --- | --- | --- |
 | Job or internship | Employer | Job title | Responsibilities, individual contributions, and results |
 | Standalone project | Project name | Your role | Problem, approach, and outcome |
-| Education | School | Major and degree | Coursework, grades, or research interests |
-| Award | Award name | Issuing organization | Winning work or selection criteria |
+| Education | School | Major and degree | Coursework, grades, research interests, or academic honors |
 
 - To group several projects under one job, use `*Project name*` and a list for each project inside a single `body`. Leave a blank line between groups. This shows the employment dates once and keeps a single timeline in Classic.
 - If a project needs its own dates or portfolio link, give it a separate `entry`. Use `period` for the dates, `link` to make the title clickable, and `tags` for tools or technologies.
+- Mention company awards under the relevant job, project awards alongside the work, and scholarships or competition results under education.
 
 In Classic, entries with both a date and body text show tags below the date when they fit on one line in the left column. Otherwise, tags appear below the entry title. Long subtitles move to a separate line.
+
+### Formatting the skills section
+
+- **Keywords** go in an array, as in `#skills([Languages], ("English (C1)", "Japanese (N2)"))`. Dots separate items on one line. When the row wraps, spaces replace the dots.
+- **Descriptions** can be strings or content blocks such as `#skills([Databases])[Design indexes and analyze slow queries.]`. Long sentences wrap within the right column.
+- **Lists** use native Typst bullets inside `#skills([Operations])[...]`. If you don't need categories, write the list directly under the section heading.
 
 ### Switching themes
 
@@ -168,12 +185,12 @@ Store entries in an array so you can filter or sort them before passing each one
 )
 #show: doc
 
-= Projects
-#let projects = (
-  (title: [Task scheduler], period: [Mar 2022 – Aug 2022], body: [Scheduled tasks in dependency order.]),
-  (title: [Log analyzer], link: "https://example.org", body: [Correlated logs across services.]),
+= Work experience and projects
+#let entries = (
+  (title: [Example Tech], subtitle: [Backend Engineer], period: [Jun 2021 – Present], body: [Built a task scheduler.]),
+  (title: [Log analyzer], subtitle: [Open-source maintainer], link: "https://example.org", body: [Correlated logs across services.]),
 )
-#for project in projects { entry(..project) }
+#for item in entries { entry(..item) }
 ```
 
 ## Migrating from 0.1.x
@@ -184,11 +201,12 @@ Version 0.2.0 changes the public API. You can keep your current package version 
 | --- | --- |
 | `resume-doc.with(overrides: ...)`, `resume-init` | Pass settings to `resume(...)`, destructure the result, and add `#show: doc`. |
 | `get-config`, `with-config` | Store theme settings in ordinary variables. Apply local overrides with `set` or `show`. |
-| `personal-header`, `info-items` | Use `header` and `contacts`. |
-| `section-header`, `summary-paragraph`, `summary-list` | Use native headings such as `= Work experience`, paragraphs, and lists. |
-| `work-item`, `education-item`, `project-item`, `award-item` | Use `entry`. Put the company, school, project, or award in `title` and the role or major in `subtitle`. Rename `tech-stack` to `tags`. Move descriptions, responsibilities, and achievements into `body`. |
-| `work-list`, `education-list`, `project-list`, `award-list` | Rename the fields in each dictionary and loop with `#for item in items { entry(..item) }`. |
-| `skill-category`, `skill-list`, `skill-cloud` | Group skills with `skills` and include proficiency in the name. Use the `tags` field of `entry` for technologies used in a specific role or project. |
+| `personal-header`, `info-items` | In `header`, put personal details in `details` and contact information in `contacts`. |
+| `section-header`, `summary-paragraph`, `summary-list` | Use native headings, paragraphs, and lists. Write a brief introduction directly under the header. |
+| `work-item`, `education-item`, `project-item` | Use `entry`. Put the company, school, or project in `title` and the role or major in `subtitle`. Rename `tech-stack` to `tags`. Move descriptions, responsibilities, and achievements into `body`. |
+| `work-list`, `education-list`, `project-list` | Rename the fields in each dictionary and loop with `#for item in items { entry(..item) }`. |
+| `award-item`, `award-list` | Include awards and dates in the `body` of the relevant entry. |
+| `skill-category`, `skill-list`, `skill-cloud` | Pass keywords, paragraphs, or lists to `skills`. Use the `tags` field of `entry` for technologies used in a specific role or project. |
 | `icon`, `icon-label`, `tech-icon` | Set `icon` on individual contacts in `contacts`. Write headings and skills as text. |
 | `two-col`, `three-col`, card and spacing helpers | Use Typst's built-in `grid`, `block`, `box`, `v`, and `h`. |
 

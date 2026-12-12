@@ -14,10 +14,13 @@ typst compile --root . --input "nerd=$nerd" tests/contract.typ "$tmp/contract.pd
 
 themes=(classic clay mono)
 for theme in "${themes[@]}"; do
-  typst compile --root . --input "theme=$theme" examples/entries.typ "$tmp/entries-$theme.pdf"
+  typst compile --root . --input "theme=$theme" - "$tmp/entries-$theme.pdf" <<'TYP'
+#include "examples/entries.typ"
+#context assert.eq(query(heading.where(level: 1)).map(h => h.body), ([教育经历], [实习与项目经历]))
+TYP
   typst compile --root . --input "theme=$theme" -f svg --pages 1 - "$tmp/$theme.svg" <<'TYP'
 #include "example.typ"
-#context assert.eq(query(heading.where(level: 1)).len(), 6)
+#context assert.eq(query(heading.where(level: 1)).map(h => h.body), ([工作与项目经历], [专业技能], [教育经历]))
 #context assert.eq(counter(page).final().first(), 1)
 TYP
   for previous in "${themes[@]}"; do

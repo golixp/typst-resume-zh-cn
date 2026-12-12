@@ -3,7 +3,7 @@
 #let (doc, header, entry, ..) = resume(theme: "mono", icons: none)
 #show: doc
 
-#header("张三", role: [后端开发工程师], contacts: ("zhangsan@example.com", "北京"))
+#header("张三", role: [后端开发工程师], details: ([北京],), contacts: ("zhangsan@example.com",))
 
 = 工作经历
 

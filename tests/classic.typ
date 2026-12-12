@@ -6,7 +6,7 @@
 
 #header("林青", contacts: ((icon: "email", content: "lin@example.org"),))
 
-= 项目经历
+= 工作与项目经历
 
 #entry(
   title: [#box[调度平台]<title>],
@@ -29,6 +29,10 @@
 = 专业技能
 
 #skills([开发工具], ([#box(width: 9cm)[Git]<skill>], [#box(width: 6cm)[Docker]<wrapped>]))
+#skills([数据库])[#box[分析执行计划]<description>，优化慢查询。]
+#skills([运维])[
+  - #box[监控服务延迟]<bullet>
+]
 
 #context {
   let pos = label => locate(label).position()
@@ -42,5 +46,7 @@
   assert.eq(pos(<skill>).x, main)
   assert.eq(pos(<wrapped>).x, main)
   assert(pos(<wrapped>).y > pos(<skill>).y)
+  assert.eq(pos(<description>).x, main)
+  assert(pos(<bullet>).x > main)
   assert.eq(query(image).len(), 0)
 }

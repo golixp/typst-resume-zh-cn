@@ -73,7 +73,30 @@
 #skills("Tools", ("Git", [*Linux*]))
 #skills("Languages", ("English (B2)", [French]), width: 3cm)
 
+// 窄栏内的补充信息按项折行，联系方式排在整组信息之后。
+#block(width: 7cm, breakable: false)[
+  #header(
+    "Alex",
+    details: ([#box[Shanghai]<city>], "Full-time", "Remote", [#box[Available in two weeks]<notice>]),
+    contacts: ([#box[Email]<email>],),
+  )
+  #skills("Tools", "Git and Linux")
+  #skills("Data")[
+    #box[Analyze]<start> slow queries and choose indexes for the most frequent #box[lookups.]<end>
+  ]
+  #skills("Ops")[
+    - #box[Deploy services.]<deploy>
+    - #box[Monitor latency.]<monitor>
+  ]
+]
+#for empty in ((), "", []) { skills([#box[Empty]<empty>], empty) }
+
 #context {
+  assert(locate(<city>).position().y < locate(<notice>).position().y)
+  assert(locate(<notice>).position().y < locate(<email>).position().y)
+  assert(locate(<start>).position().y < locate(<end>).position().y)
+  assert(locate(<deploy>).position().y < locate(<monitor>).position().y)
+  assert.eq(query(<empty>).len(), 0)
   assert.eq(query(heading.where(level: 1)).len(), 1)
   assert.eq(query(link).map(it => it.dest), ("mailto:alex@example.org", "https://example.org"))
 }
