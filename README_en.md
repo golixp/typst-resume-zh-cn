@@ -2,7 +2,7 @@
 
 English | [中文](README.md)
 
-Write your resume once and switch between timeline and compact layouts. Use `=` for section headings and `-` for bullet points. The template includes 12 vector icons that work without an icon font.
+Write your resume once and switch between timeline and compact layouts. Serif headings contrast with sans-serif body text, and tabular numerals keep dates aligned. The template includes 12 vector icons that work without an icon font.
 
 ## Layout previews
 
@@ -12,7 +12,7 @@ Write your resume once and switch between timeline and compact layouts. Use `=` 
 
 ## From source
 
-Install [Typst](https://typst.app/) 0.14.0 or later, Noto Sans, and Noto Sans CJK SC. Run these commands from the repository root. They also work before a version is available on Typst Universe.
+Install [Typst](https://typst.app/) 0.14.0 or later, Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands from the repository root. They also work before a version is available on Typst Universe.
 
 ```bash
 typst compile example.typ
@@ -69,6 +69,8 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
 #skills([Languages], ((name: "Go", level: [Expert]), "Python", "Java"))
 ```
 
+The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
+
 Change `layout: timeline` to `layout: compact` to move dates to the right. To resize the date column, use `timeline.with(width: 22%)` or `timeline.with(width: 3.5cm)`. You can also set `layout` on individual entries.
 
 ## Components and configuration
@@ -84,29 +86,35 @@ Change `layout: timeline` to `layout: compact` to move dates to the right. To re
 | `tags(items)` | Renders tags that wrap across lines. For a single tag, use `("Go",)`. |
 | `icon(name)` | Inserts an icon with optional `color` and `size`. |
 
-To include a photo, pass `photo: image("photo.jpg", width: 100%)` to `header`. Adjust the column width with `photo-width: 2.5cm`. Typst resolves the path relative to the file that calls `image`. For long URLs in narrow columns, use a short label for `content` and keep the full URL in `link`.
+To include a photo, pass `photo: image("photo.jpg", width: 100%)` to `header`. Adjust the column width with `photo-width: 2.5cm`. Typst resolves the path relative to the file that calls `image`. Contacts move below the name and role if there are more than four or if the two groups cannot fit side by side. For long URLs in narrow columns, use a short label for `content` and keep the full URL in `link`.
 
 ### Default theme
 
 | Parameter | Default |
 | --- | --- |
 | `layout` | `timeline` |
-| `accent`, `secondary` | `rgb("#15556b")`, `rgb("#515f6b")` |
+| `accent`, `secondary` | `rgb("#106562")`, `rgb("#526371")` |
+| `display-font` | Noto Serif CJK SC for the name and level-one headings. If you set only `font`, headings use that same font. |
 | `font`, `mono` | Noto Sans and Noto Sans Mono. Both fall back to Noto Sans CJK SC for Chinese text. |
-| `size`, `leading`, `spacing` | `10.5pt` for text size, `0.67em` between lines, and `0.95em` between paragraphs and components |
-| `margin`, `justify` | `(x: 1.6cm, y: 1.35cm)`, `false` |
+| `size`, `leading`, `spacing` | `10.5pt` for text size, `0.79em` between lines, and `0.95em` between paragraphs and components |
+| `margin`, `justify` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)`, `false` |
 | `icons` | `"builtin"`. Use `none` to hide icons or install Symbols Nerd Font and use `"nerd"`. |
 
 Built-in icons include `phone`, `email`, `location`, `link`, `website`, `github`, `code`, `calendar`, `work`, `graduation`, `project`, and `award`. The `github` icon depicts a branch. The `"nerd"` mode adds names such as `go`, `rust`, and `docker`.
 
 ### Generating entries from an array
 
-Store entries in an array so you can filter or sort them before passing each one to `entry`. This example uses the compact layout and a custom accent color.
+Store entries in an array so you can filter or sort them before passing each one to `entry`. This example uses the compact layout with a blue accent and sans-serif headings.
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume, compact
 
-#let (doc, entry, ..) = resume(layout: compact, accent: rgb("#614633"), icons: none)
+#let (doc, entry, ..) = resume(
+  layout: compact,
+  accent: rgb("#23558a"),
+  display-font: "Noto Sans CJK SC",
+  icons: none,
+)
 #show: doc
 
 = Projects

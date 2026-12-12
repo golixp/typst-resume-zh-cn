@@ -2,7 +2,7 @@
 
 [English](README_en.md) | 中文
 
-用同一份 Typst 正文生成时间轴或紧凑版简历。用 `=` 写章节，用 `-` 写经历要点。默认内置 12 个矢量图标，无需安装图标字体。
+用同一份 Typst 正文生成时间轴或紧凑版简历。姓名和章节采用宋体，正文用黑体，日期按等宽数字对齐。内置 12 个矢量图标，无需安装图标字体。
 
 ## 布局预览
 
@@ -12,7 +12,7 @@
 
 ## 从源码运行
 
-安装 [Typst](https://typst.app/) 0.14.0 或更高版本，以及 Noto Sans 和 Noto Sans CJK SC。下面的命令在仓库根目录运行，适用于尚未发布到 Typst Universe 的版本。
+安装 [Typst](https://typst.app/) 0.14.0 或更高版本，以及 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC。下面的命令在仓库根目录运行，适用于尚未发布到 Typst Universe 的版本。
 
 ```bash
 typst compile example.typ
@@ -69,6 +69,8 @@ typst compile --package-path build ../my-resume/main.typ
 #skills([编程语言], ((name: "Go", level: [精通]), "Python", "Java"))
 ```
 
+默认字体为 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC。若只安装了黑体，可在 `resume(...)` 中加入 `display-font: "Noto Sans CJK SC"`。
+
 把 `layout: timeline` 换成 `layout: compact` 即可将日期移到右侧。使用 `timeline.with(width: 22%)` 或 `timeline.with(width: 3.5cm)` 调整时间栏。单条记录也能指定 `layout`。
 
 ## 组件与配置
@@ -84,29 +86,35 @@ typst compile --package-path build ../my-resume/main.typ
 | `tags(items)` | 显示可换行的标签组。单个标签写成 `("Go",)`。 |
 | `icon(name)` | 插入图标。可指定 `color` 和 `size`。 |
 
-照片由用户文档加载。在 `header` 中传入 `photo: image("photo.jpg", width: 100%)`，并按需设置 `photo-width: 2.5cm`。文件路径相对于调用 `image` 的文件。列宽较小时，长网址可用简短的 `content` 配合完整的 `link`。
+照片由用户文档加载。在 `header` 中传入 `photo: image("photo.jpg", width: 100%)`，并按需设置 `photo-width: 2.5cm`。文件路径相对于调用 `image` 的文件。联系方式多于四项，或与姓名并排时宽度不够，模板会把联系方式移到姓名和职位下方。列宽较小时，长网址可用简短的 `content` 配合完整的 `link`。
 
 ### 默认主题
 
 | 参数 | 默认值 |
 | --- | --- |
 | `layout` | `timeline` |
-| `accent`、`secondary` | `rgb("#15556b")`、`rgb("#515f6b")` |
+| `accent`、`secondary` | `rgb("#106562")`、`rgb("#526371")` |
+| `display-font` | 姓名和一级标题默认使用 Noto Serif CJK SC。只指定 `font` 时，标题跟随正文字体。 |
 | `font`、`mono` | Noto Sans、Noto Sans Mono，中文均回退到 Noto Sans CJK SC |
-| `size`、`leading`、`spacing` | `10.5pt`、`0.67em`、`0.95em`，分别控制字号、行间距、段落与组件间距 |
-| `margin`、`justify` | `(x: 1.6cm, y: 1.35cm)`、`false` |
+| `size`、`leading`、`spacing` | `10.5pt`、`0.79em`、`0.95em`，分别控制字号、行间距、段落与组件间距 |
+| `margin`、`justify` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)`、`false` |
 | `icons` | `"builtin"`。传入 `none` 关闭图标，或安装 Symbols Nerd Font 后使用 `"nerd"`。 |
 
 内置名称有 `phone`、`email`、`location`、`link`、`website`、`github`、`code`、`calendar`、`work`、`graduation`、`project`、`award`。`github` 使用分支图案。`"nerd"` 模式还支持 `go`、`rust`、`docker` 等扩展名称。
 
 ### 批量生成
 
-用数组保存多条记录，筛选或排序后交给同一个 `entry`。下面的例子同时演示了紧凑布局和自定义颜色。
+用数组保存多条记录，筛选或排序后交给同一个 `entry`。下面的例子把紧凑版改成蓝色主题，并使用黑体标题。
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume, compact
 
-#let (doc, entry, ..) = resume(layout: compact, accent: rgb("#614633"), icons: none)
+#let (doc, entry, ..) = resume(
+  layout: compact,
+  accent: rgb("#23558a"),
+  display-font: "Noto Sans CJK SC",
+  icons: none,
+)
 #show: doc
 
 = 项目经历
