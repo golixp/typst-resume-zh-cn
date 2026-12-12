@@ -25,7 +25,7 @@ description: 当需要把当前仓库作为 golixp-resume-zh-cn Typst 官方包�
    - 如果新规则和本流程冲突，停止并说明冲突。
 
 3. **准备源仓库发布状态**
-   - 确认 README 示例、`template/main.typ`、`example.typ`、`script/pr.sh` 和 `typst.toml` 都使用目标版本。
+   - 确认 `typst.toml` 和中英文 README 示例使用目标版本。运行 `bash script/check.sh`，验证本地示例、打包后自动生成的 `@preview` 导入及文档示例。
    - 先提交并推送源仓库的发布变更，再准备官方包仓库分支。
    - 除非维护者明确要求发布 GitHub Release，不要创建 git tag。
 
@@ -59,17 +59,17 @@ I am submitting
 - [ ] a new package
 - [x] an update for a package
 
-Description: Patch release for `<package-name>`.
+Description: Update `<package-name>` to `<version>`.
 
 <简短、具体的变更说明>
 
 Validation:
 - `<源仓库编译命令>`
-- `<缩略图编译命令>`
+- `<打包和生成缩略图的命令>`
 - `<生成包模板编译命令>`
 
 AI assistance disclosure:
-This package update and PR preparation were assisted by <AI tool and exact model>. The package contents, generated release files, validation steps, and PR description were reviewed by the human package author before submission.
+This package update and PR preparation were assisted by <AI tool and exact model>.
 ```
 
 AI 声明必须写明本次会话实际使用的工具和具体模型。如果无法从会话中确认具体模型，创建 PR 前必须询问维护者。
@@ -78,6 +78,6 @@ AI 声明必须写明本次会话实际使用的工具和具体模型。如果�
 
 - 源仓库有未提交变更时不要发布，除非维护者明确说明这些文件就是本次发布变更。
 - `script/typst-package-pr.sh --allow-dirty` 只能用于修改发布工具时的本地验证。
-- 不要复用已有发布工作目录，除非明确使用 `--force-workdir`。
+- `--force-workdir` 只用于已完成准备的同版本临时目录。上次流程中断时，请换用新的 `--workdir`。
 - 不要覆盖 `typst/packages` 中已经发布的版本目录；包版本视为不可变。
 - 不要创建泛泛而谈或明显膨胀的 AI 风格 PR 描述。保持简短、具体、可核验。

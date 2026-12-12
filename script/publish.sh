@@ -1,197 +1,72 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
 
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
 usage() {
-  cat <<'EOF'
-用法: publish.sh [--force] <目标目录>
-
-将当前仓库内容生成 Typst 官方包目录。
-目标目录必须以 /<package-name>/<version> 结尾，例如:
-  packages/preview/golixp-resume-zh-cn/<version>
-
-选项:
-  --force   删除并重新生成已存在的目标版本目录。
-EOF
+  echo "用法: publish.sh [--force] <目标目录> | --package-id"
+  echo "目标目录以 <包名>/<版本> 结尾。--force 允许替换已有版本目录。"
 }
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fail() { echo "错误: $*" >&2; exit 1; }
 
-cd "$ROOT_DIR"
+# 两个发布入口共用同一个包名和版本。
+package_id="$(awk -F '"' '
+  /^\[/ { pkg = ($0 ~ /^\[package\]/) }
+  pkg && /^name[[:space:]]*=/ { name = $2 }
+  pkg && /^version[[:space:]]*=/ { version = $2 }
+  END { print name "/" version }
+' typst.toml)"
+[[ "$package_id" =~ ^[a-z0-9-]+/[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "typst.toml 中的包名或版本无效"
 
-FORCE=0
-TARGET_DIR=""
-
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --force)
-      FORCE=1
-      shift
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    -*)
-      echo "错误: 未知选项 $1" >&2
-      usage >&2
-      exit 1
-      ;;
-    *)
-      if [[ -n "$TARGET_DIR" ]]; then
-        echo "错误: 只能指定一个目标目录" >&2
-        usage >&2
-        exit 1
-      fi
-      TARGET_DIR="$1"
-      shift
-      ;;
+force=0
+target=""
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help) usage; exit 0 ;;
+    --package-id) echo "$package_id"; exit 0 ;;
+    --force) force=1 ;;
+    -*) fail "未知选项 $arg" ;;
+    *) [[ -z "$target" ]] || fail "只能指定一个目标目录"; target="${arg%/}" ;;
   esac
 done
-
-if [[ -z "$TARGET_DIR" ]]; then
-  usage >&2
-  exit 1
+[[ -n "$target" ]] || { usage >&2; exit 1; }
+[[ "$target" == "$package_id" || "$target" == */"$package_id" ]] || fail "目标目录必须以 $package_id 结尾"
+if [[ -e "$target" || -L "$target" ]]; then
+  (( force )) || fail "目录已存在，请使用 --force 重新生成 $target"
 fi
 
-read_toml_string() {
-  local key="$1"
-  awk -F '=' -v key="$key" '
-    $1 ~ "^[[:space:]]*" key "[[:space:]]*$" {
-      value = $2
-      sub(/^[[:space:]]*"/, "", value)
-      sub(/"[[:space:]]*$/, "", value)
-      print value
-      exit
-    }
-  ' typst.toml
-}
+# 在独立目录中只打包公开文件。编译成功后再替换目标，避免夹带照片或本地简历。
+parent="$(dirname "$target")"
+mkdir -p "$parent"
+stage="$(mktemp -d "$parent/.publish.XXXXXXXX")"
+trap 'rm -rf -- "$stage"' EXIT
+pkg="$stage/preview/$package_id"
+mkdir -p "$pkg/src" "$pkg/template"
+cp LICENSE typst.toml lib.typ "$pkg/"
+cp src/{theme,layout,icons,components,resume}.typ "$pkg/src/"
 
-PACKAGE_NAME="$(read_toml_string name)"
-PACKAGE_VERSION="$(read_toml_string version)"
+awk -v path="@preview/${package_id/\//:}" '
+  NR == 1 && !sub(/^#import "\.\.\/lib\.typ"/, "#import \"" path "\"") { exit 1 }
+  { print }
+  END { if (!NR) exit 1 }
+' template/main.typ > "$pkg/template/main.typ" || fail 'template/main.typ 首行应从 "../lib.typ" 导入'
 
-if [[ -z "$PACKAGE_NAME" || -z "$PACKAGE_VERSION" ]]; then
-  echo "错误: 无法从 typst.toml 读取 package name/version" >&2
-  exit 1
-fi
-
-TARGET_DIR="${TARGET_DIR%/}"
-TARGET_VERSION="$(basename "$TARGET_DIR")"
-TARGET_PACKAGE="$(basename "$(dirname "$TARGET_DIR")")"
-
-if [[ "$TARGET_PACKAGE" != "$PACKAGE_NAME" || "$TARGET_VERSION" != "$PACKAGE_VERSION" ]]; then
-  echo "错误: 目标目录必须以 /$PACKAGE_NAME/$PACKAGE_VERSION 结尾" >&2
-  echo "当前目标目录: $TARGET_DIR" >&2
-  exit 1
-fi
-
-if [[ -e "$TARGET_DIR" ]]; then
-  if [[ "$FORCE" -ne 1 ]]; then
-    echo "错误: 目标目录已存在: $TARGET_DIR" >&2
-    echo "如需重新生成，请使用 --force。" >&2
-    exit 1
-  fi
-  rm -rf "$TARGET_DIR"
-fi
-
-# 创建目标目录
-mkdir -p "$TARGET_DIR"
-
-# 需要复制的文件和目录
-ITEMS=(
-  "LICENSE"
-  "README.md"
-  "typst.toml"
-  "modules"
-  "template"
-  "lib.typ"
-)
-
-for item in "${ITEMS[@]}"; do
-  if [[ -e "$item" ]]; then
-    cp -r "$item" "$TARGET_DIR/"
-  else
-    echo "警告: 未找到 $item，跳过"
-  fi
-done
-
-# 生成拼接后的 README（中文在前）
-ZH_SRC="$ROOT_DIR/README.md"
-EN_SRC="$ROOT_DIR/README_en.md"
-MERGED_README="$TARGET_DIR/README.md"
-
-if [[ -f "$ZH_SRC" && -f "$EN_SRC" ]]; then
-  tmp_zh_src="$(mktemp)"
-  tmp_en_src="$(mktemp)"
-  tmp_zh="$(mktemp)"
-  tmp_en="$(mktemp)"
-
-  strip_maintainer_section() {
-    local heading="$1"
-    awk -v heading="$heading" '
-      $0 == heading {
-        skip = 1
-        next
-      }
-      skip && /^## / {
-        skip = 0
-      }
-      !skip {
-        print
-      }
-    '
+awk '
+  FNR == 1 {
+    if (NR > 1) print ""
+    print "<a id=\"" (FILENAME == "README.md" ? "zh" : "en") "\"></a>"
+    skip = 0
   }
+  FNR == 3 { print "[中文](#zh) | [English](#en)"; next }
+  # 包已有 thumbnail.png，仓库内的预览图和开发命令仅供源码读者使用。
+  /^## / { skip = ($0 ~ /^## (布局预览|Layout previews|从源码运行|From source|开发与验证|Development)$/) }
+  !skip
+' README.md README_en.md > "$pkg/README.md"
 
-  # 仓库 README 包含维护者发布说明；官方包 README 只保留用户文档。
-  strip_maintainer_section "## 维护者：发布到 Typst Packages" < "$ZH_SRC" > "$tmp_zh_src"
-  strip_maintainer_section "## Maintainers: Publish to Typst Packages" < "$EN_SRC" > "$tmp_en_src"
+typst compile --package-path "$stage" -f png --pages 1 --ppi 300 \
+  "$pkg/template/main.typ" "$pkg/thumbnail.png"
 
-  # 处理中文 README:
-  # 1. 在标题后增加中文锚点
-  # 2. 将第 3 行修改为单文件内跳转
-  awk '
-    NR == 1 {
-      print "<a id=\"zh\"></a>"
-      print $0
-      next
-    }
-    NR == 3 {
-      print "[中文](#zh) | [English](#en)"
-      next
-    }
-    { print }
-  ' "$tmp_zh_src" > "$tmp_zh"
-
-  # 处理英文 README:
-  # 1. 在标题后增加英文锚点
-  # 2. 将第 3 行修改为单文件内跳转
-  awk '
-    NR == 1 {
-      print "<a id=\"en\"></a>"
-      print $0
-      next
-    }
-    NR == 3 {
-      print "[中文](#zh) | [English](#en)"
-      next
-    }
-    { print }
-  ' "$tmp_en_src" > "$tmp_en"
-
-  # 中文在前，英文在后
-  cat "$tmp_zh" "$tmp_en" > "$MERGED_README"
-
-  rm -f "$tmp_zh_src" "$tmp_en_src" "$tmp_zh" "$tmp_en"
-else
-  echo "警告: 未找到 README.md 或 README_en.md，跳过 README 拼接"
-fi
-
-# 在项目根目录编译缩略图到目标目录
-if ! command -v typst >/dev/null 2>&1; then
-  echo "错误: 未找到 typst 命令，请先安装 Typst。"
-  exit 1
-fi
-
-typst compile -f png --pages 1 --ppi 300 example.typ "$TARGET_DIR/thumbnail.png"
-
-echo "Typst 包已生成到: $TARGET_DIR"
+if (( force )); then rm -rf -- "$target"; fi
+mv "$pkg" "$target"
+echo "Typst 包已生成到 $target"

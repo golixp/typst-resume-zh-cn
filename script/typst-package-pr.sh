@@ -32,26 +32,9 @@ EOF
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-read_toml_string() {
-  local key="$1"
-  awk -F '=' -v key="$key" '
-    $1 ~ "^[[:space:]]*" key "[[:space:]]*$" {
-      value = $2
-      sub(/^[[:space:]]*"/, "", value)
-      sub(/"[[:space:]]*$/, "", value)
-      print value
-      exit
-    }
-  ' typst.toml
-}
-
-PACKAGE_NAME="$(read_toml_string name)"
-PACKAGE_VERSION="$(read_toml_string version)"
-
-if [[ -z "$PACKAGE_NAME" || -z "$PACKAGE_VERSION" ]]; then
-  echo "error: unable to read package name/version from typst.toml" >&2
-  exit 1
-fi
+PACKAGE_ID="$(bash script/publish.sh --package-id)"
+PACKAGE_NAME="${PACKAGE_ID%/*}"
+PACKAGE_VERSION="${PACKAGE_ID#*/}"
 
 DRY_RUN=0
 CREATE_PR=0
@@ -63,40 +46,21 @@ FORK_REPO="git@github.com:golixp/typst-official-packages-repo.git"
 FORK_OWNER="golixp"
 UPSTREAM_REPO="git@github.com:typst/packages"
 WORKDIR="/tmp/typst-packages-${PACKAGE_NAME}-${PACKAGE_VERSION}"
-CHANGE_SUMMARY="Update ${PACKAGE_NAME} to ${PACKAGE_VERSION}."
+CHANGE_SUMMARY=""
 AI_TOOL_MODEL="OpenAI Codex, model confirmed by the current release session"
 
-while [[ $# -gt 0 ]]; do
+fail() { echo "error: $*" >&2; exit 1; }
+
+while (( $# )); do
   case "$1" in
-    --dry-run)
-      DRY_RUN=1
-      shift
-      ;;
-    --create-pr)
-      CREATE_PR=1
-      shift
-      ;;
-    --create-pr-only)
-      CREATE_PR_ONLY=1
-      shift
-      ;;
-    --pr-reviewed)
-      PR_REVIEWED=1
-      shift
-      ;;
-    --allow-dirty)
-      ALLOW_DIRTY=1
-      shift
-      ;;
-    --force-workdir)
-      FORCE_WORKDIR=1
-      shift
-      ;;
+    --dry-run) DRY_RUN=1 ;;
+    --create-pr) CREATE_PR=1 ;;
+    --create-pr-only) CREATE_PR_ONLY=1 ;;
+    --pr-reviewed) PR_REVIEWED=1 ;;
+    --allow-dirty) ALLOW_DIRTY=1 ;;
+    --force-workdir) FORCE_WORKDIR=1 ;;
     --workdir|--fork|--fork-owner|--upstream|--change-summary|--ai-tool-model)
-      if [[ $# -lt 2 ]]; then
-        echo "error: $1 requires a value" >&2
-        exit 1
-      fi
+      [[ -n "${2:-}" ]] || fail "$1 requires a value"
       case "$1" in
         --workdir) WORKDIR="$2" ;;
         --fork) FORK_REPO="$2" ;;
@@ -105,101 +69,69 @@ while [[ $# -gt 0 ]]; do
         --change-summary) CHANGE_SUMMARY="$2" ;;
         --ai-tool-model) AI_TOOL_MODEL="$2" ;;
       esac
-      shift 2
+      shift
       ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "error: unknown argument $1" >&2
-      usage >&2
-      exit 1
-      ;;
+    -h|--help) usage; exit 0 ;;
+    *) fail "unknown argument $1" ;;
   esac
+  shift
 done
 
-if [[ "$CREATE_PR" -eq 1 && "$CREATE_PR_ONLY" -eq 1 ]]; then
-  echo "error: use either --create-pr or --create-pr-only, not both" >&2
-  exit 1
-fi
-
-if [[ "$DRY_RUN" -eq 1 && "$CREATE_PR_ONLY" -eq 1 ]]; then
-  echo "error: --dry-run cannot be combined with --create-pr-only" >&2
-  exit 1
-fi
-
-if [[ "$CREATE_PR" -eq 1 && "$PR_REVIEWED" -ne 1 ]]; then
-  echo "error: --create-pr requires --pr-reviewed after the PR body was shown to a human" >&2
-  exit 1
-fi
-
-if [[ "$CREATE_PR_ONLY" -eq 1 && "$PR_REVIEWED" -ne 1 ]]; then
-  echo "error: --create-pr-only requires --pr-reviewed after the PR body was shown to a human" >&2
-  exit 1
-fi
-
-if [[ "$CREATE_PR" -eq 1 || "$CREATE_PR_ONLY" -eq 1 ]] && ! command -v gh >/dev/null 2>&1; then
-  echo "error: gh is required when --create-pr is used" >&2
-  exit 1
+if (( CREATE_PR || CREATE_PR_ONLY )); then
+  (( ! (CREATE_PR && CREATE_PR_ONLY) )) || fail "use either --create-pr or --create-pr-only"
+  (( ! DRY_RUN )) || fail "--dry-run does not support PR creation"
+  (( PR_REVIEWED )) || fail "PR creation requires --pr-reviewed after human review of the PR body"
+  command -v gh >/dev/null || fail "gh is required for PR creation"
 fi
 
 BRANCH="v${PACKAGE_VERSION}"
-PACKAGE_PATH="packages/preview/${PACKAGE_NAME}/${PACKAGE_VERSION}"
+PACKAGE_PATH="packages/preview/${PACKAGE_ID}"
 PR_TITLE="${PACKAGE_NAME}:${PACKAGE_VERSION}"
 PR_BODY_FILE="${WORKDIR}/pr-body.md"
 
-if [[ "$CREATE_PR_ONLY" -eq 1 ]]; then
-  if [[ ! -f "$PR_BODY_FILE" ]]; then
-    echo "error: PR body file not found: $PR_BODY_FILE" >&2
-    echo "Run this script without --create-pr-only first to prepare and push the branch." >&2
-    exit 1
-  fi
-  echo "PR title:"
-  echo "$PR_TITLE"
-  echo
-  echo "PR body:"
+show_pr() {
+  printf 'PR title:\n%s\n\nPR body:\n' "$PR_TITLE"
   cat "$PR_BODY_FILE"
-  echo
+}
+
+create_pr() {
   gh pr create \
     --repo typst/packages \
     --base main \
     --head "${FORK_OWNER}:${BRANCH}" \
     --title "$PR_TITLE" \
     --body-file "$PR_BODY_FILE"
+}
+
+if (( CREATE_PR_ONLY )); then
+  [[ -f "$PR_BODY_FILE" ]] || fail "PR body file not found: $PR_BODY_FILE"
+  show_pr
+  create_pr
   exit 0
 fi
 
 for command in git typst; do
-  if ! command -v "$command" >/dev/null 2>&1; then
-    echo "error: required command not found: $command" >&2
-    exit 1
-  fi
+  command -v "$command" >/dev/null || fail "required command not found: $command"
 done
 
 SOURCE_STATUS="$(git status --porcelain)"
-if [[ -n "$SOURCE_STATUS" && "$ALLOW_DIRTY" -ne 1 ]]; then
-  echo "error: source repository has uncommitted changes" >&2
-  echo "$SOURCE_STATUS" >&2
-  exit 1
-elif [[ -n "$SOURCE_STATUS" ]]; then
+if [[ -n "$SOURCE_STATUS" ]]; then
+  (( ALLOW_DIRTY )) || fail "source repository has uncommitted changes
+$SOURCE_STATUS"
   echo "warning: source repository has uncommitted changes; continuing because --allow-dirty was provided" >&2
 fi
 
 if [[ -e "$WORKDIR" ]]; then
-  if [[ "$FORCE_WORKDIR" -ne 1 ]]; then
-    echo "error: workdir already exists: $WORKDIR" >&2
-    echo "Use --force-workdir to remove it first." >&2
-    exit 1
-  fi
-  rm -rf "$WORKDIR"
+  (( FORCE_WORKDIR )) || fail "workdir already exists: $WORKDIR. Use --force-workdir to remove it first."
+  # --force-workdir 仅用于复用之前的工作目录，避免误删任意路径。
+  [[ -d "$WORKDIR/$PACKAGE_PATH" && -f "$PR_BODY_FILE" ]] || fail "not a prepared $PACKAGE_ID workdir: $WORKDIR"
+  rm -rf -- "$WORKDIR"
 fi
 
 echo "Validating source package..."
-typst compile example.typ "/tmp/${PACKAGE_NAME}-example.pdf"
-typst compile -f png --pages 1 --ppi 300 example.typ "/tmp/${PACKAGE_NAME}-thumbnail.png"
+typst compile example.typ - >/dev/null
 
-if [[ "$DRY_RUN" -eq 1 ]]; then
+if (( DRY_RUN )); then
   mkdir -p "$WORKDIR"
 else
   git clone --depth 1 --no-checkout --filter=tree:0 "$FORK_REPO" "$WORKDIR"
@@ -219,51 +151,36 @@ echo "Validating generated package..."
 typst compile \
   --package-path "${WORKDIR}/packages" \
   "${WORKDIR}/${PACKAGE_PATH}/template/main.typ" \
-  "/tmp/${PACKAGE_NAME}-package-template.pdf"
+  "${WORKDIR}/package-template.pdf"
 
-mkdir -p "$(dirname "$PR_BODY_FILE")"
 cat > "$PR_BODY_FILE" <<EOF
 I am submitting
 - [ ] a new package
 - [x] an update for a package
 
-Description: Patch release for \`${PACKAGE_NAME}\`.
+Description: Update \`${PACKAGE_NAME}\` to \`${PACKAGE_VERSION}\`.
 
 ${CHANGE_SUMMARY}
 
-Validation:
-- \`typst compile example.typ /tmp/${PACKAGE_NAME}-example.pdf\`
-- \`typst compile -f png --pages 1 --ppi 300 example.typ /tmp/${PACKAGE_NAME}-thumbnail.png\`
-- \`typst compile --package-path ${WORKDIR}/packages ${WORKDIR}/${PACKAGE_PATH}/template/main.typ /tmp/${PACKAGE_NAME}-package-template.pdf\`
+Validation (paths relative to a fresh checkout):
+- \`typst compile example.typ - >/dev/null\`
+- \`bash script/publish.sh ${PACKAGE_PATH}\` (build package and render its first page as thumbnail)
+- \`typst compile --package-path packages ${PACKAGE_PATH}/template/main.typ package-template.pdf\`
 
 AI assistance disclosure:
-This package update and PR preparation were assisted by ${AI_TOOL_MODEL}. The package contents, generated release files, validation steps, and PR description were reviewed by the human package author before submission.
+This package update and PR preparation were assisted by ${AI_TOOL_MODEL}.
 EOF
 
-if [[ "$DRY_RUN" -ne 1 ]]; then
-  cd "$WORKDIR"
-  git add "$PACKAGE_PATH"
-  git commit -m "$PR_TITLE"
-  git push origin "$BRANCH"
+if (( ! DRY_RUN )); then
+  git -C "$WORKDIR" add "$PACKAGE_PATH"
+  git -C "$WORKDIR" commit -m "$PR_TITLE"
+  git -C "$WORKDIR" push origin "$BRANCH"
 fi
 
-echo
-echo "PR title:"
-echo "$PR_TITLE"
-echo
-echo "PR body:"
-cat "$PR_BODY_FILE"
-echo
-
-if [[ "$CREATE_PR" -eq 1 ]]; then
-  cd "$WORKDIR"
-  gh pr create \
-    --repo typst/packages \
-    --base main \
-    --head "${FORK_OWNER}:${BRANCH}" \
-    --title "$PR_TITLE" \
-    --body-file "$PR_BODY_FILE"
-elif [[ "$DRY_RUN" -eq 1 ]]; then
+show_pr
+if (( CREATE_PR )); then
+  create_pr
+elif (( DRY_RUN )); then
   echo "Dry run complete; no branch was pushed and no PR can be created from this workdir."
 else
   echo "After human review, create the PR with:"
