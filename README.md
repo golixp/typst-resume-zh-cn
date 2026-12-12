@@ -8,9 +8,9 @@
 
 ## 主题预览
 
-| 墨青 `classic` | 陶土 `clay` | 黑白 `mono` | 侧边栏 `sidebar` |
+| 墨青 `classic` | 象牙白 `ivory` | 黑白 `mono` | 侧边栏 `sidebar` |
 | --- | --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) | [![黑白主题](docs/mono.webp)](docs/mono.webp) | [![侧边栏主题](docs/sidebar.webp)](docs/sidebar.webp) |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![黑白主题](docs/mono.webp)](docs/mono.webp) | [![侧边栏主题](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## 从源码运行
 
@@ -18,7 +18,7 @@
 
 ```bash
 typst compile example.typ
-typst compile --input theme=clay example.typ clay.pdf
+typst compile --input theme=ivory example.typ ivory.pdf
 typst compile --input theme=mono example.typ mono.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
@@ -67,6 +67,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 - `profile`、`summary`、`sections` 均可省略。`profile` 使用下文 `header` 的字段，姓名写作 `name`。`summary` 接受字符串或 Typst 内容。
 - 每个章节包含唯一的非空字符串 `id`、显示标题 `title` 和数组 `items`。每项可以是经历字典（含 `title`）、技能字典（含 `category` 和 `items`）、字符串或 Typst 内容。章节标题可以翻译，排版依据是 `id`。
+- `ivory` 把短简介排在姓名右侧，空间不足时移到页头下方。左侧的章节标记按 `id` 选择，`"experience"`、`"skills"` 和 `"education"` 分别对应书脊、拼片和展开的书页。其他章节使用叠页标记。窄版或手写 Typst 时，叠页标记和标题排在正文上方。
 - `sidebar` 把个人信息和 `id` 为 `"skills"` 的章节排在左栏，简介和其他章节排在右栏。用 `theme: (base: "sidebar", sidebar-width: 34%, sidebar-sections: ("skills", "education"))` 调整栏宽和分栏。两栏分别保留原顺序，只有一栏有内容时使用整行。
 
 ### 手写 Typst 正文
@@ -188,11 +189,11 @@ typst compile --package-path build ../my-resume/main.typ
 | `theme` | 日期位置 | 样式 |
 | --- | --- | --- |
 | `"classic"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
-| `"clay"` | 标题右侧 | 灵感来自 Claude 页面。暖白底、深色宋体标题、陶土色星号，行距和段间距略宽。 |
+| `"ivory"` | 标题右侧，数字等宽 | 参考 [Anthropic 研究页](https://www.anthropic.com/research) 的配色。象牙白底、墨黑标题、暖灰分隔线。传入 `data` 时，章节标题和几何图形排在左栏。 |
 | `"mono"` | 标题右侧 | 白底、黑体标题、灰色细分隔线，适合黑白打印。 |
 | `"sidebar"` | 标题右侧 | 蓝色标题、浅蓝侧栏。传入 `data` 时，左右栏可分别跨页。 |
 
-在 `resume(...)` 中显式指定的参数优先于主题。例如，打印陶土版时可用 `resume(theme: "clay", background: white)` 去掉暖白底色，保留标题和强调色。
+在 `resume(...)` 中显式指定的参数优先于主题。例如，在白纸上打印时，可以用 `resume(theme: "ivory", background: white)` 去掉底色，保留原有的排版和图形。
 
 ### 编写自己的主题
 

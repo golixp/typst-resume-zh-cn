@@ -8,9 +8,9 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Terracotta `clay` | Black and white `mono` | Blue `sidebar` |
+| Teal `classic` | Ivory `ivory` | Black and white `mono` | Blue `sidebar` |
 | --- | --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) | [![Mono theme](docs/mono.webp)](docs/mono.webp) | [![Sidebar theme](docs/sidebar.webp)](docs/sidebar.webp) |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Mono theme](docs/mono.webp)](docs/mono.webp) | [![Sidebar theme](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## From source
 
@@ -18,7 +18,7 @@ Install Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands f
 
 ```bash
 typst compile example.typ
-typst compile --input theme=clay example.typ clay.pdf
+typst compile --input theme=ivory example.typ ivory.pdf
 typst compile --input theme=mono example.typ mono.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
@@ -67,6 +67,7 @@ Pass your data to `resume(data: …)` to generate the document directly. Omit `#
 
 - `profile`, `summary`, and `sections` are optional. The profile uses the fields of `header` below, including `name`. The summary accepts a string or Typst content.
 - Each section has a unique nonempty string `id`, a visible `title`, and an `items` array. Each item can be an entry dictionary with `title`, a skill group with `category` and `items`, a string, or Typst content. You can translate the headings without changing the IDs.
+- Ivory places a short summary beside the name when space allows and below the header otherwise. Section IDs determine the marks in the left margin. `"experience"`, `"skills"`, and `"education"` use book spines, tiles, and an open book respectively. Other sections use stacked pages. On narrow pages and in handwritten Typst, the stacked pages and heading sit above the text.
 - Sidebar puts the profile and the section with ID `"skills"` on the left. The summary and other sections go on the right. Use `theme: (base: "sidebar", sidebar-width: 34%, sidebar-sections: ("skills", "education"))` to change the width and choose sections. Each column keeps its original order. If one column is empty, the other uses the full width.
 
 ### Write the document by hand
@@ -188,11 +189,11 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | `theme` | Dates | Style |
 | --- | --- | --- |
 | `"classic"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
-| `"clay"` | Right of the title | Inspired by Claude's warm palette, with an ivory background, dark serif headings, terracotta asterisks, and slightly more space between lines and paragraphs. |
+| `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). Ink-black headings and warm gray rules on ivory. With `data`, section headings and geometric marks sit in the left column. |
 | `"mono"` | Right of the title | Bold sans-serif headings and thin gray rules on white for black-and-white printing. |
 | `"sidebar"` | Right of the title | Blue headings and a pale blue sidebar. With `data`, each column can span multiple pages. |
 
-Explicit settings in `resume(...)` override the theme. For example, `resume(theme: "clay", background: white)` keeps the Clay headings and accents on white paper.
+Explicit settings in `resume(...)` override the theme. For example, use `resume(theme: "ivory", background: white)` to print on white paper while keeping the layout and section marks.
 
 ### Write your own theme
 

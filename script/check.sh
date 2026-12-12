@@ -7,7 +7,7 @@ fail() { echo "检查失败：$*" >&2; exit 1; }
 
 typst --version
 typst compile --root . examples/minimal.typ "$tmp/minimal.pdf"
-for test in classic custom sidebar; do
+for test in classic ivory custom sidebar; do
   typst compile --root . "tests/$test.typ" "$tmp/$test.pdf"
 done
 nerd=false
@@ -47,7 +47,7 @@ TYP
   # 竖线只在已有的时间轴与行内排版之间比较，其他主题可自行决定。
   case "$theme" in
     classic) timeline=yes ;;
-    clay|mono|sidebar) timeline=no ;;
+    ivory|mono|sidebar) timeline=no ;;
     *) continue ;;
   esac
   for page in "$tmp/$theme-"*.svg; do

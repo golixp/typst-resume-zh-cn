@@ -2,7 +2,7 @@
 #assert.eq(dictionary(api).keys(), ("resume",))
 
 #let components = api.resume(
-  theme: "clay", icons: none,
+  theme: "ivory", icons: none,
   accent: red, secondary: navy, background: white,
   font: "Libertinus Serif",
   margin: 1cm, size: 11pt, leading: 0.77em, spacing: 0.94em, justify: true,
@@ -10,7 +10,7 @@
 #assert.eq(components.keys().sorted(), ("doc", "entry", "header", "skills"))
 #let (doc, header, entry, skills) = components
 #let (header: alternate, ..) = api.resume(
-  theme: "clay", font: "Libertinus Serif", display-font: "DejaVu Sans Mono",
+  theme: "ivory", font: "Libertinus Serif", display-font: "DejaVu Sans Mono",
 )
 #show: doc
 
@@ -18,7 +18,7 @@
 #context {
   assert.eq(page.margin, 1cm)
   assert.eq(page.fill, white)
-  assert.eq(text.fill, rgb("#37342f"))
+  assert.eq(text.fill, rgb("#30302e"))
   assert.eq(text.size, 11pt)
   assert.eq(text.font, "libertinus serif")
   assert.eq(par.leading, 0.77em)
@@ -36,7 +36,7 @@
 // 第一份简历的颜色覆盖不能改变下一份简历的同名主题。
 #alternate(
   [#context assert.eq(text.font, "dejavu sans mono")Alex],
-  role: [#context assert.eq(text.fill, rgb("#ad4e30"))Engineer],
+  role: [#context assert.eq(text.fill, rgb("#141413"))Engineer],
   contacts: common.map(contact),
 )
 #header("Alex", role: [Engineer], photo: [#rect(width: 100%, height: 2cm)<portrait>], contacts: (
