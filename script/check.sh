@@ -13,6 +13,7 @@ typst compile --root . --input "nerd=$nerd" tests/contract.typ "$tmp/contract.pd
 
 themes=(classic clay mono)
 for theme in "${themes[@]}"; do
+  typst compile --root . --input "theme=$theme" examples/entries.typ "$tmp/entries-$theme.pdf"
   typst compile --root . --input "theme=$theme" -f svg --pages 1 - "$tmp/$theme.svg" <<'TYP'
 #include "example.typ"
 #context assert.eq(query(heading.where(level: 1)).len(), 6)

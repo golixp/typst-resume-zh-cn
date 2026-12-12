@@ -19,9 +19,12 @@ typst compile example.typ
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=mono example.typ mono.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
+typst compile --root . examples/entries.typ entries.pdf
 ```
 
 Edit the default `theme` at the top of [template/main.typ](template/main.typ) to change the full example. The command-line option `--input theme=…` takes precedence. [example.typ](example.typ) is the entry point. Run `typst watch example.typ` to preview changes as you work.
+
+The [entry examples](examples/entries.typ) show how a design student can list a degree, group projects under an internship, link to a portfolio project, and name an award in one line. You can copy any individual `#entry(...)` into your resume.
 
 To keep your resume separate, copy the [minimal example](examples/minimal.typ) to the repository root and change the import path on the first line to `"lib.typ"`. You can also install the package locally and import `@local/golixp-resume-zh-cn:0.2.0` from a private project. Keep personal details out of any template you plan to publish.
 
@@ -58,11 +61,24 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
   title: [Example Tech],
   subtitle: [Senior Backend Engineer],
   period: [Jun 2021 – Present],
-  tags: ("PostgreSQL", "Redis"),
+  location: [Beijing],
   body: [
-    - Optimized order queries to cut API response time from 200 ms to *50 ms*.
-    - Split the transaction system into services and migrated the data.
+    *Orders*
+    - Optimized PostgreSQL indexes to cut order lookup time from 200 ms to *50 ms*.
+
+    *Payments*
+    - Added idempotency checks to prevent duplicate callbacks from crediting an order twice.
   ],
+)
+
+= Projects
+
+#entry(
+  title: [Log analyzer],
+  subtitle: [Open-source maintainer],
+  link: "https://example.org/logs",
+  tags: ("Go", "SQLite"),
+  body: [Grouped logs from multiple services by request ID to show events in chronological order.],
 )
 
 = Skills
@@ -92,6 +108,20 @@ Select a mode in `resume(...)` and specify the icon name in each contact in `hea
 - The default `icons: "builtin"` supports `phone`, `email`, `location`, `link`, `website`, and `github`. The GitHub icon depicts a branch.
 - `icons: "nerd"` also supports `wechat`, `qq`, `zhihu`, `weibo`, `gitlab`, `linkedin`, `twitter`, and `blog`. Install Symbols Nerd Font separately. The package stores only the character mappings for this mode.
 - `icons: none` hides the icons and the arrows next to linked titles while keeping all text and links.
+
+### Organizing entries
+
+Start with a `title` and add a `subtitle`, dates, location, or details as needed. An award can be as short as `#entry(title: [Outstanding Graduation Project])`.
+
+| Entry | `title` | `subtitle` | `body` |
+| --- | --- | --- | --- |
+| Job or internship | Employer | Job title | Responsibilities, individual contributions, and results |
+| Standalone project | Project name | Your role | Problem, approach, and outcome |
+| Education | School | Major and degree | Coursework, grades, or research interests |
+| Award | Award name | Issuing organization | Winning work or selection criteria |
+
+- To group several projects under one job, use `*Project name*` and a list for each project inside a single `body`. Leave a blank line between groups. This shows the employment dates once and keeps a single timeline in Classic.
+- If a project needs its own dates or portfolio link, give it a separate `entry`. Use `period` for the dates, `link` to make the title clickable, and `tags` for tools or technologies.
 
 ### Switching themes
 
@@ -158,7 +188,7 @@ Version 0.2.0 changes the public API. You can keep your current package version 
 
 ## Development
 
-- `bash script/check.sh` checks date placement, pagination, and examples with and without photos for each theme. It also checks the minimal example, the API, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
+- `bash script/check.sh` checks the entry examples, date placement, pagination, and full resumes with and without photos for each theme. It also checks the minimal example, the API, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
 - `bash script/pdf2webp.sh` regenerates the preview images from the public example. It requires `cwebp` or ImageMagick.
 - `script/publish.sh` builds a local package. The script rewrites the template import using `typst.toml` and copies only the listed files. Review the sample resume and thumbnail before submitting the package.
 - GitHub Actions runs tests on branch pushes and pull requests. Run `release.yml` manually to download a preview. Pushing a tag publishes the PDF. If you copy the workflow to your own repository, set `TYPST_SOURCE` to your document path without the extension.

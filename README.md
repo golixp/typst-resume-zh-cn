@@ -19,9 +19,12 @@ typst compile example.typ
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=mono example.typ mono.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
+typst compile --root . examples/entries.typ entries.pdf
 ```
 
 完整示例只维护在 [template/main.typ](template/main.typ)。可在文件开头修改 `theme` 的默认值，编译时的 `--input theme=…` 参数优先。[example.typ](example.typ) 是编译入口。开发时用 `typst watch example.typ` 实时预览。
+
+[条目示例](examples/entries.typ) 以设计专业学生的简历为例，展示如何写教育背景、按项目整理实习经历、添加作品链接和简写奖项。可以单独复制其中任意一条 `#entry(...)`。
 
 想单独维护自己的简历，可以把 [最小示例](examples/minimal.typ) 复制到仓库根目录，首行的路径改为 `"lib.typ"`。也可以在私有项目中安装本地包，使用 `@local/golixp-resume-zh-cn:0.2.0` 导入。不要把个人资料写入准备公开发布的模板。
 
@@ -58,11 +61,24 @@ typst compile --package-path build ../my-resume/main.typ
   title: [某科技公司],
   subtitle: [高级后端工程师],
   period: [2021.06 – 至今],
-  tags: ("PostgreSQL", "Redis"),
+  location: [北京],
   body: [
-    - 优化订单查询，将接口响应时间从 200 ms 降至 *50 ms*。
-    - 负责交易系统的服务拆分和数据迁移。
+    *订单系统*
+    - 优化 PostgreSQL 索引，将订单查询耗时从 200 ms 降至 *50 ms*。
+
+    *支付系统*
+    - 为支付回调增加幂等校验，避免重复通知导致订单多次入账。
   ],
+)
+
+= 项目经历
+
+#entry(
+  title: [日志分析工具],
+  subtitle: [开源项目维护者],
+  link: "https://example.org/logs",
+  tags: ("Go", "SQLite"),
+  body: [按请求 ID 关联多个服务的日志，按时间顺序展示完整调用过程。],
 )
 
 = 专业技能
@@ -92,6 +108,20 @@ typst compile --package-path build ../my-resume/main.typ
 - 默认的 `icons: "builtin"` 支持 `phone`、`email`、`location`、`link`、`website` 和 `github`。其中 `github` 使用分支图案。
 - `icons: "nerd"` 还支持 `wechat`、`qq`、`zhihu`、`weibo`、`gitlab`、`linkedin`、`twitter` 和 `blog`。此模式需要自行安装 Symbols Nerd Font，包内只保存字符映射。
 - `icons: none` 隐藏图标和条目标题旁的箭头，保留文字与链接。
+
+### 如何组织经历
+
+先写 `title`，再按需补充副标题、时间、地点和正文。简短的奖项只写 `#entry(title: [校级优秀毕业设计奖])` 即可。
+
+| 经历 | `title` | `subtitle` | `body` |
+| --- | --- | --- | --- |
+| 工作或实习 | 公司名称 | 职位 | 职责、个人贡献和成果 |
+| 独立项目 | 项目名称 | 担任的角色 | 解决的问题、做法和结果 |
+| 教育 | 学校名称 | 专业与学历 | 课程、成绩或研究方向 |
+| 获奖 | 奖项名称 | 颁发机构 | 获奖作品或评选范围 |
+
+- 同一份工作涉及多个项目时，可以在一个 `body` 中用 `*项目名*` 和列表分组，组间留一个空行。任职时间只写一次，墨青主题下也只显示一条时间轴。
+- 需要单独展示项目周期或作品链接时，另写一条 `entry`。用 `period` 标明时间，用 `link` 给标题添加链接，用 `tags` 列出工具或技术栈。
 
 ### 主题切换
 
@@ -158,7 +188,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 ## 开发与验证
 
-- `bash script/check.sh` 检查三种主题的有无照片示例、日期位置和跨页排版，也会验证最小示例、组件接口、打包模板和两份 README 的代码块。临时目录会自动清理。
+- `bash script/check.sh` 检查三种主题的条目示例、有无照片的完整示例、日期位置和跨页排版，也会验证最小示例、组件接口、打包模板和两份 README 的代码块。临时目录会自动清理。
 - `bash script/pdf2webp.sh` 从公开示例重新生成预览图，需要 `cwebp` 或 ImageMagick。
 - `script/publish.sh` 仅在本地生成包。打包时根据 `typst.toml` 替换模板导入，只复制清单内的文件。提交前仍应核对示例正文和缩略图。
 - GitHub Actions 在分支推送和 PR 时执行测试。手动运行 `release.yml` 可下载预览，推送标签会发布 PDF。复制该工作流到自己的仓库时，可修改 `TYPST_SOURCE`，路径不含扩展名。
