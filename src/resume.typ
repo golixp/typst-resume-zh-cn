@@ -35,6 +35,7 @@
   let config = (
     ..presets.at(theme),
     ..overrides.filter(value => value != auto),
+    name: theme,
     size: size,
     margin: margin,
     justify: justify,

@@ -127,13 +127,15 @@ Start with a `title` and add a `subtitle`, dates, location, or details as needed
 - To group several projects under one job, use `*Project name*` and a list for each project inside a single `body`. Leave a blank line between groups. This shows the employment dates once and keeps a single timeline in Classic.
 - If a project needs its own dates or portfolio link, give it a separate `entry`. Use `period` for the dates, `link` to make the title clickable, and `tags` for tools or technologies.
 
+In Classic, entries with both a date and body text show tags below the date when they fit on one line in the left column. Otherwise, tags appear below the entry title. Long subtitles move to a separate line.
+
 ### Switching themes
 
 Change `theme` in `resume(...)` to update colors, headings, and date placement while keeping the same content.
 
 | `theme` | Dates | Style |
 | --- | --- | --- |
-| `"classic"` (default) | Timeline on the left | Teal serif headings on white. Section rules align with the body column. |
+| `"classic"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
 | `"clay"` | Right of the title | Inspired by Claude's warm palette, with an ivory background, dark serif headings, terracotta asterisks, and slightly more space between lines and paragraphs. |
 | `"mono"` | Right of the title | Bold sans-serif headings and thin gray rules on white for black-and-white printing. |
 
