@@ -4,7 +4,6 @@
 #let layouts = (timeline: timeline, compact: compact)
 #let (doc, header, entry, skills, ..) = resume(
   layout: layouts.at(sys.inputs.at("layout", default: "timeline")),
-  accent: rgb("#15556b"),
 )
 #show: doc
 #set document(title: "张三 · 后端开发工程师", author: "张三")
