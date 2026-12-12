@@ -6,10 +6,10 @@
   tags: ("Rust", [Go]), link: "https://example.org", body: [开发 *编译器*。],
 )
 #let custom = (
-  base: "mono", accent: navy, icons: none, size: 11pt,
+  base: "print", accent: navy, rule: auto, icons: none, size: 11pt,
   font: "Libertinus Serif", margin: 1.4cm, note: [自定义字段],
   document: (theme, body) => {
-    assert.eq(theme.base.accent, rgb("#171717"))
+    assert.eq(theme.base.accent, cmyk(0%, 0%, 0%, 100%))
     assert.eq(theme.rule, red.lighten(68%))
     (theme.base.document)(theme, body)
   },

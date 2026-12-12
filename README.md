@@ -8,9 +8,9 @@
 
 ## 主题预览
 
-| 墨青 `classic` | 象牙白 `ivory` | 黑白 `mono` | 侧边栏 `sidebar` |
+| 墨青 `classic` | 象牙白 `ivory` | 黑白打印 `print` | 侧边栏 `sidebar` |
 | --- | --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![黑白主题](docs/mono.webp)](docs/mono.webp) | [![侧边栏主题](docs/sidebar.webp)](docs/sidebar.webp) |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![侧边栏主题](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## 从源码运行
 
@@ -19,7 +19,7 @@
 ```bash
 typst compile example.typ
 typst compile --input theme=ivory example.typ ivory.pdf
-typst compile --input theme=mono example.typ mono.pdf
+typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
@@ -154,9 +154,9 @@ typst compile --package-path build ../my-resume/main.typ
 
 在 `resume(...)` 中选择图标模式，在 `header` 的 `contacts` 中填写图标名。
 
-- 默认的 `icons: "builtin"` 支持 `phone`、`email`、`location`、`link`、`website` 和 `github`。其中 `github` 使用分支图案。
+- 除 `print` 外，其他主题默认使用 `icons: "builtin"`，支持 `phone`、`email`、`location`、`link`、`website` 和 `github`。其中 `github` 使用分支图案。
 - `icons: "nerd"` 还支持 `wechat`、`qq`、`zhihu`、`weibo`、`gitlab`、`linkedin`、`twitter` 和 `blog`。此模式需要自行安装 Symbols Nerd Font，包内只保存字符映射。
-- `icons: none` 隐藏图标和条目标题旁的箭头，保留文字与链接。
+- `icons: none` 隐藏图标和条目标题旁的箭头，保留文字与链接。这是 `print` 的默认设置。
 
 ### 如何组织经历
 
@@ -190,23 +190,30 @@ typst compile --package-path build ../my-resume/main.typ
 | --- | --- | --- |
 | `"classic"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
 | `"ivory"` | 标题右侧，数字等宽 | 参考 [Anthropic 研究页](https://www.anthropic.com/research) 的配色。象牙白底、墨黑标题、暖灰分隔线。传入 `data` 时，章节标题和几何图形排在左栏。 |
-| `"mono"` | 标题右侧 | 白底、黑体标题、灰色细分隔线，适合黑白打印。 |
+| `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
 | `"sidebar"` | 标题右侧 | 蓝色标题、浅蓝侧栏。传入 `data` 时，左右栏可分别跨页。 |
 
 在 `resume(...)` 中显式指定的参数优先于主题。例如，在白纸上打印时，可以用 `resume(theme: "ivory", background: white)` 去掉底色，保留原有的排版和图形。
+
+### 黑白打印
+
+用 `resume(theme: "print", data: data)` 排版。正文使用 11 pt 的 Noto Serif CJK SC，条目标题、日期和联系方式使用 Noto Sans 与 Noto Sans CJK SC。多页简历会在页脚居中显示当前页和总页数。
+
+- 模板的文字和线条只用黑版（K 100%），标签没有底色。照片和自定义内容保留原色，若需整份文件都为黑白，请使用灰度照片并避免自行指定彩色文字。
+- 条目标题保留 PDF 链接。简短的 HTTP 或 HTTPS 网址还会印在标题下方，省略协议前缀。过长或带查询参数、片段的地址只保留为链接。联系方式按 `content` 原样显示，建议直接写出邮箱和个人主页地址。
 
 ### 编写自己的主题
 
 `theme` 也接受字典。`base` 选择基础主题，默认是 `"classic"`。优先级从高到低为 `resume` 的显式参数、主题字典、基础主题。可以把字典单独保存在 `my-theme.typ`，用 `#import "my-theme.typ": custom` 导入，无需修改包源码。
 
-下面的示例沿用黑白主题的排版，将经历标题改为蓝色。
+下面的示例沿用黑白打印主题的排版，将条目标题改用与姓名相同的字体。
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
 #let custom = (
-  base: "mono",
-  entry: (t, job) => (t.base.entry)(t, (..job, title: text(fill: rgb("#23558a"), job.title))),
+  base: "print",
+  entry: (t, job) => (t.base.entry)(t, (..job, title: text(font: t.display-font, job.title))),
 )
 #let (doc, entry, ..) = resume(theme: custom)
 #show: doc
@@ -242,16 +249,12 @@ typst compile --package-path build ../my-resume/main.typ
 
 ### 批量生成
 
-用数组保存多条记录，筛选或排序后交给同一个 `entry`。下面的例子基于黑白主题，将强调色改为蓝色。
+用数组保存多条记录，筛选或排序后交给同一个 `entry`。下面的例子将工作与项目一起排成黑白打印稿。
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let (doc, entry, ..) = resume(
-  theme: "mono",
-  accent: rgb("#23558a"),
-  icons: none,
-)
+#let (doc, entry, ..) = resume(theme: "print")
 #show: doc
 
 = 工作与项目经历
@@ -281,7 +284,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 ## 开发与验证
 
-- 新增内置主题时，在 [src/themes](src/themes) 创建与主题名相同的 `.typ` 文件，在 [src/theme.typ](src/theme.typ) 导入并加入 `presets`。可参考 [mono.typ](src/themes/mono.typ) 和 [sidebar.typ](src/themes/sidebar.typ)。检查、预览和打包脚本共用此注册表。
+- 新增内置主题时，在 [src/themes](src/themes) 创建与主题名相同的 `.typ` 文件，在 [src/theme.typ](src/theme.typ) 导入并加入 `presets`。可参考 [print.typ](src/themes/print.typ) 和 [sidebar.typ](src/themes/sidebar.typ)。检查、预览和打包脚本共用此注册表。
 - `bash script/check.sh` 检查所有内置主题、字典主题、分栏、分页、带照片的模板、组件接口、打包模板和两份 README 的代码块。临时目录会自动清理。
 - `bash script/pdf2webp.sh` 从公开示例重新生成预览图，需要 `cwebp` 或 ImageMagick。
 - `script/publish.sh` 仅在本地生成包。打包时根据 `typst.toml` 替换模板导入，只复制清单内的文件。提交前仍应核对示例正文和缩略图。

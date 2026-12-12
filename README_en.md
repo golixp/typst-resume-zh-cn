@@ -8,9 +8,9 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Ivory `ivory` | Black and white `mono` | Blue `sidebar` |
+| Teal `classic` | Ivory `ivory` | Black and white `print` | Blue `sidebar` |
 | --- | --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Mono theme](docs/mono.webp)](docs/mono.webp) | [![Sidebar theme](docs/sidebar.webp)](docs/sidebar.webp) |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Sidebar theme](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## From source
 
@@ -19,7 +19,7 @@ Install Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands f
 ```bash
 typst compile example.typ
 typst compile --input theme=ivory example.typ ivory.pdf
-typst compile --input theme=mono example.typ mono.pdf
+typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
@@ -154,9 +154,9 @@ To introduce yourself, write one or two sentences as a normal paragraph directly
 
 Select a mode in `resume(...)` and specify the icon name in each contact in `header`.
 
-- The default `icons: "builtin"` supports `phone`, `email`, `location`, `link`, `website`, and `github`. The GitHub icon depicts a branch.
+- All themes except `print` default to `icons: "builtin"`. This mode supports `phone`, `email`, `location`, `link`, `website`, and `github`. The GitHub icon depicts a branch.
 - `icons: "nerd"` also supports `wechat`, `qq`, `zhihu`, `weibo`, `gitlab`, `linkedin`, `twitter`, and `blog`. Install Symbols Nerd Font separately. The package stores only the character mappings for this mode.
-- `icons: none` hides the icons and the arrows next to linked titles while keeping all text and links.
+- `icons: none` hides the icons and the arrows next to linked titles while keeping all text and links. This is the default for `print`.
 
 ### Organizing entries
 
@@ -190,23 +190,30 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | --- | --- | --- |
 | `"classic"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
 | `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). Ink-black headings and warm gray rules on ivory. With `data`, section headings and geometric marks sit in the left column. |
-| `"mono"` | Right of the title | Bold sans-serif headings and thin gray rules on white for black-and-white printing. |
+| `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
 | `"sidebar"` | Right of the title | Blue headings and a pale blue sidebar. With `data`, each column can span multiple pages. |
 
 Explicit settings in `resume(...)` override the theme. For example, use `resume(theme: "ivory", background: white)` to print on white paper while keeping the layout and section marks.
+
+### Black-and-white printing
+
+Use `resume(theme: "print", data: data)` for a print copy. Body text uses 11 pt Noto Serif CJK SC. Entry titles, dates and contacts use Noto Sans and Noto Sans CJK SC. On multi-page resumes, the footer shows the page number and total page count.
+
+- The template uses black ink only (100% K) for text and rules. Tags have no background. Photos and custom content retain their colors. Use a grayscale photo and avoid color overrides for a fully black-and-white document.
+- Entry titles remain clickable in the PDF. Short HTTP and HTTPS addresses also appear below the title without the protocol prefix. Long addresses and those with a query string or fragment stay in the link only. Contacts display the supplied `content`, so spell out email and website addresses.
 
 ### Write your own theme
 
 Pass a dictionary to `theme`. The `base` key selects a built-in theme and defaults to `"classic"`. Explicit arguments to `resume` take precedence over the dictionary, which overrides the base theme. You can save your dictionary in `my-theme.typ` and import it with `#import "my-theme.typ": custom` without editing the package.
 
-This example keeps the Mono layout and sets entry titles in blue.
+This example keeps the print layout and uses the same typeface for entry titles and the name.
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
 #let custom = (
-  base: "mono",
-  entry: (t, job) => (t.base.entry)(t, (..job, title: text(fill: rgb("#23558a"), job.title))),
+  base: "print",
+  entry: (t, job) => (t.base.entry)(t, (..job, title: text(font: t.display-font, job.title))),
 )
 #let (doc, entry, ..) = resume(theme: custom)
 #show: doc
@@ -242,16 +249,12 @@ Use `secondary` to change the secondary text color (default `rgb("#50636e")`) an
 
 ### Generating entries from an array
 
-Store entries in an array so you can filter or sort them before passing each one to `entry`. This example gives the Mono theme a blue accent.
+Store entries in an array so you can filter or sort them before passing each one to `entry`. This example combines work and projects in a black-and-white print copy.
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let (doc, entry, ..) = resume(
-  theme: "mono",
-  accent: rgb("#23558a"),
-  icons: none,
-)
+#let (doc, entry, ..) = resume(theme: "print")
 #show: doc
 
 = Work experience and projects
@@ -281,7 +284,7 @@ Version 0.2.0 changes the public API. You can keep your current package version 
 
 ## Development
 
-- To add a built-in theme, create a matching `.typ` file in [src/themes](src/themes), import it in [src/theme.typ](src/theme.typ), and add it to `presets`. See [mono.typ](src/themes/mono.typ) and [sidebar.typ](src/themes/sidebar.typ). Tests, previews, and packaging use the same registry.
+- To add a built-in theme, create a matching `.typ` file in [src/themes](src/themes), import it in [src/theme.typ](src/theme.typ), and add it to `presets`. See [print.typ](src/themes/print.typ) and [sidebar.typ](src/themes/sidebar.typ). Tests, previews, and packaging use the same registry.
 - `bash script/check.sh` checks all built-in themes, dictionary themes, column placement, pagination, photos, the component API, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
 - `bash script/pdf2webp.sh` regenerates the preview images from the public example. It requires `cwebp` or ImageMagick.
 - `script/publish.sh` builds a local package. The script rewrites the template import using `typst.toml` and copies only the listed files. Review the sample resume and thumbnail before submitting the package.
