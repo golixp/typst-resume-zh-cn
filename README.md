@@ -8,9 +8,9 @@
 
 ## 主题预览
 
-| 墨青 `classic` | 象牙白 `ivory` | 黑白打印 `print` | 技能速览 `sidebar` |
-| --- | --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) |
+| 墨青 `classic` | 象牙白 `ivory` | 陶土 `clay` | 黑白打印 `print` | 技能速览 `sidebar` |
+| --- | --- | --- | --- | --- |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) | [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## 从源码运行
 
@@ -19,6 +19,7 @@
 ```bash
 typst compile example.typ
 typst compile --input theme=ivory example.typ ivory.pdf
+typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
@@ -69,6 +70,7 @@ typst compile --package-path build ../my-resume/main.typ
 - `profile`、`summary`、`sections` 均可省略。`profile` 使用下文 `header` 的字段，姓名写作 `name`。`summary` 接受字符串或 Typst 内容。
 - 每个章节包含唯一的非空字符串 `id`、显示标题 `title` 和数组 `items`。每项可以是经历字典（含 `title`）、技能字典（含 `category` 和 `items`）、字符串或 Typst 内容。章节标题可以翻译，排版依据是 `id`。
 - `ivory` 把短简介排在姓名右侧，空间不足时移到页头下方。左侧的章节标记按 `id` 选择，`"experience"`、`"skills"` 和 `"education"` 分别对应书脊、拼片和展开的书页。其他章节使用叠页标记。窄版或手写 Typst 时，叠页标记和标题排在正文上方。
+- `clay` 将姓名和职位居中，简介和联系方式共用一个白色圆角框。省略简介时，联系方式直接排在职位下方。添加照片后，个人信息、简介和联系方式一起排在框内，照片靠右，空间不足时移到上方。
 - `sidebar` 默认将个人信息和 `id` 为 `"skills"` 的章节放在左栏，简介和其他章节放在右栏。两栏各自保留原顺序，可以分别跨页。只有一栏有内容或页面过窄时，整份简历按原顺序排成单栏。
 
 ### 手写 Typst 正文
@@ -191,6 +193,7 @@ typst compile --package-path build ../my-resume/main.typ
 | --- | --- | --- |
 | `"classic"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
 | `"ivory"` | 标题右侧，数字等宽 | 参考 [Anthropic 研究页](https://www.anthropic.com/research) 的配色。象牙白底、墨黑标题、暖灰分隔线。传入 `data` 时，章节标题和几何图形排在左栏。 |
+| `"clay"` | 右对齐，数字等宽 | 暖白底、宋体标题，职位和图标用陶土色。经历通栏排列，技术标签用细线描边，放不下时自动换行。 |
 | `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
 | `"sidebar"` | 右侧等宽日期，空间不足时移到标题下方 | 技能速览。左栏集中展示个人信息和技能，右栏展示经历和成果。项目标题统一用炭黑色，绿色 ↗ 表示整个标题均可点击。 |
 

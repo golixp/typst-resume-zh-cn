@@ -1,5 +1,5 @@
 #import "base.typ": defaults, document, flow, heading-block, sans
-#import "../shared/components.typ": contact, inline-items, portrait
+#import "../shared/components.typ": balanced-row, contact, inline-items, portrait
 #import "../shared/entries.typ": linked-title, stack
 
 // 在 PDF 中直接指定黑版，避免经过 RGB 转换后使用四色叠印。
@@ -31,30 +31,6 @@
 
 #let _bar(theme, gap) = h(gap) + box(width: 0.6pt, height: 0.82em, fill: theme.rule) + h(gap)
 
-// 页头优先保持单行，其次均分两行。单项过长时允许邮箱或网址在分隔符后折行。
-#let _row(items, separator) = layout(region => {
-  let row = items.join(separator)
-  if measure(row).width <= region.width { return row }
-  // 两行各两项时，共用一条分隔轴。
-  if items.len() == 4 {
-    let pairs = grid(
-      columns: 3, row-gutter: 0.85em, align: (right + horizon, center + horizon, left + horizon),
-      items.at(0), separator, items.at(1),
-      items.at(2), separator, items.at(3),
-    )
-    if measure(pairs).width <= region.width { return pairs }
-  }
-  if items.len() > 2 {
-    let rows = items.chunks(calc.ceil(items.len() / 2)).map(group => group.join(separator))
-    if rows.all(row => measure(row).width <= region.width) { return rows.join(v(0.85em, weak: true)) }
-  }
-  items.map(item => {
-    if measure(item).width <= region.width { return box(item) }
-    show regex("[/@_-]"): it => it + "\u{200b}"
-    block(width: 100%, item)
-  }).join(h(1.25em, weak: true))
-})
-
 #let _identity(theme, person) = {
   let (name, role, details, contacts, ..) = person
   set align(center)
@@ -69,12 +45,12 @@
   }
   if details.len() > 0 {
     v(theme.spacing * 1.14, weak: true)
-    _row(details, (theme.separator)(theme))
+    balanced-row(details, (theme.separator)(theme))
   }
   if contacts.len() > 0 {
     v(theme.spacing * 0.86, weak: true)
     set text(size: 0.96em)
-    _row(contacts.map(c => contact(theme, c)), _bar(theme, 1.25em))
+    balanced-row(contacts.map(c => contact(theme, c)), _bar(theme, 1.25em))
   }
 }
 

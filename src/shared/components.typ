@@ -14,6 +14,30 @@
   }
 }
 
+// 页头优先保持单行，其次均分两行。单项过长时允许邮箱或网址在分隔符后折行。
+#let balanced-row(items, separator, first-align: right) = layout(region => {
+  let row = items.join(separator)
+  if measure(row).width <= region.width { return row }
+  // 两行各两项时，共用一条分隔轴。
+  if items.len() == 4 {
+    let pairs = grid(
+      columns: 3, row-gutter: 0.85em, align: (first-align + horizon, center + horizon, left + horizon),
+      items.at(0), separator, items.at(1),
+      items.at(2), separator, items.at(3),
+    )
+    if measure(pairs).width <= region.width { return pairs }
+  }
+  if items.len() > 2 {
+    let rows = items.chunks(calc.ceil(items.len() / 2)).map(group => group.join(separator))
+    if rows.all(row => measure(row).width <= region.width) { return rows.join(v(0.85em, weak: true)) }
+  }
+  items.map(item => {
+    if measure(item).width <= region.width { return box(item) }
+    show regex("[/@_-]"): it => it + "\u{200b}"
+    block(width: 100%, item)
+  }).join(h(1.25em, weak: true))
+})
+
 // 先为联系方式留足空间，再选择能完整放下的个人信息版式。
 #let _profile(theme, identity, contacts, wide) = {
   if contacts.len() == 0 and wide == none { return identity }

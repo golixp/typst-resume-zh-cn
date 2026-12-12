@@ -19,7 +19,7 @@
   let title = locate(<title>).position()
   assert.eq(date.page, title.page)
   if theme == "classic" { assert(date.x < title.x) }
-  if theme in ("ivory", "print", "sidebar") { assert(date.x > title.x) }
+  if theme in ("ivory", "clay", "print", "sidebar") { assert(date.x > title.x) }
   if theme == "print" {
     let pages = counter(page).final().first()
     let numbers = range(1, pages + 1).map(n => str(n) + " / " + str(pages))

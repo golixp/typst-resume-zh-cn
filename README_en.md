@@ -8,9 +8,9 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Ivory `ivory` | Black and white `print` | Skills overview `sidebar` |
-| --- | --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) |
+| Teal `classic` | Ivory `ivory` | Clay `clay` | Black and white `print` | Skills overview `sidebar` |
+| --- | --- | --- | --- | --- |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) | [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## From source
 
@@ -19,6 +19,7 @@ Install Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands f
 ```bash
 typst compile example.typ
 typst compile --input theme=ivory example.typ ivory.pdf
+typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
@@ -69,6 +70,7 @@ Pass your data to `resume(data: …)` to generate the document directly. Omit `#
 - `profile`, `summary`, and `sections` are optional. The profile uses the fields of `header` below, including `name`. The summary accepts a string or Typst content.
 - Each section has a unique nonempty string `id`, a visible `title`, and an `items` array. Each item can be an entry dictionary with `title`, a skill group with `category` and `items`, a string, or Typst content. You can translate the headings without changing the IDs.
 - Ivory places a short summary beside the name when space allows and below the header otherwise. Section IDs determine the marks in the left margin. `"experience"`, `"skills"`, and `"education"` use book spines, tiles, and an open book respectively. Other sections use stacked pages. On narrow pages and in handwritten Typst, the stacked pages and heading sit above the text.
+- Clay centers the name and role above a rounded white panel containing the summary and contact details. If you omit the summary, contacts sit directly below the role. Adding a photo moves the entire profile into the panel, with the photo on the right or above the text when space is tight.
 - By default, `sidebar` places the profile and the section with ID `"skills"` on the left. The summary and other sections go on the right. Each column preserves its original order and can span multiple pages. If one column is empty or the page is too narrow, the resume uses a single column in source order.
 
 ### Write the document by hand
@@ -191,6 +193,7 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | --- | --- | --- |
 | `"classic"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
 | `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). Ink-black headings and warm gray rules on ivory. With `data`, section headings and geometric marks sit in the left column. |
+| `"clay"` | Right-aligned, tabular digits | Serif headings on warm white, with clay-colored accents on the role and icons. Entries use the full width. Outlined tags wrap when space is tight. |
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
 | `"sidebar"` | Monospaced dates on the right, below the title when space is tight | Skills overview. Profile and skills on the left, experience and results on the right. All project titles use charcoal. A green ↗ marks a clickable title. |
 
