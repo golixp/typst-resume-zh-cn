@@ -4,11 +4,17 @@
 #let (doc, header, entry, skills) = resume(accent: accent, icons: none)
 #show: doc
 
-// 空间充足时保留两列，有照片且宽度不足时改用右侧单列。
-#header("林青", contacts: ([#box[邮箱]<left>], [#box[电话]<right>], [主页], [作品集]))
+// 宽页头的职位和补充信息与正文同列，联系方式占右侧两列。
 #header(
   "林青",
-  role: [交互设计师],
+  role: [#box[设计师]<headline>],
+  details: ([#box[上海]<city-detail>],),
+  contacts: ([#box[邮箱]<left>], [#box[电话]<right>], [主页], [作品集]),
+)
+// 放入照片后，职位移到姓名下方，联系方式改排为一列。
+#header(
+  [#box[林青]<name>],
+  role: [#box[交互设计师]<stacked-role>],
   details: ([#box(width: 6cm)[上海 · 两周内到岗]<details>],),
   contacts: (
     (icon: "email", content: [#box(width: 4cm, "lin@example.org")<email>]),
@@ -47,15 +53,31 @@
   - #box[监控服务延迟]<bullet>
 ]
 
+// 窄栏改为上下排列，显式指定的分类宽度仍然生效。
+#block(width: 7cm, breakable: false)[
+  #entry(
+    period: [#box[2024.06]<narrow-date>],
+    title: [#box[实习]<narrow-title>],
+    tags: ([#box[SVG]<narrow-tag>],),
+    body: [设计图标。],
+  )
+  #skills([#box[语言]<category>], ([#box[英语]<language>],))
+  #skills([#box[工具]<tools>], [#box[Git]<git>], width: 2cm)
+]
+
 #context {
   let pos = label => locate(label).position()
+  let main = pos(<title>).x
+  assert.eq(pos(<headline>).x, main)
+  assert.eq(pos(<city-detail>).x, main)
   assert.eq(pos(<left>).y, pos(<right>).y)
-  assert(pos(<left>).x < pos(<right>).x)
+  assert(main < pos(<left>).x and pos(<left>).x < pos(<right>).x)
+  assert.eq(pos(<name>).x, pos(<stacked-role>).x)
+  assert(pos(<name>).y < pos(<stacked-role>).y)
   assert(pos(<email>).x >= pos(<details>).x + 6cm)
   assert.eq(pos(<phone>).x, pos(<email>).x)
   assert.eq(pos(<portfolio>).x, pos(<email>).x)
   assert(pos(<email>).y < pos(<phone>).y and pos(<phone>).y < pos(<portfolio>).y)
-  let main = pos(<title>).x
   assert(pos(<date>).x < main and pos(<short>).x < main)
   assert(pos(<short>).y > pos(<date>).y)
   assert(pos(<wide>).x >= main and pos(<wide>).y > pos(<role>).y)
@@ -67,5 +89,10 @@
   assert(pos(<wrapped>).y > pos(<skill>).y)
   assert.eq(pos(<description>).x, main)
   assert(pos(<bullet>).x > main)
+  assert.eq(pos(<narrow-title>).x, pos(<narrow-date>).x)
+  assert(pos(<narrow-date>).y < pos(<narrow-title>).y and pos(<narrow-title>).y < pos(<narrow-tag>).y)
+  assert.eq(pos(<category>).x, pos(<language>).x)
+  assert(pos(<category>).y < pos(<language>).y)
+  assert(pos(<tools>).x < pos(<git>).x)
   assert.eq(query(image).len(), 0)
 }

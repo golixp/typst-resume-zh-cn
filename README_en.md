@@ -76,7 +76,7 @@ You can also use native headings, paragraphs, and component calls. Each theme st
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let (doc, header, entry, skills) = resume(theme: "classic")
+#let (doc, header, entry, skills) = resume()
 #show: doc
 
 #header(
@@ -124,7 +124,7 @@ I work on transaction systems and distributed scheduling. I led a team of five t
 ]
 ```
 
-The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
+Classic uses Noto Sans and Noto Sans CJK SC for body text. Names and section headings use Noto Serif CJK SC for Chinese and Typst's built-in Libertinus Serif for Latin text. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
 
 ## Components and configuration
 
@@ -139,11 +139,11 @@ When you omit `data`, `resume(...)` returns four functions that share a theme. D
 
 ### Personal details and introduction
 
-Use `details` for short phrases such as years of experience, location, and availability. Each item can be a string or Typst content. These appear below your name and role. For a single item, use `details: ([Beijing],)`. You choose whether to include personal information such as age or gender.
+Use `details` for short phrases such as years of experience, location, and availability. Each item can be a string or Typst content. For a single item, use `details: ([Beijing],)`. You choose whether to include personal information such as age or gender.
 
 Use `contacts` for phone numbers, email addresses, and websites. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. For long URLs, use a short label for `content` and keep the full URL in `link`.
 
-Classic arranges four contacts in two columns on the right, switching to one column if space is tight. If the contacts still don't fit or there are more than four, they move below the personal details.
+Classic places the role and details beside your name, aligned with the entry titles. They move below your name if it is long or space is tight. Four contacts use two columns on the right, then one column if needed. If they still don't fit or there are more than four, they move below the personal details.
 
 To include a photo, pass `photo: path("photo.jpg")` to `header`. Typst resolves the path relative to the file that calls `path`. The photo fills the column set by `photo-width`, which defaults to `2.5cm`. You can also pass Typst content for a custom crop or border.
 
@@ -174,6 +174,8 @@ The full example combines work experience and projects in one section. The curre
 In Classic, entries with both a date and body text show tags below the date when they fit on one line in the left column. Otherwise, tags appear below the entry title. Long subtitles move to a separate line.
 
 ### Formatting the skills section
+When the timeline would leave less than `12em` for body text, Classic places dates above entry titles and skill categories above their contents. Set `width` on `skills` to keep the category and its contents side by side.
+
 
 - **Keywords** go in an array, as in `#skills([Languages], ("English (C1)", "Japanese (N2)"))`. Dots separate items on one line. When the row wraps, spaces replace the dots.
 - **Descriptions** can be strings or content blocks such as `#skills([Databases])[Design indexes and analyze slow queries.]`. Long sentences wrap within the right column.
@@ -229,13 +231,13 @@ Inside `layout`, call `(render.profile)(data.profile)` to place the profile and 
 | Parameter | Default |
 | --- | --- |
 | `theme` | `"classic"` |
-| `accent` | `rgb("#106562")` |
+| `accent` | `rgb("#08665f")` |
 | `font` | Noto Sans with Noto Sans CJK SC for Chinese |
-| `display-font` | Noto Serif CJK SC for the name and level-one headings. If you set only `font`, headings use that same font. |
-| `size`, `leading`, `spacing` | `10.5pt` for text size, `0.79em` between lines, and `0.95em` between paragraphs and components |
-| `margin` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)` |
+| `display-font` | Libertinus Serif with Noto Serif CJK SC for Chinese. If you set only `font`, the name and level-one headings use that same font. |
+| `size`, `leading`, `spacing` | `10.5pt` for text size, `0.91em` between lines, and `1.08em` between paragraphs and components |
+| `margin` | `(x: 1.75cm, top: 2cm, bottom: 1.5cm)` |
 
-Use `secondary` to change the secondary text color (default `rgb("#526371")`) and `justify: true` to justify body text.
+Use `secondary` to change the secondary text color (default `rgb("#50636e")`) and `justify: true` to justify body text.
 
 ### Generating entries from an array
 

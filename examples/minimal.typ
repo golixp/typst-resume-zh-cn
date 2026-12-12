@@ -1,6 +1,6 @@
 #import "../lib.typ": resume
 
-#let (doc, header, entry, ..) = resume(theme: "mono", icons: none)
+#let (doc, header, entry, ..) = resume()
 #show: doc
 
 #header("张三", role: [后端开发工程师], details: ([北京],), contacts: ("zhangsan@example.com",))

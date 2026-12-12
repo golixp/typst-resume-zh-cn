@@ -76,7 +76,7 @@ typst compile --package-path build ../my-resume/main.typ
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
 
-#let (doc, header, entry, skills) = resume(theme: "classic")
+#let (doc, header, entry, skills) = resume()
 #show: doc
 
 #header(
@@ -124,7 +124,7 @@ typst compile --package-path build ../my-resume/main.typ
 ]
 ```
 
-默认字体为 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC。若只安装了黑体，可在 `resume(...)` 中加入 `display-font: "Noto Sans CJK SC"`。
+默认主题用 Noto Sans 和 Noto Sans CJK SC 排正文。姓名和一级标题中的中文使用 Noto Serif CJK SC，西文使用 Typst 自带的 Libertinus Serif。若只安装了黑体，可在 `resume(...)` 中加入 `display-font: "Noto Sans CJK SC"`。
 
 ## 组件与配置
 
@@ -139,11 +139,11 @@ typst compile --package-path build ../my-resume/main.typ
 
 ### 个人信息与简介
 
-在 `details` 中填写工作年限、城市、到岗时间等短语，每项用字符串或 Typst 内容表示。它们显示在姓名和职位下方。只有一项时写成 `details: ([北京],)`。年龄、性别等信息可自行选择是否填写。
+在 `details` 中填写工作年限、城市、到岗时间等短语，每项用字符串或 Typst 内容表示。只有一项时写成 `details: ([北京],)`。年龄、性别等信息可自行选择是否填写。
 
 `contacts` 单独排列电话、邮箱和个人主页等联系方式。每项可以是普通内容或带 `content` 的记录，`icon` 和 `link` 可省略。长网址可用简短的 `content` 配合完整的 `link`。
 
-墨青主题优先把四项联系方式排在右侧两列，宽度不足时尝试单列。右侧仍放不下或联系方式超过四项时，整组移到个人信息下方。
+墨青主题把职位和补充信息排在姓名右侧，与经历正文左对齐。姓名较长或空间不足时，两项会移到姓名下方。四项联系方式优先排在右侧两列，放不下时尝试单列。右侧仍放不下或联系方式超过四项时，整组移到个人信息下方。
 
 在 `header` 中传入 `photo: path("photo.jpg")` 即可添加照片。路径相对于调用 `path` 的文件，照片会自动填满 `photo-width` 指定的列宽（默认 `2.5cm`）。如需自定义裁剪或边框，也可以直接传入 Typst 内容。
 
@@ -174,6 +174,8 @@ typst compile --package-path build ../my-resume/main.typ
 墨青主题中，同时填写日期和正文时，能在左栏排成一行的标签会放在日期下方。其余情况，标签排在条目标题下方。长副标题会自动换行。
 
 ### 专业技能的写法
+在窄栏中，如果时间轴右侧放不下 12 个汉字，墨青主题会将日期移到条目标题上方，技能分类也会移到内容上方。给 `skills` 指定 `width` 可以保留并排布局。
+
 
 - **关键词**用数组，如 `#skills([语言], ("英语（C1）", "日语（N2）"))`。单行用间隔点分隔，换行时改用空白。
 - **分类描述**可以直接写字符串，也可以用 `#skills([数据库])[熟悉索引设计和慢查询分析。]`。长句会在右栏自然换行。
@@ -229,13 +231,13 @@ typst compile --package-path build ../my-resume/main.typ
 | 参数 | 默认值 |
 | --- | --- |
 | `theme` | `"classic"` |
-| `accent` | `rgb("#106562")` |
+| `accent` | `rgb("#08665f")` |
 | `font` | Noto Sans，中文回退到 Noto Sans CJK SC |
-| `display-font` | 姓名和一级标题默认使用 Noto Serif CJK SC。只指定 `font` 时，标题跟随正文字体。 |
-| `size`、`leading`、`spacing` | `10.5pt`、`0.79em`、`0.95em`，分别控制字号、行间距、段落与组件间距 |
-| `margin` | `(x: 1.7cm, top: 1.75cm, bottom: 1.4cm)` |
+| `display-font` | Libertinus Serif，中文回退到 Noto Serif CJK SC。只指定 `font` 时，姓名和一级标题跟随正文字体。 |
+| `size`、`leading`、`spacing` | `10.5pt`、`0.91em`、`1.08em`，分别控制字号、行间距、段落与组件间距 |
+| `margin` | `(x: 1.75cm, top: 2cm, bottom: 1.5cm)` |
 
-如需微调，可用 `secondary` 修改次要文字颜色（默认 `rgb("#526371")`），用 `justify: true` 开启正文两端对齐。
+如需微调，可用 `secondary` 修改次要文字颜色（默认 `rgb("#50636e")`），用 `justify: true` 开启正文两端对齐。
 
 ### 批量生成
 

@@ -14,25 +14,28 @@
   }
 }
 
-// 仅在两组信息都能完整放下时并排，否则让联系方式在姓名下方自然折行。
-#let _profile(theme, identity, contacts) = {
-  if contacts.len() == 0 { return identity }
+// 先为联系方式留足空间，再选择能完整放下的个人信息版式。
+#let _profile(theme, identity, contacts, wide) = {
+  if contacts.len() == 0 and wide == none { return identity }
   let items = contacts.map(item => box(contact(theme, item)))
   let contact-text = text.with(size: 0.94em, fill: theme.secondary)
   let choices = if items.len() < 4 { (1,) }
     else if items.len() > 4 { () }
     else { theme.four-contact-columns }
   layout(region => {
+    let fit(width) = if wide != none and measure(wide).width <= width { wide } else { identity }
+    if items.len() == 0 { return fit(region.width) }
     for columns in choices {
       let group = contact-text(grid(
         columns: columns, column-gutter: theme.contact-columns,
         row-gutter: theme.spacing * theme.contact-rows, ..items,
       ))
-      if measure(identity).width + measure(group).width + 2em.to-absolute() <= region.width {
-        return grid(columns: (1fr, auto), align: horizon, column-gutter: 2em, identity, group)
+      let room = region.width - measure(group).width - 2em.to-absolute()
+      if measure(identity).width <= room {
+        return grid(columns: (1fr, auto), align: horizon, column-gutter: 2em, fit(room), group)
       }
     }
-    identity
+    fit(region.width)
     v(theme.spacing, weak: true)
     contact-text(items.join(h(1.2em, weak: true)))
   })
@@ -54,11 +57,29 @@
 
 #let portrait(photo) = if type(photo) == path { image(photo, width: 100%) } else { photo }
 
-#let header(theme, person) = {
-  let (name, role, details, contacts, photo, photo-width) = person
+#let header-block(theme, person, identity, wide: none) = {
+  let (contacts, photo, photo-width, ..) = person
   let width = if photo-width == auto { theme.photo-width } else { photo-width }
   set par(justify: false)
   show link: set text(fill: theme.secondary)
+  let info = _profile(theme, identity, contacts, wide)
+  block(width: 100%, breakable: false, {
+    if photo == none {
+      info
+    } else {
+      grid(
+        columns: (1fr, width), column-gutter: theme.photo-gap, align: horizon,
+        info,
+        portrait(photo),
+      )
+    }
+    v(theme.spacing * (if photo == none { theme.divider-gap } else { 0.82 }), weak: true)
+    (theme.divider)(theme)
+  })
+}
+
+#let header(theme, person) = {
+  let (name, role, details, ..) = person
   let identity = {
     text(
       font: theme.display-font, size: theme.name-size, tracking: theme.name-tracking,
@@ -73,20 +94,7 @@
       text(size: 0.94em, fill: theme.secondary, inline-items(theme, details))
     }
   }
-  let info = _profile(theme, identity, contacts)
-  block(width: 100%, breakable: false, {
-    if photo == none {
-      info
-    } else {
-      grid(
-        columns: (1fr, width), column-gutter: theme.photo-gap, align: horizon,
-        info,
-        portrait(photo),
-      )
-    }
-    v(theme.spacing * (if photo == none { theme.divider-gap } else { 0.82 }), weak: true)
-    (theme.divider)(theme)
-  })
+  header-block(theme, person, identity)
 }
 
 #let skills(theme, group) = {
