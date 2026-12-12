@@ -2,15 +2,15 @@
 
 English | [中文](README.md)
 
-Write your resume once and use `theme` to switch between Classic, Clay, and Mono. Each theme has its own fixed layout. Tabular numerals keep dates aligned. The template includes six contact icons that work without an icon font.
+Use the same resume content for a timeline, a single column, or a sidebar. Choose a built-in `theme` or define your own colors, components, and page layout in Typst. Six contact icons work without an icon font.
 
 Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Terracotta `clay` | Black and white `mono` |
-| --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) | [![Mono theme](docs/mono.webp)](docs/mono.webp) |
+| Teal `classic` | Terracotta `clay` | Black and white `mono` | Blue `sidebar` |
+| --- | --- | --- | --- |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) | [![Mono theme](docs/mono.webp)](docs/mono.webp) | [![Sidebar theme](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## From source
 
@@ -20,11 +20,13 @@ Install Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands f
 typst compile example.typ
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=mono example.typ mono.pdf
+typst compile --input theme=sidebar example.typ sidebar.pdf
+typst compile --root . examples/custom.typ custom.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
 
-Edit the default `theme` at the top of [template/main.typ](template/main.typ) to change the full example. The command-line option `--input theme=…` takes precedence. [example.typ](example.typ) is the entry point. Run `typst watch example.typ` to preview changes as you work.
+Edit the resume in [template/content.typ](template/content.typ) and choose a theme in [template/main.typ](template/main.typ). The command-line option `--input theme=…` takes precedence. Run `typst watch example.typ` for a live preview. The [custom theme example](examples/custom.typ) draws cards around entries using the same data.
 
 The [entry examples](examples/entries.typ) show how a design student can group projects under an internship, link to a portfolio project, and mention an award alongside the work that earned it. You can copy any individual `#entry(...)` into your resume.
 
@@ -40,7 +42,37 @@ typst compile --package-path build ../my-resume/main.typ
 
 ## Using the Typst package
 
-Once version 0.2.0 is available on Typst Universe, create a project in the [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) or run `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`. You can also paste this example into an existing document.
+Once version 0.2.0 is available on Typst Universe, create a project in the [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) or run `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`. Edit your content in `content.typ` and choose a theme in `main.typ`.
+
+### Let the theme lay out the whole resume
+
+Pass your data to `resume(data: …)` to generate the document directly. Omit `#show: doc` in this mode. To try a timeline with the same data, change `"sidebar"` to `"classic"`.
+
+```typst
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
+
+#let data = (
+  profile: (name: "Zhang San", role: [Backend Engineer], contacts: ("zhangsan@example.com",)),
+  summary: [I work on transaction systems and distributed scheduling.],
+  sections: (
+    (id: "work", title: [Experience], items: (
+      (title: [Example Tech], period: [2021 – Present], body: [Built a task scheduler.]),
+    )),
+    (id: "skills", title: [Skills], items: (
+      (category: [Languages], items: ("Go", "Python")),
+    )),
+  ),
+)
+#resume(theme: "sidebar", data: data)
+```
+
+- `profile`, `summary`, and `sections` are optional. The profile uses the fields of `header` below, including `name`. The summary accepts a string or Typst content.
+- Each section has a unique nonempty string `id`, a visible `title`, and an `items` array. Each item can be an entry dictionary with `title`, a skill group with `category` and `items`, a string, or Typst content. You can translate the headings without changing the IDs.
+- Sidebar puts the profile and the section with ID `"skills"` on the left. The summary and other sections go on the right. Use `theme: (base: "sidebar", sidebar-width: 34%, sidebar-sections: ("skills", "education"))` to change the width and choose sections. Each column keeps its original order. If one column is empty, the other uses the full width.
+
+### Write the document by hand
+
+You can also use native headings, paragraphs, and component calls. Each theme styles the components in source order. To move entire sections into a sidebar, use the `data` approach above.
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
@@ -97,7 +129,7 @@ The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you
 
 ## Components and configuration
 
-`resume(...)` returns four functions that share a theme. Destructure the ones you need and place `#show: doc` before the resume content.
+When you omit `data`, `resume(...)` returns four functions that share a theme. Destructure the ones you need and place `#show: doc` before the resume content.
 
 | Function | Usage |
 | --- | --- |
@@ -157,8 +189,43 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | `"classic"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
 | `"clay"` | Right of the title | Inspired by Claude's warm palette, with an ivory background, dark serif headings, terracotta asterisks, and slightly more space between lines and paragraphs. |
 | `"mono"` | Right of the title | Bold sans-serif headings and thin gray rules on white for black-and-white printing. |
+| `"sidebar"` | Right of the title | Blue headings and a pale blue sidebar. With `data`, each column can span multiple pages. |
 
 Explicit settings in `resume(...)` override the theme. For example, `resume(theme: "clay", background: white)` keeps the Clay headings and accents on white paper.
+
+### Write your own theme
+
+Pass a dictionary to `theme`. The `base` key selects a built-in theme and defaults to `"classic"`. Explicit arguments to `resume` take precedence over the dictionary, which overrides the base theme. You can save your dictionary in `my-theme.typ` and import it with `#import "my-theme.typ": cards` without editing the package.
+
+```typst
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
+
+#let cards = (
+  base: "mono", accent: rgb("#6b3885"),
+  entry: (t, job) => block(
+    width: 100%, inset: 0.85em, fill: t.accent.lighten(96%),
+    stroke: (left: 2pt + t.accent),
+    (t.base.entry)(t, job),
+  ),
+)
+#let (doc, entry, ..) = resume(theme: cards)
+#show: doc
+= Experience
+#entry(title: [Example Tech], subtitle: [Engineer], period: [2021 – Present])
+```
+
+The first argument `t` contains the resolved settings. Call a base renderer as above, or lay out fields like `job.title`, `job.subtitle`, `job.period`, `job.location`, and `job.tags` yourself. Optional text fields default to `none`, arrays to `()`, and component widths to `auto` for the theme to resolve.
+
+| Renderer | Purpose |
+| --- | --- |
+| `document(t, body)` | Set up the page, fonts, and lists, then place `body`. |
+| `header(t, person)` | Arrange the name, role, contacts, photo, and other profile fields. |
+| `section(t, heading)` | Style a native level-one heading element. Its text is in `heading.body`. |
+| `entry(t, job)` | Arrange an entry's date, title, tags, and body using the raw fields. |
+| `skills(t, group)` | Receive `category`, `items`, and `width`. Empty groups are skipped. |
+| `layout(t, data, render)` | In data mode, group or reorder `data.sections` by ID and lay them out using Typst functions such as `grid`. |
+
+Inside `layout`, call `(render.profile)(data.profile)` to place the profile and insert `data.summary` directly. Use `(render.section)(s)` for a whole section or `(render.item)(item)` for a single item. All helpers use the current theme.
 
 ### Default settings
 
@@ -214,7 +281,8 @@ Version 0.2.0 changes the public API. You can keep your current package version 
 
 ## Development
 
-- `bash script/check.sh` checks the entry examples, date placement, pagination, and full resumes with and without photos for each theme. It also checks the minimal example, the API, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
+- To add a built-in theme, create a matching `.typ` file in [src/themes](src/themes), import it in [src/theme.typ](src/theme.typ), and add it to `presets`. See [mono.typ](src/themes/mono.typ) and [sidebar.typ](src/themes/sidebar.typ). Tests, previews, and packaging use the same registry.
+- `bash script/check.sh` checks all built-in themes, dictionary themes, column placement, pagination, photos, the component API, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
 - `bash script/pdf2webp.sh` regenerates the preview images from the public example. It requires `cwebp` or ImageMagick.
 - `script/publish.sh` builds a local package. The script rewrites the template import using `typst.toml` and copies only the listed files. Review the sample resume and thumbnail before submitting the package.
 - GitHub Actions runs tests on branch pushes and pull requests. Run `release.yml` manually to download a preview. Pushing a tag publishes the PDF. If you copy the workflow to your own repository, set `TYPST_SOURCE` to your document path without the extension.

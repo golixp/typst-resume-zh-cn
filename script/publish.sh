@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 usage() {
-  echo "用法: publish.sh [--force] <目标目录> | --package-id"
+  echo "用法: publish.sh [--force] <目标目录> | --package-id | --themes"
   echo "目标目录以 <包名>/<版本> 结尾。--force 允许替换已有版本目录。"
 }
 
@@ -17,12 +17,21 @@ package_id="$(typst eval --format yaml '{
 }')"
 [[ "$package_id" =~ ^[a-z0-9-]+/[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "typst.toml 中的包名或版本无效"
 
+# 用注册表生成打包清单，避免把未注册的本地主题或私人简历带入包中。
+registered_themes() {
+  typst eval --format yaml '{
+    import "src/theme.typ": presets
+    presets.keys().join(" ")
+  }'
+}
+
 force=0
 target=""
 for arg in "$@"; do
   case "$arg" in
     -h|--help) usage; exit 0 ;;
     --package-id) echo "$package_id"; exit 0 ;;
+    --themes) registered_themes; exit 0 ;;
     --force) force=1 ;;
     -*) fail "未知选项 $arg" ;;
     *) [[ -z "$target" ]] || fail "只能指定一个目标目录"; target="${arg%/}" ;;
@@ -40,9 +49,19 @@ mkdir -p "$parent"
 stage="$(mktemp -d "$parent/.publish.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
 pkg="$stage/preview/$package_id"
-mkdir -p "$pkg/src" "$pkg/template"
+mkdir -p "$pkg/src/"{core,shared,themes} "$pkg/template"
 cp LICENSE typst.toml lib.typ "$pkg/"
-cp src/{theme,layout,icons,components,resume}.typ "$pkg/src/"
+cp template/content.typ "$pkg/template/"
+cp src/{theme,resume}.typ "$pkg/src/"
+cp src/core/{model,render}.typ "$pkg/src/core/"
+cp src/shared/{components,entries,icons}.typ "$pkg/src/shared/"
+cp src/themes/base.typ "$pkg/src/themes/"
+names="$(registered_themes)"
+read -r -a themes <<< "$names"
+for theme in "${themes[@]}"; do
+  [[ "$theme" =~ ^[[:alnum:]_-]+$ ]] || fail "主题名无法用作文件名：$theme"
+  cp "src/themes/$theme.typ" "$pkg/src/themes/"
+done
 
 awk -v path="@preview/${package_id/\//:}" '
   NR == 1 && !sub(/^#import "\.\.\/lib\.typ"/, "#import \"" path "\"") { exit 1 }

@@ -2,15 +2,15 @@
 
 [English](README_en.md) | 中文
 
-同一份 Typst 简历，用 `theme` 切换墨青、陶土或黑白主题。每个主题自带固定排版。日期按等宽数字对齐，内置 6 个联系方式图标，无需安装图标字体。
+一份简历可以切换时间轴、单栏和侧边栏排版。用 `theme` 选择内置主题，也可以在自己的 Typst 文件中定义配色、组件和整页布局。内置 6 个联系方式图标，无需安装图标字体。
 
 需要 [Typst](https://typst.app/) 0.15.0 或更高版本。
 
 ## 主题预览
 
-| 墨青 `classic` | 陶土 `clay` | 黑白 `mono` |
-| --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) | [![黑白主题](docs/mono.webp)](docs/mono.webp) |
+| 墨青 `classic` | 陶土 `clay` | 黑白 `mono` | 侧边栏 `sidebar` |
+| --- | --- | --- | --- |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) | [![黑白主题](docs/mono.webp)](docs/mono.webp) | [![侧边栏主题](docs/sidebar.webp)](docs/sidebar.webp) |
 
 ## 从源码运行
 
@@ -20,11 +20,13 @@
 typst compile example.typ
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=mono example.typ mono.pdf
+typst compile --input theme=sidebar example.typ sidebar.pdf
+typst compile --root . examples/custom.typ custom.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
 
-完整示例只维护在 [template/main.typ](template/main.typ)。可在文件开头修改 `theme` 的默认值，编译时的 `--input theme=…` 参数优先。[example.typ](example.typ) 是编译入口。开发时用 `typst watch example.typ` 实时预览。
+在 [template/content.typ](template/content.typ) 编辑简历，在 [template/main.typ](template/main.typ) 选择主题。编译时的 `--input theme=…` 参数优先。用 `typst watch example.typ` 实时预览。[自定义主题示例](examples/custom.typ) 读取同一份数据，把经历排成卡片。
 
 [条目示例](examples/entries.typ) 展示了设计专业学生如何整理实习与项目经历、添加作品链接、把奖项写进对应项目。可以单独复制其中任意一条 `#entry(...)`。
 
@@ -40,7 +42,37 @@ typst compile --package-path build ../my-resume/main.typ
 
 ## 使用 Typst 包
 
-对应版本上架后，可在 [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) 新建项目，或运行 `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`。也可以在现有文档中直接使用下面的代码。
+对应版本上架后，可在 [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) 新建项目，或运行 `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`。初始化后，在 `content.typ` 编辑内容，在 `main.typ` 选择主题。
+
+### 整份简历交给主题排版
+
+将数据传给 `resume(data: …)` 即可生成文档，省略 `#show: doc`。切换成 `"classic"` 可以把下面的双栏简历改为时间轴，数据保持不变。
+
+```typst
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
+
+#let data = (
+  profile: (name: "张三", role: [后端工程师], contacts: ("zhangsan@example.com",)),
+  summary: [专注交易系统与分布式调度。],
+  sections: (
+    (id: "work", title: [工作经历], items: (
+      (title: [某科技公司], period: [2021 – 至今], body: [开发任务调度平台。]),
+    )),
+    (id: "skills", title: [专业技能], items: (
+      (category: [编程语言], items: ("Go", "Python")),
+    )),
+  ),
+)
+#resume(theme: "sidebar", data: data)
+```
+
+- `profile`、`summary`、`sections` 均可省略。`profile` 使用下文 `header` 的字段，姓名写作 `name`。`summary` 接受字符串或 Typst 内容。
+- 每个章节包含唯一的非空字符串 `id`、显示标题 `title` 和数组 `items`。每项可以是经历字典（含 `title`）、技能字典（含 `category` 和 `items`）、字符串或 Typst 内容。章节标题可以翻译，排版依据是 `id`。
+- `sidebar` 把个人信息和 `id` 为 `"skills"` 的章节排在左栏，简介和其他章节排在右栏。用 `theme: (base: "sidebar", sidebar-width: 34%, sidebar-sections: ("skills", "education"))` 调整栏宽和分栏。两栏分别保留原顺序，只有一栏有内容时使用整行。
+
+### 手写 Typst 正文
+
+也可以保留原生标题、段落和组件调用。此时正文按书写顺序排版，主题仍然控制各组件的样式。需要将章节移入侧边栏时，请使用上面的 `data` 写法。
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
@@ -97,7 +129,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 ## 组件与配置
 
-`resume(...)` 返回共享同一主题的四个函数，按需解构即可。`#show: doc` 应放在简历正文之前。
+省略 `data` 时，`resume(...)` 返回共享同一主题的四个函数，按需解构即可。`#show: doc` 应放在简历正文之前。
 
 | 函数 | 用法 |
 | --- | --- |
@@ -157,8 +189,43 @@ typst compile --package-path build ../my-resume/main.typ
 | `"classic"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
 | `"clay"` | 标题右侧 | 灵感来自 Claude 页面。暖白底、深色宋体标题、陶土色星号，行距和段间距略宽。 |
 | `"mono"` | 标题右侧 | 白底、黑体标题、灰色细分隔线，适合黑白打印。 |
+| `"sidebar"` | 标题右侧 | 蓝色标题、浅蓝侧栏。传入 `data` 时，左右栏可分别跨页。 |
 
 在 `resume(...)` 中显式指定的参数优先于主题。例如，打印陶土版时可用 `resume(theme: "clay", background: white)` 去掉暖白底色，保留标题和强调色。
+
+### 编写自己的主题
+
+`theme` 也接受字典。`base` 选择基础主题，默认是 `"classic"`。优先级从高到低为 `resume` 的显式参数、主题字典、基础主题。可以把字典单独保存在 `my-theme.typ`，用 `#import "my-theme.typ": cards` 导入，无需修改包源码。
+
+```typst
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
+
+#let cards = (
+  base: "mono", accent: rgb("#6b3885"),
+  entry: (t, job) => block(
+    width: 100%, inset: 0.85em, fill: t.accent.lighten(96%),
+    stroke: (left: 2pt + t.accent),
+    (t.base.entry)(t, job),
+  ),
+)
+#let (doc, entry, ..) = resume(theme: cards)
+#show: doc
+= 工作经历
+#entry(title: [某科技公司], subtitle: [工程师], period: [2021 – 至今])
+```
+
+每个渲染函数的第一个参数 `t` 是合并后的主题。可以像上例那样调用基础主题的函数，也可以直接排列原始字段，如 `job.title`、`job.subtitle`、`job.period`、`job.location` 和 `job.tags`。未指定的可选文字字段为 `none`，数组默认为 `()`，组件宽度默认为 `auto`，由主题决定。
+
+| 可覆盖的函数 | 输入与职责 |
+| --- | --- |
+| `document(t, body)` | 设置页面、字体和列表等样式，输出正文 `body`。 |
+| `header(t, person)` | 用姓名、职位、联系方式、照片等字段排版个人信息。 |
+| `section(t, heading)` | 处理原生一级标题元素，标题内容为 `heading.body`。 |
+| `entry(t, job)` | 接收一条完整的经历，自行排版日期、标题、标签和正文。 |
+| `skills(t, group)` | 接收 `category`、`items`、`width`，自动跳过空技能组。 |
+| `layout(t, data, render)` | 仅用于结构化写法。可按 `data.sections` 的 `id` 分栏、排序，也可以直接使用 Typst 的 `grid`。 |
+
+在 `layout` 中用 `(render.profile)(data.profile)` 输出个人信息，直接插入 `data.summary`。用 `(render.section)(s)` 输出整个章节，或用 `(render.item)(item)` 单独排版一项。所有辅助函数都沿用当前主题。
 
 ### 默认配置
 
@@ -214,7 +281,8 @@ typst compile --package-path build ../my-resume/main.typ
 
 ## 开发与验证
 
-- `bash script/check.sh` 检查三种主题的条目示例、有无照片的完整示例、日期位置和跨页排版，也会验证最小示例、组件接口、打包模板和两份 README 的代码块。临时目录会自动清理。
+- 新增内置主题时，在 [src/themes](src/themes) 创建与主题名相同的 `.typ` 文件，在 [src/theme.typ](src/theme.typ) 导入并加入 `presets`。可参考 [mono.typ](src/themes/mono.typ) 和 [sidebar.typ](src/themes/sidebar.typ)。检查、预览和打包脚本共用此注册表。
+- `bash script/check.sh` 检查所有内置主题、字典主题、分栏、分页、带照片的模板、组件接口、打包模板和两份 README 的代码块。临时目录会自动清理。
 - `bash script/pdf2webp.sh` 从公开示例重新生成预览图，需要 `cwebp` 或 ImageMagick。
 - `script/publish.sh` 仅在本地生成包。打包时根据 `typst.toml` 替换模板导入，只复制清单内的文件。提交前仍应核对示例正文和缩略图。
 - GitHub Actions 在分支推送和 PR 时执行测试。手动运行 `release.yml` 可下载预览，推送标签会发布 PDF。复制该工作流到自己的仓库时，可修改 `TYPST_SOURCE`，路径不含扩展名。

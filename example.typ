@@ -1,2 +1,2 @@
-// 在 template/main.typ 中编辑简历，或直接编译本文件预览。
+// 编辑 template/content.typ 中的简历，在 template/main.typ 选择主题。
 #include "template/main.typ"

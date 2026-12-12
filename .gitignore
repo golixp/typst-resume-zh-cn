@@ -11,6 +11,4 @@
 *.jpg
 
 # 公开示例预览
-!docs/classic.webp
-!docs/clay.webp
-!docs/mono.webp
+!docs/*.webp

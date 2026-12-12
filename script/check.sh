@@ -7,12 +7,16 @@ fail() { echo "检查失败：$*" >&2; exit 1; }
 
 typst --version
 typst compile --root . examples/minimal.typ "$tmp/minimal.pdf"
-typst compile --root . tests/classic.typ "$tmp/classic.pdf"
+typst compile --root . examples/custom.typ "$tmp/custom-example.pdf"
+for test in classic custom sidebar; do
+  typst compile --root . "tests/$test.typ" "$tmp/$test.pdf"
+done
 nerd=false
 if typst fonts | grep -Fx 'Symbols Nerd Font' >/dev/null; then nerd=true; fi
 typst compile --root . --input "nerd=$nerd" tests/contract.typ "$tmp/contract.pdf"
 
-themes=(classic clay mono)
+names="$(bash script/publish.sh --themes)"
+read -r -a themes <<< "$names"
 for theme in "${themes[@]}"; do
   typst compile --root . --input "theme=$theme" - "$tmp/entries-$theme.pdf" <<'TYP'
 #include "examples/entries.typ"
@@ -20,9 +24,20 @@ for theme in "${themes[@]}"; do
 TYP
   typst compile --root . --input "theme=$theme" -f svg --pages 1 - "$tmp/$theme.svg" <<'TYP'
 #include "example.typ"
-#context assert.eq(query(heading.where(level: 1)).map(h => h.body), ([工作与项目经历], [专业技能], [教育经历]))
+#context {
+  let titles = query(heading.where(level: 1)).map(h => h.body)
+  assert.eq(titles.sorted(key: repr), ([工作与项目经历], [专业技能], [教育经历]).sorted(key: repr))
+}
 #context assert.eq(counter(page).final().first(), 1)
 TYP
+  # 改用外部字典并另起名字，主题的实际渲染结果必须保持一致。
+  typst compile --root . --input "theme=$theme" -f svg --pages 1 - "$tmp/copy.svg" <<'TYP'
+#import "lib.typ": resume
+#import "template/content.typ": data
+#import "src/theme.typ": presets
+#resume(theme: (..presets.at(sys.inputs.theme), name: "copy"), data: data)
+TYP
+  cmp -s "$tmp/$theme.svg" "$tmp/copy.svg" || fail "$theme 复制为字典后排版不同"
   for previous in "${themes[@]}"; do
     [[ "$previous" == "$theme" ]] && break
     if cmp -s "$tmp/$previous.svg" "$tmp/$theme.svg"; then
@@ -30,25 +45,46 @@ TYP
     fi
   done
   typst compile --root . --input "theme=$theme" tests/pagination.typ "$tmp/$theme-{p}.svg"
+  # 竖线只在已有的时间轴与行内排版之间比较，其他主题可自行决定。
+  case "$theme" in
+    classic) timeline=yes ;;
+    clay|mono|sidebar) timeline=no ;;
+    *) continue ;;
+  esac
   for page in "$tmp/$theme-"*.svg; do
     if grep -Eq 'd="M 0 0v [0-9.]+ *"' "$page"; then
-      [[ "$theme" == classic ]] || fail "${page##*/} 出现多余竖线"
+      [[ "$timeline" == yes ]] || fail "${page##*/} 出现多余竖线"
     else
-      [[ "$theme" != classic ]] || fail "${page##*/} 缺少时间轴竖线"
+      [[ "$timeline" == no ]] || fail "${page##*/} 缺少时间轴竖线"
     fi
   done
 done
 if typst compile --input theme=typo example.typ "$tmp/typo.pdf" 2>"$tmp/typo.log"; then
   fail "未知主题应报错"
 fi
-grep -q '未知主题.*classic.*clay.*mono' "$tmp/typo.log" || fail "主题错误缺少可选项"
+grep -Fq "${names// /、}" "$tmp/typo.log" || fail "主题错误缺少可选项"
+
+check_error() {
+  local expected="$1" code="$2"
+  if printf '%s\n' '#import "lib.typ": resume' "$code" | typst compile --root . - "$tmp/error.pdf" 2>"$tmp/error.log"; then
+    fail "无效输入未报错：$code"
+  fi
+  grep -Fq "$expected" "$tmp/error.log" || fail "缺少报错：$expected"
+}
+check_error "未知主题" '#resume(theme: (base: "typo"))'
+check_error "主题字段 entry 需要函数" '#resume(theme: (entry: red))'
+check_error "entry 缺少 title" '#resume(data: (sections: ((id: "jobs", title: [工作], items: ((period: "2026"),)),)))'
+check_error "章节 id 重复" '#let s = (id: "jobs", title: [工作], items: ()); #resume(data: (sections: (s, s)))'
 
 id="$(bash script/publish.sh --package-id)"
 pkg="$tmp/packages/preview/$id"
 bash script/publish.sh "$pkg"
 if grep -q 'docs/.*\.webp' "$pkg/README.md"; then fail "包内文档引用了仓库预览图"; fi
-diff -u <(printf '%s\n' ./LICENSE ./README.md ./lib.typ ./typst.toml ./thumbnail.png \
-  ./template/main.typ ./src/{theme,layout,icons,components,resume}.typ | LC_ALL=C sort) \
+diff -u <({
+  printf '%s\n' ./LICENSE ./README.md ./lib.typ ./typst.toml ./thumbnail.png ./template/{main,content}.typ \
+    ./src/{theme,resume}.typ ./src/core/{model,render}.typ ./src/shared/{components,entries,icons}.typ ./src/themes/base.typ
+  printf './src/themes/%s.typ\n' "${themes[@]}"
+} | LC_ALL=C sort) \
   <(cd "$pkg" && find . ! -type d -print | LC_ALL=C sort)
 
 # 在本地包路径编译每个独立示例。先拒绝旧版本导入，避免自动下载。
@@ -71,7 +107,8 @@ cat > "$tmp/installed/photo.svg" <<'SVG'
 SVG
 # 在初始化的示例里启用 2.5 × 3.5 cm 证件照，各主题都应保持单页。
 sed 's|// photo: path("photo.jpg")|photo: path("photo.svg")|' \
-  "$tmp/installed/main.typ" > "$tmp/installed/photo.typ"
+  "$tmp/installed/content.typ" > "$tmp/installed/with-photo.typ"
+sed 's|"content.typ"|"with-photo.typ"|' "$tmp/installed/main.typ" > "$tmp/installed/photo.typ"
 cat >> "$tmp/installed/photo.typ" <<'TYP'
 
 #context assert.eq(query(image.where(source: path("photo.svg"), width: 100%)).len(), 1)

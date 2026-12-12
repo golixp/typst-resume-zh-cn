@@ -6,7 +6,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p docs
-for theme in classic clay mono; do
+names="$(bash script/publish.sh --themes)"
+read -r -a themes <<< "$names"
+for theme in "${themes[@]}"; do
   typst compile --input "theme=$theme" --format png --pages 1 --ppi 144 \
     example.typ "$tmp/$theme.png"
   if command -v cwebp >/dev/null; then

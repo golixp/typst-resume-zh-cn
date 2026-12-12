@@ -17,5 +17,6 @@
   let date = locate(<date>).position()
   let title = locate(<title>).position()
   assert.eq(date.page, title.page)
-  assert.eq(date.x < title.x, theme == "classic")
+  if theme == "classic" { assert(date.x < title.x) }
+  if theme in ("clay", "mono", "sidebar") { assert(date.x > title.x) }
 }
