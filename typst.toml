@@ -1,10 +1,10 @@
 [package]
 name = "golixp-resume-zh-cn"
-version = "0.1.2"
+version = "0.2.0"
 entrypoint = "lib.typ"
 authors = ["lixp"]
 license = "MIT"
-description = "面向简体中文的模块化 Typst 简历模板，支持自定义主题色、字体和排版配置"
+description = "简体中文简历模板，支持时间轴与紧凑布局、内置矢量图标和自定义主题"
 repository = "https://github.com/golixp/typst-resume-zh-cn"
 keywords = ["resume", "chinese", "cv", "template", "zh-cn"]
 categories = ["cv"]

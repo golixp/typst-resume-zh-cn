@@ -3,7 +3,7 @@
   set page(paper: "a4", margin: theme.margin)
   set text(font: theme.font, size: theme.size, fill: rgb("#202933"), lang: "zh", region: "CN")
   set par(leading: theme.leading, spacing: theme.spacing, justify: theme.justify)
-  set list(marker: [–], body-indent: 0.5em, spacing: 0.35em)
+  set list(marker: [–], body-indent: 0.5em, spacing: theme.leading * 0.88)
   show raw: set text(font: theme.mono)
   show link: set text(fill: theme.accent)
   show heading.where(level: 1): set text(fill: theme.accent, size: 0.93em)

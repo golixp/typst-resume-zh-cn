@@ -9,10 +9,10 @@
   secondary: rgb("#515f6b"),
   font: ("Noto Sans", "Noto Sans CJK SC"),
   mono: ("Noto Sans Mono", "Noto Sans CJK SC"),
-  size: 10pt,
+  size: 10.5pt,
   margin: (x: 1.6cm, y: 1.35cm),
-  leading: 0.6em,
-  spacing: 0.8em,
+  leading: 0.67em,
+  spacing: 0.95em,
   justify: false,
   icons: "builtin",
 ) = {

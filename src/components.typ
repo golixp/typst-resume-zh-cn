@@ -36,7 +36,7 @@
       text(size: 1.12em, fill: theme.accent, weight: "medium", role)
     }
     if contacts.len() > 0 {
-      v(theme.spacing)
+      v(theme.spacing, weak: true)
       text(size: 0.94em, fill: theme.secondary, contacts.map(item => _contact(theme, item)).join(
         h(1.2em, weak: true),
       ))
@@ -93,7 +93,7 @@
       text(size: 0.9em, fill: theme.secondary, location)
     }
     if tags.len() > 0 {
-      v(theme.spacing * 0.6)
+      v(theme.spacing * 0.6, weak: true)
       render-tags(theme, tags)
     }
   }
@@ -122,9 +122,9 @@
     }
   }))
   set par(justify: false)
-  block(above: theme.spacing * 0.6, below: theme.spacing * 0.6, grid(
+  block(above: theme.spacing * 0.7, below: theme.spacing * 0.7, grid(
     columns: (width, 1fr),
-    column-gutter: 0.85em,
+    column-gutter: 1.7em,
     strong(category),
     row.join([、]),
   ))
