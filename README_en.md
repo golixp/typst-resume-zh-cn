@@ -2,15 +2,19 @@
 
 English | [中文](README.md)
 
-Use the same resume content for a timeline, a single column, or a sidebar. Choose a built-in `theme` or define your own colors, components, and page layout in Typst. Six contact icons work without an icon font.
+Use the same resume content for a timeline, a single column, a sidebar, or an index. Choose a built-in `theme` or define your own colors, components, and page layout in Typst. Six contact icons work without an icon font.
 
 Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Ivory `ivory` | Clay `clay` | Black and white `print` | Skills overview `sidebar` |
-| --- | --- | --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) | [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) |
+| Teal `classic` | Ivory `ivory` | Clay `clay` |
+| --- | --- | --- |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) |
+
+| Black and white `print` | Skills overview `sidebar` | Index `index` |
+| --- | --- | --- |
+| [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) | [![Index theme](docs/index.webp)](docs/index.webp) |
 
 ## From source
 
@@ -22,6 +26,7 @@ typst compile --input theme=ivory example.typ ivory.pdf
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
+typst compile --input theme=index example.typ index.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
@@ -196,8 +201,16 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | `"clay"` | Right-aligned, tabular digits | Serif headings on warm white, with clay-colored accents on the role and icons. Entries use the full width. Outlined tags wrap when space is tight. |
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
 | `"sidebar"` | Monospaced dates on the right, below the title when space is tight | Skills overview. Profile and skills on the left, experience and results on the right. All project titles use charcoal. A green ↗ marks a clickable title. |
+| `"index"` | Tabular digits below the role | Black and gray sans-serif text on white. Roles and dates sit on the left, with employers, projects, and results on the right. Linked contacts have a rounded gray background. |
 
 Explicit settings in `resume(...)` override the theme. For example, use `resume(theme: "ivory", background: white)` to print on white paper while keeping the layout and section marks.
+
+### Index
+
+Use `resume(theme: "index", data: data)` for a layout inspired by the [OpenAI research index](https://openai.com/research/index/) and [ChatGPT](https://chatgpt.com/). Your name and target role share a line when space allows. The summary sits above your contacts. For contacts with a `link`, the entire rounded label is clickable.
+
+- The left column takes up 23% of the text area. Use `subtitle` for the role and `period` for the dates. Short tags sit below the dates. Tags move below the project title if they need more than one line or the entry has no body. To give long project names more room, try `theme: (base: "index", side-width: 21%)`.
+- Undated entries and entries in narrow spaces use the full width. Fine rules separate consecutive entries on the same page. Multi-page resumes show the current page and total page count at the bottom right.
 
 ### Skills overview
 

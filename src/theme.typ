@@ -3,9 +3,12 @@
 #import "themes/clay.typ": clay
 #import "themes/print.typ": print
 #import "themes/sidebar.typ": sidebar
+#import "themes/index.typ": index
 
 // 内置主题唯一的注册表。外部主题通过字典传入，无需在此注册。
-#let presets = (classic: classic, ivory: ivory, clay: clay, print: print, sidebar: sidebar)
+#let presets = (
+  classic: classic, ivory: ivory, clay: clay, print: print, sidebar: sidebar, index: index,
+)
 #let default-theme = "classic"
 
 // 同一层只指定 font 时，标题也沿用这套字体。

@@ -20,7 +20,11 @@
   assert.eq(date.page, title.page)
   if theme == "classic" { assert(date.x < title.x) }
   if theme in ("ivory", "clay", "print", "sidebar") { assert(date.x > title.x) }
-  if theme == "print" {
+  if theme == "index" {
+    assert.eq(date.x, title.x)
+    assert(date.y > title.y)
+  }
+  if theme in ("print", "index") {
     let pages = counter(page).final().first()
     let numbers = range(1, pages + 1).map(n => str(n) + " / " + str(pages))
     assert.eq(query(<folio>).map(it => it.value), numbers)

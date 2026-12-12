@@ -2,15 +2,19 @@
 
 [English](README_en.md) | 中文
 
-一份简历可以切换时间轴、单栏和侧边栏排版。用 `theme` 选择内置主题，也可以在自己的 Typst 文件中定义配色、组件和整页布局。内置 6 个联系方式图标，无需安装图标字体。
+一份简历可以切换时间轴、单栏、侧边栏和索引式排版。用 `theme` 选择内置主题，也可以在自己的 Typst 文件中定义配色、组件和整页布局。内置 6 个联系方式图标，无需安装图标字体。
 
 需要 [Typst](https://typst.app/) 0.15.0 或更高版本。
 
 ## 主题预览
 
-| 墨青 `classic` | 象牙白 `ivory` | 陶土 `clay` | 黑白打印 `print` | 技能速览 `sidebar` |
-| --- | --- | --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) | [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) |
+| 墨青 `classic` | 象牙白 `ivory` | 陶土 `clay` |
+| --- | --- | --- |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) |
+
+| 黑白打印 `print` | 技能速览 `sidebar` | 索引 `index` |
+| --- | --- | --- |
+| [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) | [![索引主题](docs/index.webp)](docs/index.webp) |
 
 ## 从源码运行
 
@@ -22,6 +26,7 @@ typst compile --input theme=ivory example.typ ivory.pdf
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
+typst compile --input theme=index example.typ index.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
@@ -196,8 +201,16 @@ typst compile --package-path build ../my-resume/main.typ
 | `"clay"` | 右对齐，数字等宽 | 暖白底、宋体标题，职位和图标用陶土色。经历通栏排列，技术标签用细线描边，放不下时自动换行。 |
 | `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
 | `"sidebar"` | 右侧等宽日期，空间不足时移到标题下方 | 技能速览。左栏集中展示个人信息和技能，右栏展示经历和成果。项目标题统一用炭黑色，绿色 ↗ 表示整个标题均可点击。 |
+| `"index"` | 职务下方，数字等宽 | 索引。白底、黑灰无衬线字体。左侧列出职务和日期，右侧对齐公司、项目和成果。浅灰圆角底色标记可点击的联系方式。 |
 
 在 `resume(...)` 中显式指定的参数优先于主题。例如，在白纸上打印时，可以用 `resume(theme: "ivory", background: white)` 去掉底色，保留原有的排版和图形。
+
+### 索引
+
+用 `resume(theme: "index", data: data)` 生成索引式简历。版式参考 [OpenAI 研究索引](https://openai.com/zh-Hans-CN/research/index/) 和 [ChatGPT](https://chatgpt.com/)。姓名与求职方向优先排在同一行，简介放在联系方式上方。带有 `link` 的联系方式整项可点击。
+
+- 左栏默认占正文宽度的 23%。把职务填在 `subtitle`，任职时间填在 `period`。短标签排在日期下方，放不下一行或省略正文时，标签移到项目标题下方。项目名称较长时，可以用 `theme: (base: "index", side-width: 21%)` 给右栏多留些空间。
+- 省略日期或版面过窄时，条目使用整行宽度。相邻经历之间的细线在换页时自动隐藏。多页简历在右下角显示当前页和总页数。
 
 ### 技能速览
 

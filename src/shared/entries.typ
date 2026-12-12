@@ -59,15 +59,15 @@
   })
 }
 
-#let linked-title(theme, item, title-size) = {
+#let linked-title(theme, item, title-size, weight: "bold", arrow-size: 0.86em) = {
   let (title, link, ..) = item
-  let name = text(size: title-size, weight: "bold", fill: theme.strong, title)
+  let name = text(size: title-size, weight: weight, fill: theme.strong, title)
   if link != none {
     name = std.link(link, {
       name
       if theme.icons != none {
         h(0.32em)
-        text(size: 0.86em, fill: theme.accent)[↗]
+        text(size: arrow-size, fill: theme.accent)[↗]
       }
     })
   }

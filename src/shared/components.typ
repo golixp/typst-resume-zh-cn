@@ -65,6 +65,19 @@
   })
 }
 
+// 只有无法整词放下一行的连续字母、数字才允许在字符间换行。
+#let wrap-words(width, body) = {
+  show regex("[\\p{Latin}0-9]+"): it => context {
+    if measure(it).width <= width { return it }
+    // 项目名优先在驼峰词边界断开，单个词仍放不下时才允许逐字换行。
+    let words = it.text.replace(regex("([a-z0-9])([A-Z])"), m => m.captures.join("\u{200b}"))
+    words.split("\u{200b}").map(word => {
+      if measure(word).width <= width { word } else { word.clusters().join("\u{200b}") }
+    }).join("\u{200b}")
+  }
+  body
+}
+
 // 补充信息和技能短语共用分隔点。多行时改用空白，避免行首或行尾出现分隔点。
 #let inline-items(theme, items) = {
   let row = items.map(item => {
@@ -74,8 +87,11 @@
   let separator = (theme.separator)(theme)
   layout(region => {
     let inline = row.join(separator)
-    if measure(inline).width <= region.width { inline }
-    else { row.join(h(1.25em, weak: true)) }
+    if measure(inline).width <= region.width { return inline }
+    row.enumerate().map(((i, cell)) => {
+      if measure(cell).width <= region.width { cell }
+      else { wrap-words(region.width, items.at(i)) }
+    }).join(h(1.25em, weak: true))
   })
 }
 
