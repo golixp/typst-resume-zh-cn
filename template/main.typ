@@ -16,7 +16,7 @@
     (icon: "location", content: [北京]),
     (icon: "github", content: "github.com/zhangsan", link: "https://github.com/zhangsan"),
   ),
-  // photo: image("photo.jpg", width: 100%),
+  // photo: path("photo.jpg"),
 )
 
 = 个人总结

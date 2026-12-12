@@ -8,7 +8,7 @@ description = "简体中文简历模板，提供墨青、陶土和黑白三种�
 repository = "https://github.com/golixp/typst-resume-zh-cn"
 keywords = ["resume", "chinese", "cv", "template", "zh-cn"]
 categories = ["cv"]
-compiler = "0.14.0"
+compiler = "0.15.0"
 
 [template]
 path = "template"

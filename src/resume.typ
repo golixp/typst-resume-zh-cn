@@ -22,24 +22,24 @@
     message: "未知主题 " + repr(theme) + "，可选 " + presets.keys().join("、"),
   )
 
-  // 先选主题，再应用单项覆盖。只指定 font 时，标题也沿用用户的字体栈。
+  // 只指定 font 时，标题也沿用用户的字体栈。
+  let overrides = (
+    accent: accent,
+    secondary: secondary,
+    background: background,
+    font: font,
+    display-font: if display-font == auto { font } else { display-font },
+    leading: leading,
+    spacing: spacing,
+  )
   let config = (
     ..presets.at(theme),
+    ..overrides.filter(value => value != auto),
     size: size,
     margin: margin,
     justify: justify,
     icons: icons,
   )
-  if accent != auto { config.accent = accent }
-  if secondary != auto { config.secondary = secondary }
-  if background != auto { config.background = background }
-  if leading != auto { config.leading = leading }
-  if spacing != auto { config.spacing = spacing }
-  if font != auto {
-    config.font = font
-    config.display-font = font
-  }
-  if display-font != auto { config.display-font = display-font }
   config.rule = config.accent.lighten(68%)
 
   (

@@ -10,13 +10,11 @@ usage() {
 
 fail() { echo "错误: $*" >&2; exit 1; }
 
-# 两个发布入口共用同一个包名和版本。
-package_id="$(awk -F '"' '
-  /^\[/ { pkg = ($0 ~ /^\[package\]/) }
-  pkg && /^name[[:space:]]*=/ { name = $2 }
-  pkg && /^version[[:space:]]*=/ { version = $2 }
-  END { print name "/" version }
-' typst.toml)"
+# 由 Typst 解析清单，两个发布入口共用同一个包名和版本。
+package_id="$(typst eval --format yaml '{
+  let pkg = toml("typst.toml").package
+  pkg.name + "/" + pkg.version
+}')"
 [[ "$package_id" =~ ^[a-z0-9-]+/[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "typst.toml 中的包名或版本无效"
 
 force=0

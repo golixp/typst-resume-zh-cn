@@ -66,11 +66,11 @@ cat > "$tmp/installed/photo.svg" <<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="28"><rect width="20" height="28"/></svg>
 SVG
 # 在初始化的示例里启用 2.5 × 3.5 cm 证件照，各主题都应保持单页。
-sed 's|// photo: image("photo.jpg"|photo: image("photo.svg"|' \
+sed 's|// photo: path("photo.jpg")|photo: path("photo.svg")|' \
   "$tmp/installed/main.typ" > "$tmp/installed/photo.typ"
 cat >> "$tmp/installed/photo.typ" <<'TYP'
 
-#context assert.eq(query(image.where(width: 100%)).len(), 1)
+#context assert.eq(query(image.where(source: path("photo.svg"), width: 100%)).len(), 1)
 #context assert.eq(counter(page).final().first(), 1)
 TYP
 for theme in "${themes[@]}"; do

@@ -36,7 +36,7 @@
   })
 }
 
-/// 照片由调用者构造，图片路径始终相对用户的文档解析。
+/// 用 path 在用户文档中定位照片，也可传入自定义排版的内容。
 #let header(theme, name, role: none, contacts: (), photo: none, photo-width: 2.5cm) = {
   set par(justify: false)
   show link: set text(fill: theme.secondary)
@@ -52,9 +52,11 @@
     if photo == none {
       info
     } else {
+      assert(type(photo) in (path, content), message: "photo 请传入 path(\"photo.jpg\") 或 Typst 内容")
       grid(
         columns: (1fr, photo-width), column-gutter: 1.2em, align: horizon,
-        info, box(width: photo-width, photo),
+        info,
+        if type(photo) == path { image(photo, width: 100%) } else { photo },
       )
     }
     v(theme.spacing * (if photo == none { 1.45 } else { 0.82 }), weak: true)

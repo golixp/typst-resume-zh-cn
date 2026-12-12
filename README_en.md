@@ -4,6 +4,8 @@ English | [中文](README.md)
 
 Write your resume once and use `theme` to switch between Classic, Clay, and Mono. Each theme has its own fixed layout. Tabular numerals keep dates aligned. The template includes six contact icons that work without an icon font.
 
+Requires [Typst](https://typst.app/) 0.15.0 or later.
+
 ## Theme previews
 
 | Teal `classic` | Terracotta `clay` | Black and white `mono` |
@@ -12,7 +14,7 @@ Write your resume once and use `theme` to switch between Classic, Clay, and Mono
 
 ## From source
 
-Install [Typst](https://typst.app/) 0.14.0 or later, Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands from the repository root. They also work before a version is available on Typst Universe.
+Install Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands from the repository root. They also work before a version is available on Typst Universe.
 
 ```bash
 typst compile example.typ
@@ -99,7 +101,9 @@ The default fonts are Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. If you
 | `entry(title: …)` | Only `title` is required. Optional fields include `subtitle`, `period`, `location`, `link`, `tags`, and `body`. Omit `period` to use the full width. For one tag, use `tags: ("Go",)`. |
 | `skills(category, items)` | Use strings or Typst content. Include proficiency in the item itself, such as `[English (C1)]`. Set `width` to resize the category column. |
 
-To include a photo, pass `photo: image("photo.jpg", width: 100%)` to `header`. Adjust the column width with `photo-width: 2.5cm`. Typst resolves the path relative to the file that calls `image`. Contacts move below the name and role if there are more than four or if the two groups cannot fit side by side. For long URLs in narrow columns, use a short label for `content` and keep the full URL in `link`.
+To include a photo, pass `photo: path("photo.jpg")` to `header`. Typst resolves the path relative to the file that calls `path`. The photo fills the column set by `photo-width`, which defaults to `2.5cm`. You can also pass Typst content for a custom crop or border.
+
+Contacts move below the name and role if there are more than four or if the two groups cannot fit side by side. For long URLs in narrow columns, use a short label for `content` and keep the full URL in `link`.
 
 ### Contact icons
 

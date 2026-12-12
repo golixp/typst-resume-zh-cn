@@ -4,6 +4,8 @@
 
 同一份 Typst 简历，用 `theme` 切换墨青、陶土或黑白主题。每个主题自带固定排版。日期按等宽数字对齐，内置 6 个联系方式图标，无需安装图标字体。
 
+需要 [Typst](https://typst.app/) 0.15.0 或更高版本。
+
 ## 主题预览
 
 | 墨青 `classic` | 陶土 `clay` | 黑白 `mono` |
@@ -12,7 +14,7 @@
 
 ## 从源码运行
 
-安装 [Typst](https://typst.app/) 0.14.0 或更高版本，以及 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC。下面的命令在仓库根目录运行，适用于尚未发布到 Typst Universe 的版本。
+安装 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC 字体。下面的命令在仓库根目录运行，适用于尚未发布到 Typst Universe 的版本。
 
 ```bash
 typst compile example.typ
@@ -99,7 +101,9 @@ typst compile --package-path build ../my-resume/main.typ
 | `entry(title: …)` | 仅标题必填。可选 `subtitle`、`period`、`location`、`link`、`tags` 和 `body`。无日期时使用整行。单个标签写成 `tags: ("Go",)`。 |
 | `skills(category, items)` | 每项写成字符串或 Typst 内容。熟练度可直接写进名称，如 `[英语（C1）]`。`width` 控制分类列宽。 |
 
-照片由用户文档加载。在 `header` 中传入 `photo: image("photo.jpg", width: 100%)`，并按需设置 `photo-width: 2.5cm`。文件路径相对于调用 `image` 的文件。联系方式多于四项，或与姓名并排时宽度不够，模板会把联系方式移到姓名和职位下方。列宽较小时，长网址可用简短的 `content` 配合完整的 `link`。
+在 `header` 中传入 `photo: path("photo.jpg")` 即可添加照片。路径相对于调用 `path` 的文件，照片会自动填满 `photo-width` 指定的列宽（默认 `2.5cm`）。如需自定义裁剪或边框，也可以直接传入 Typst 内容。
+
+联系方式多于四项，或与姓名并排时宽度不够，模板会把联系方式移到姓名和职位下方。列宽较小时，长网址可用简短的 `content` 配合完整的 `link`。
 
 ### 联系方式图标
 

@@ -26,7 +26,7 @@
 
 ## 资源处理备注
 
-官方资源文档建议：模板中可由用户替换的图片应作为 content 参数传入，而不是使用文件系统 path string。`0.1.2` 发布的 bug fix 正是把 photo 处理从 path string 改为 image content，因此 PR 描述中引用了这一点。
+Typst 0.15.0 起，用户文档可用 `photo: path("photo.jpg")` 跨包传递照片路径。自定义排版也可传入 `content`。验证时应把照片放在初始化后的用户项目中，确保模板包不依赖用户文件。
 
 ## AI 辅助提交政策
 

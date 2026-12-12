@@ -9,7 +9,9 @@
 )
 #assert.eq(components.keys().sorted(), ("doc", "entry", "header", "skills"))
 #let (doc, header, entry, skills) = components
-#let (header: alternate, ..) = api.resume(theme: "clay", display-font: "DejaVu Sans Mono")
+#let (header: alternate, ..) = api.resume(
+  theme: "clay", font: "Libertinus Serif", display-font: "DejaVu Sans Mono",
+)
 #show: doc
 
 // 检查排版实际使用的样式，避免只验证传给模板的参数。
@@ -37,10 +39,11 @@
   role: [#context assert.eq(text.fill, rgb("#ad4e30"))Engineer],
   contacts: common.map(contact),
 )
-#header("Alex", role: [Engineer], photo: rect(width: 100%, height: 2cm), contacts: (
+#header("Alex", role: [Engineer], photo: [#rect(width: 100%, height: 2cm)<portrait>], contacts: (
   [Shanghai],
   (icon: "email", content: [Email], link: "mailto:alex@example.org"),
 ))
+#context assert.eq(query(<portrait>).len(), 1)
 
 // 只有内置图标生成图片。关闭图标后联系方式和链接仍然可用。
 #if sys.inputs.at("nerd", default: "false") == "true" {
