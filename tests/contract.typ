@@ -6,6 +6,7 @@
   margin: 1cm, size: 11pt, leading: 0.77em, spacing: 0.94em, justify: true,
 )
 #let (icon: builtin, ..) = resume()
+#let (header: alternate, ..) = resume(display-font: "DejaVu Sans Mono")
 #show: doc
 
 // 检查排版实际使用的样式，避免只验证传给模板的参数。
@@ -25,7 +26,9 @@
   assert.eq(measure([#icon("email")]).width, 0pt)
 }
 
-#header("Alex")
+// 自定义正文字体默认延伸到姓名，也可单独覆盖标题字体。
+#header([#context assert.eq(text.font, "libertinus serif")Alex])
+#alternate([#context assert.eq(text.font, "dejavu sans mono")Alex])
 #header("Alex", role: [Engineer], photo: rect(width: 100%, height: 2cm), contacts: (
   [Shanghai],
   (icon: "email", content: [Email], link: "mailto:alex@example.org"),

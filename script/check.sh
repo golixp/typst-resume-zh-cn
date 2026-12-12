@@ -11,6 +11,7 @@ typst compile --root . tests/contract.typ "$tmp/contract.pdf"
 typst compile --root . - "$tmp/example.pdf" <<'TYP'
 #include "example.typ"
 #context assert.eq(query(heading.where(level: 1)).len(), 6)
+#context assert.eq(counter(page).final().first(), 1)
 TYP
 
 for layout in timeline compact; do
@@ -54,13 +55,18 @@ cmp -s "$tmp/timeline.svg" "$tmp/installed.svg" || fail "初始化后的模板�
 cat > "$tmp/installed/photo.svg" <<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="28"><rect width="20" height="28"/></svg>
 SVG
-cat > "$tmp/installed/photo.typ" <<TYP
-#import "$spec": resume
-#let (doc, header, ..) = resume()
-#show: doc
-#header("Alex", photo: image("photo.svg", width: 100%))
+# 在初始化的示例里启用 2.5 × 3.5 cm 证件照，两个布局都应保持单页。
+sed 's|// photo: image("photo.jpg"|photo: image("photo.svg"|' \
+  "$tmp/installed/main.typ" > "$tmp/installed/photo.typ"
+cat >> "$tmp/installed/photo.typ" <<'TYP'
+
+#context assert.eq(query(image.where(width: 100%)).len(), 1)
+#context assert.eq(counter(page).final().first(), 1)
 TYP
-compile_sample "$tmp/installed/photo.typ"
+for layout in timeline compact; do
+  typst compile --package-path "$tmp/packages" --input "layout=$layout" \
+    "$tmp/installed/photo.typ" "$tmp/photo-$layout.pdf"
+done
 
 for doc in README.md README_en.md; do
   awk -v dir="$tmp" '
