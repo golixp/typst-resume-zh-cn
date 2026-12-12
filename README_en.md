@@ -1,344 +1,144 @@
-# Typst Resume Template
+# Typst resume template for Simplified Chinese
 
 English | [中文](README.md)
 
-> **Warning**: This template is optimized for **Simplified Chinese** typography. English-only layouts have **not been tested** and may require adjustments.
+Write your resume once and switch between timeline and compact layouts. Use `=` for section headings and `-` for bullet points. The template includes 12 vector icons that work without an icon font.
 
-A modular resume template built with [Typst](https://typst.app/), optimized for Simplified Chinese typography.
+## Layout previews
 
-## Features
+| Timeline · dates on the left | Compact · dates at the top right |
+| --- | --- |
+| [![Timeline resume](docs/timeline.webp)](docs/timeline.webp) | [![Compact resume](docs/compact.webp)](docs/compact.webp) |
 
-- **Modular Architecture** - Separate config, components, icons, and sections for easy maintenance
-- **CJK Optimized** - Fine-tuned for Simplified Chinese with Noto Sans CJK SC font stack
-- **Rich Components** - Work experience, education, projects, skills, and more
-- **Icon Support** - Integrated Nerdfont icons with 60+ commonly used icons
-- **Highly Configurable** - Fonts, colors, spacing, and layouts all customizable
-- **Multiple Layouts** - Two-column, three-column, sidebar, timeline layouts
+## From source
 
-## Template Preview
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/02df7430-389b-4352-8e52-f251a7205af1" 
-       alt="Resume Template Page 1" 
-       width="45%" 
-       style="border: 1px solid #e1e4e8; border-radius: 6px" />
-  <img src="https://github.com/user-attachments/assets/cdbe1786-0dd6-45b6-8187-2ddda86fed6f" 
-       alt="Resume Template Page 2" 
-       width="45%" 
-       style="border: 1px solid #e1e4e8; border-radius: 6px" />
-</p>
-
-## Quick Start
-
-### Using Typst Packages
-
-```typst
-// Remote package import
-#import "@preview/golixp-resume-zh-cn:0.1.2": *
-```
-
-### Via Typst Web App
-
-Click the link: https://typst.app/app?template=golixp-resume-zh-cn&version=0.1.2
-
-To use this template in the official Typst Web App, you need to manually upload Nerd Fonts to the root directory. Download link for Nerd Fonts: https://github.com/ryanoasis/nerd-fonts/releases/download/v3.3.0/NerdFontsSymbolsOnly.zip
-
-Upload `SymbolsNerdFont-Regular.ttf` and `SymbolsNerdFontMono-Regular.ttf` from the zip file to the root directory of your project in the Typst Web App.
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/golixp/typst-resume-zh-cn.git
-```
-
-### Using Typst Local Packages
-
-#### Create Local Package
-
-Linux:
-
-```bash
-mkdir -p ~/.local/share/typst/packages/local/golixp-resume-zh-cn/
-git clone https://github.com/golixp/typst-resume-zh-cn.git ~/.local/share/typst/packages/local/golixp-resume-zh-cn/0.1.2
-```
-
-macOS:
-
-```zsh
-mkdir -p "~/Library/Application Support/typst/packages/local/golixp-resume-zh-cn/"
-git clone https://github.com/golixp/typst-resume-zh-cn.git ~/Library/Application\ Support/typst/packages/local/golixp-resume-zh-cn/0.1.2
-```
-
-Windows:
-
-```powershell
-mkdir -Force "$env:APPDATA\typst\packages\local\golixp-resume-zh-cn\0.1.2"
-git clone https://github.com/golixp/typst-resume-zh-cn.git "$env:APPDATA\typst\packages\local\golixp-resume-zh-cn\0.1.2"
-```
-
-#### Import Local Package
-
-```typst
-// Local package import
-#import "@local/golixp-resume-zh-cn:0.1.2": *
-```
-
-### Prerequisites
-
-- [Typst](https://typst.app/) >= 0.14.0
-- Fonts: Noto Sans, Noto Sans CJK SC, Symbols Nerd Font
-
-### Compile
+Install [Typst](https://typst.app/) 0.14.0 or later, Noto Sans, and Noto Sans CJK SC. Run these commands from the repository root. They also work before a version is available on Typst Universe.
 
 ```bash
 typst compile example.typ
+typst compile --input layout=compact example.typ compact.pdf
+typst compile --root . examples/minimal.typ minimal.pdf
 ```
 
-## GitHub Actions Auto-Release
+Edit [template/main.typ](template/main.typ) to change the full example. [example.typ](example.typ) is the entry point. Run `typst watch example.typ` to preview changes as you work.
 
-The project includes a GitHub Actions workflow (`.github/workflows/release.yml`) that automatically compiles Typst documents and publishes the generated PDF to GitHub Releases when a Git tag is pushed.
+To keep your resume separate, copy the [minimal example](examples/minimal.typ) to the repository root and change the import path on the first line to `"lib.typ"`. You can also install the package locally and import `@local/golixp-resume-zh-cn:0.2.0` from a private project. Keep personal details out of any template you plan to publish.
 
-### Configuration
-
-GitHub Actions only recognizes workflow files in `.github/workflows/` at the repository root, so you must copy the workflow file to the correct location.
-
-Copy the `.github/workflows/release.yml` from this project to your repository:
+To create a private resume outside this repository before publication, build a package locally. Run these commands with fresh destination directories.
 
 ```bash
-mkdir -p .github/workflows
-cp <repository-directory>/.github/workflows/release.yml .github/workflows/release.yml
+bash script/publish.sh "build/preview/$(bash script/publish.sh --package-id)"
+typst init --package-path build @preview/golixp-resume-zh-cn:0.2.0 ../my-resume
+typst compile --package-path build ../my-resume/main.typ
 ```
 
-Then adjust `TYPST_SOURCE` according to the actual location of your resume source file. Edit `.github/workflows/release.yml` and set the `TYPST_SOURCE` environment variable to the target Typst source filename (without the `.typ` extension):
+## Using the Typst package
 
-```yaml
-env:
-  TYPST_SOURCE: example  # Replace with your filename
-```
-
-If your resume source file is located in a subdirectory, set `TYPST_SOURCE` to the path relative to the repository root (without the `.typ` extension):
-
-```yaml
-env:
-  TYPST_SOURCE: docs/resume  # Corresponds to docs/resume.typ
-```
-
-### Trigger a Release
-
-Create a Git tag and push it to the remote repository to trigger the automated build:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The workflow will automatically: install required fonts, compile the Typst document to PDF, create a GitHub Release and upload the PDF file.
-
-> **Note**: The workflow is triggered only by tag pushes. Regular commits will not trigger the release process.
-
-## Project Structure
-
-```text
-.
-├── .github
-│   └── workflows
-│       └── release.yml      # GitHub Actions release workflow
-├── modules
-│   ├── config.typ           # Configuration (fonts, colors, spacing)
-│   ├── icons.typ            # Icon definitions (Nerdfont)
-│   ├── components.typ       # Base components (layouts, lists, cards)
-│   └── sections.typ         # Section components (work, education, etc.)
-├── template
-│   └── main.typ             # Example template entry
-├── lib.typ                  # Library entry point (exports modules)
-├── example.typ              # Example resume file
-├── typst.toml               # Typst package manifest
-├── README.md                # Documentation (Chinese)
-├── README_en.md             # Documentation (English)
-└── LICENSE                  # License (MIT)
-```
-
-## Usage
-
-### Import Modules
+Once version 0.2.0 is available on Typst Universe, create a project in the [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) or run `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`. You can also paste this example into an existing document.
 
 ```typst
-// Typst Packages
-#import "@preview/golixp-resume-zh-cn:0.1.2": *
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume, timeline, compact
 
-// Typst Local Packages
-// #import "@local/golixp-resume-zh-cn:0.1.2": *
+#let (doc, header, entry, skills, ..) = resume(layout: timeline)
+#show: doc
 
-// Local File
-// #import "lib.typ": *
-```
-
-### Personal Information
-
-```typst
-#personal-header(
-  "Your Name",
-  (
-    (icon: "phone", content: "+1-234-567-8900"),
-    (icon: "email", content: "email@example.com"),
-    (icon: "github", content: "github.com/user", link: "https://github.com/user"),
-  ),
-)
-```
-
-### Work Experience
-
-```typst
-#section-header("Work Experience", icon-name: "work")
-
-#work-item(
-  "2021.06 - Present",
-  "Company Name",
-  "Position",
-  location: "City",
-  tech-stack: ("Go", "Python", "Kubernetes"),
-  responsibilities: (
-    [Responsibility 1],
-    [Responsibility 2],
-  ),
-  achievements: (
-    [Achievement],
-  ),
-)
-```
-
-### Education
-
-```typst
-#section-header("Education", icon-name: "graduation")
-
-#education-item(
-  "2015.09 - 2019.06",
-  "University Name",
-  "Bachelor",
-  "Major",
-  gpa: "3.8/4.0",
-  honors: ("Honor 1", "Honor 2"),
-)
-```
-
-### Projects
-
-```typst
-#section-header("Projects", icon-name: "project")
-
-#project-item(
-  "Project Name",
-  [Project description],
-  tech-stack: ("Go", "gRPC", "etcd"),
-  responsibilities: (
-    [Contribution 1],
-    [Contribution 2],
-  ),
-  link: "https://github.com/example/project",
-)
-```
-
-### Skills
-
-```typst
-#section-header("Skills", icon-name: "code")
-
-#skill-category(
-  "Programming Languages",
-  ("Go", "Python", "Java", "TypeScript"),
-  level: ("Expert", "Proficient", none, ""),
-  icon-names: ("go", "python", none, ""),
-)
-```
-
-## Configuration
-
-Configuration is injected via `resume-doc` or `resume-init` / `get-config`.
-
-### Option 1 (recommended): `resume-doc`
-
-```typst
-#show: resume-doc.with(
-  overrides: (
-    colors: (primary: rgb(180, 0, 0)),
-    fonts: (main: "Source Han Sans SC"),
-  ),
-)
-```
-
-### Option 2: Manual init + read config
-
-```typst
-#resume-init(
-  overrides: (
-    colors: (primary: rgb(180, 0, 0)),
+#header(
+  "Zhang San",
+  role: [Backend Engineer],
+  contacts: (
+    (icon: "email", content: "zhangsan@example.com", link: "mailto:zhangsan@example.com"),
+    (icon: "location", content: [Beijing]),
   ),
 )
 
-#context {
-  let cfg = get-config()
-  set page(margin: cfg.at("page-margins"))
-  set text(font: cfg.at("font-stack"), size: cfg.at("font-sizes").base)
-  set par(justify: cfg.at("style-features")["paragraph-justify"], leading: cfg.spacing.paragraph)
-}
+= Work experience
+
+#entry(
+  title: [Example Tech],
+  subtitle: [Senior Backend Engineer],
+  period: [Jun 2021 – Present],
+  tags: ("Go", "PostgreSQL"),
+  body: [
+    - Optimized order queries to cut API response time from 200 ms to *50 ms*.
+    - Split the transaction system into services and migrated the data.
+  ],
+)
+
+= Skills
+
+#skills([Languages], ((name: "Go", level: [Expert]), "Python", "Java"))
 ```
 
-### Configurable sections (config.typ)
+Change `layout: timeline` to `layout: compact` to move dates to the right. To resize the date column, use `timeline.with(width: 22%)` or `timeline.with(width: 3.5cm)`. You can also set `layout` on individual entries.
 
-| Option | Description |
-|--------|-------------|
-| `fonts` | Font family definitions (main/mono/sc/nerd/nerd-mono/emoji) |
-| `colors` | Color palette (theme, text colors) |
-| `font-sizes` | Font size settings |
-| `spacing` | Spacing configuration |
-| `page-margins` | Page margins |
-| `style-features` | Style toggles (link underlines, justification) |
-| `layout-defaults` | Layout parameters (sidebar width, column ratios) |
+## Components and configuration
 
-## Available Components
+`resume(...)` returns six functions that share a theme. Destructure the ones you need and place `#show: doc` before the resume content.
 
-### Base Components (components.typ)
+| Function | Usage |
+| --- | --- |
+| `doc` | Sets up A4 pages and styles body text, code, lists, links, and native level-one headings. Add local `set` or `show` rules afterward to override the defaults. |
+| `header(name)` | Accepts optional `role`, `contacts`, `photo`, and `photo-width`. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. |
+| `entry(title: …)` | Only `title` is required. Optional fields include `subtitle`, `period`, `location`, `link`, `tags`, `body`, and `layout`. Omit `period` to use the full width. |
+| `skills(category, items)` | Mix strings, Typst content, and dictionaries with a `name` field. Each skill can have its own `level` and `icon`. Set `width` to resize the category column. |
+| `tags(items)` | Renders tags that wrap across lines. For a single tag, use `("Go",)`. |
+| `icon(name)` | Inserts an icon with optional `color` and `size`. |
 
-| Component | Description |
-|-----------|-------------|
-| `list-view` | Generic list |
-| `description-list` | Key-value list |
-| `tag-list` | Tag list |
-| `two-col` / `three-col` | Multi-column layouts |
-| `sidebar` | Sidebar layout |
-| `card` / `bordered-card` / `info-card` | Card components |
-| `timeline` / `timeline-item` | Timeline |
-| `styled-link` / `icon-link` | Link components |
-| `date-text` / `label-text` / `tech-text` | Text styles |
+To include a photo, pass `photo: image("photo.jpg", width: 100%)` to `header`. Adjust the column width with `photo-width: 2.5cm`. Typst resolves the path relative to the file that calls `image`. For long URLs in narrow columns, use a short label for `content` and keep the full URL in `link`.
 
-### Section Components (sections.typ)
+### Default theme
 
-| Component | Description |
-|-----------|-------------|
-| `section-header` | Section heading |
-| `personal-header` | Personal info header |
-| `work-item` / `work-list` | Work experience |
-| `education-item` / `education-list` | Education |
-| `project-item` / `project-list` | Projects |
-| `skill-category` / `skill-list` / `skill-cloud` | Skills |
-| `award-item` / `award-list` | Awards |
-| `summary-paragraph` / `summary-list` | Summary |
+| Parameter | Default |
+| --- | --- |
+| `layout` | `timeline` |
+| `accent`, `secondary` | `rgb("#15556b")`, `rgb("#515f6b")` |
+| `font`, `mono` | Noto Sans and Noto Sans Mono. Both fall back to Noto Sans CJK SC for Chinese text. |
+| `size`, `leading`, `spacing` | `10.5pt` for text size, `0.67em` between lines, and `0.95em` between paragraphs and components |
+| `margin`, `justify` | `(x: 1.6cm, y: 1.35cm)`, `false` |
+| `icons` | `"builtin"`. Use `none` to hide icons or install Symbols Nerd Font and use `"nerd"`. |
 
-### Icons (icons.typ)
+Built-in icons include `phone`, `email`, `location`, `link`, `website`, `github`, `code`, `calendar`, `work`, `graduation`, `project`, and `award`. The `github` icon depicts a branch. The `"nerd"` mode adds names such as `go`, `rust`, and `docker`.
 
-| Component | Description |
-|-----------|-------------|
-| `icon` | Display single icon |
-| `icon-label` | Icon with text label |
-| `tech-icon` | Tech stack icon |
+### Generating entries from an array
 
-Supported icons: `phone`, `email`, `location`, `github`, `linkedin`, `work`, `graduation`, `project`, `code`, `award`, and 60+ more.
+Store entries in an array so you can filter or sort them before passing each one to `entry`. This example uses the compact layout and a custom accent color.
+
+```typst
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume, compact
+
+#let (doc, entry, ..) = resume(layout: compact, accent: rgb("#614633"), icons: none)
+#show: doc
+
+= Projects
+#let projects = (
+  (title: [Task scheduler], period: [Mar 2022 – Aug 2022], body: [Scheduled tasks in dependency order.]),
+  (title: [Log analyzer], link: "https://example.org", body: [Correlated logs across services.]),
+)
+#for project in projects { entry(..project) }
+```
+
+## Migrating from 0.1.x
+
+Version 0.2.0 changes the public API. You can keep your current package version to compile an existing resume unchanged. To migrate, update the import and `#show` rule first, then convert one section at a time.
+
+| Previous API | 0.2.0 |
+| --- | --- |
+| `resume-doc.with(overrides: ...)`, `resume-init` | Pass settings to `resume(...)`, destructure the result, and add `#show: doc`. |
+| `get-config`, `with-config` | Store theme settings in ordinary variables. Apply local overrides with `set` or `show`. |
+| `personal-header`, `info-items` | Use `header` and `contacts`. |
+| `section-header`, `summary-paragraph`, `summary-list` | Use native headings such as `= Work experience`, paragraphs, and lists. |
+| `work-item`, `education-item`, `project-item`, `award-item` | Use `entry`. Put the company, school, project, or award in `title` and the role or major in `subtitle`. Rename `tech-stack` to `tags`. Move descriptions, responsibilities, and achievements into `body`. |
+| `work-list`, `education-list`, `project-list`, `award-list` | Rename the fields in each dictionary and loop with `#for item in items { entry(..item) }`. |
+| `skill-category`, `skill-list`, `skill-cloud` | Use `skills` or `tags`. Store the icon and proficiency level in the same dictionary as the skill name. |
+| `two-col`, `three-col`, card and spacing helpers | Use Typst's built-in `grid`, `block`, `box`, `v`, and `h`. |
+
+## Development
+
+- `bash script/check.sh` compiles both layouts, the minimal example, API and pagination tests, the packaged template, and the Typst snippets in both README files. It removes temporary files on exit.
+- `bash script/pdf2webp.sh` regenerates the preview images from the public example. It requires `cwebp` or ImageMagick.
+- `script/publish.sh` builds a local package. The script rewrites the template import using `typst.toml` and copies only the listed files. Review the sample resume and thumbnail before submitting the package.
+- GitHub Actions runs tests on branch pushes and pull requests. Run `release.yml` manually to download a preview. Pushing a tag publishes the PDF. If you copy the workflow to your own repository, set `TYPST_SOURCE` to your document path without the extension.
 
 ## License
 
-[MIT License](LICENSE)
-
----
-
-> Some code and documentation generated with AI assistance
+[MIT](LICENSE) · AI tools helped write parts of the code and documentation.
