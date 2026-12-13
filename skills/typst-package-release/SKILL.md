@@ -53,4 +53,11 @@ git -C "$registry" diff --cached --stat
 
 新建 PR 时，确认后再将提交推送到 fork，向 `typst/packages:main` 原样提交已确认的文案。按用户要求设置 PR 状态，默认草稿。跟进已有 PR 时，若仅更新代码且标题和正文不变，无需重复确认文案。
 
-用 `gh pr view` 和 `gh pr checks` 核对目标、链接和检查结果。上游合并并完成发布后，用隔离的包目录和缓存验证远程 `typst init`，核对 Universe 页面。区分已提交和已上架。
+## 核对审查状态
+
+创建或跟进 PR 后，用 `gh pr view <编号> -R typst/packages --json url,baseRefName,state,isDraft` 核对链接、目标和状态，用 `gh pr checks <编号> -R typst/packages` 查看检查结果。
+
+- 如果 PR 仍是草稿，发送链接时务必提醒用户，**草稿不能合并，需先切换为 Ready for review**。即使检查全部通过或已有 `waiting-on-review` 标签，也要提醒。若用户尚未指定，主动询问是否现在切换。
+- 用户已要求切换时，直接执行 `gh pr ready <编号> -R typst/packages`。重新核实 `state=OPEN` 且 `isDraft=false` 后，告知用户可以等待维护者审核。
+
+上游合并并完成发布后，用隔离的包目录和缓存验证远程 `typst init`，核对 Universe 页面。区分已提交和已上架。
