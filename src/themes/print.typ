@@ -3,9 +3,9 @@
 #import "../shared/entries.typ": linked-title, stack
 
 // 在 PDF 中直接指定黑版，避免经过 RGB 转换后使用四色叠印。
-#let _black = cmyk(0%, 0%, 0%, 100%)
+#let print-black = cmyk(0%, 0%, 0%, 100%)
 
-#let _document(theme, body) = {
+#let style-document(theme, body) = {
   set page(footer: context {
     if counter(page).final().first() > 1 {
       align(center, text(
@@ -26,14 +26,14 @@
 }
 
 // 短简介居中，超过一行的段落仍从左侧起排。
-#let _layout(theme, data, render) = {
+#let layout-resume(theme, data, render) = {
   let summary = if data.summary != none { align(center, block(align(start, data.summary))) }
   flow(theme, (..data, summary: summary), render)
 }
 
-#let _bar(theme, gap) = h(gap) + box(width: 0.6pt, height: 0.82em, fill: theme.rule) + h(gap)
+#let bar(theme, gap) = h(gap) + box(width: 0.6pt, height: 0.82em, fill: theme.rule) + h(gap)
 
-#let _identity(theme, person) = {
+#let identity-block(theme, person) = {
   let (name, role, details, contacts, ..) = person
   set align(center)
   set text(font: theme.label-font, weight: 400, fill: theme.secondary)
@@ -52,13 +52,13 @@
   if contacts.len() > 0 {
     v(theme.spacing * 0.86, weak: true)
     set text(size: 0.96em)
-    balanced-row(contacts.map(c => contact(theme, c)), _bar(theme, 1.25em))
+    balanced-row(contacts.map(c => contact(theme, c)), bar(theme, 1.25em))
   }
 }
 
-#let _header(theme, person) = {
+#let header(theme, person) = {
   set par(justify: false)
-  let info = _identity(theme, person)
+  let info = identity-block(theme, person)
   block(width: 100%, breakable: false, below: theme.spacing * 1.12, {
     if person.photo == none { info }
     else {
@@ -73,7 +73,7 @@
   })
 }
 
-#let _section(theme, title) = {
+#let section(theme, title) = {
   let label = text(font: theme.heading-font, size: 1.49em, weight: 700, fill: theme.accent, {
     show regex("\\p{Han}+"): set text(tracking: 0.08em)
     title
@@ -86,7 +86,7 @@
 }
 
 // 日期保留在右端。放不下时把职务和地点作为一组移到下一行，去掉竖线。
-#let _title(theme, item, width) = {
+#let entry-title(theme, item, width) = {
   let name = linked-title(theme, item, 1.2em)
   let details = (item.subtitle, item.location).filter(value => value != none)
   let meta = if details.len() > 0 {
@@ -97,7 +97,7 @@
   }
   let room = width
   if date != none { room -= measure(date).width + 1em.to-absolute() }
-  let label = if meta == none { name } else { name + _bar(theme, 0.78em) + meta }
+  let label = if meta == none { name } else { name + bar(theme, 0.78em) + meta }
   let gap = theme.spacing * 0.76
   if meta != none and measure(label).width > room {
     name
@@ -119,7 +119,7 @@
 }
 
 // 纸面上仅展开能完整排下的简短网址，带参数的链接仍保留在 PDF 标题上。
-#let _references(theme, item, width) = {
+#let entry-references(theme, item, width) = {
   set text(size: 0.91em, fill: theme.secondary)
   let tags = if item.tags.len() > 0 { inline-items(theme, item.tags) }
   let url = if type(item.link) == str { item.link.match(regex("^https?://([^?#@\\s]+)$")) }
@@ -140,20 +140,20 @@
   }
 }
 
-#let _entry(theme, item) = {
+#let entry(theme, item) = {
   let label = {
     // 在进入 layout 前选择黑体，测量标题和日期时就能使用实际字宽。
     set par(justify: false)
     set text(font: theme.label-font, weight: 400)
     layout(region => {
-      _title(theme, item, region.width)
-      _references(theme, item, region.width)
+      entry-title(theme, item, region.width)
+      entry-references(theme, item, region.width)
     })
   }
   block(above: theme.spacing * 1.6, below: theme.spacing, stack(label, item.body, theme.spacing * 0.88))
 }
 
-#let _skills(theme, group) = {
+#let skills(theme, group) = {
   set par(justify: false)
   let width = if group.width == auto { theme.side-width } else { group.width }
   let values = if type(group.items) == array { inline-items(theme, group.items) } else { group.items }
@@ -165,10 +165,10 @@
 
 #let print = (
   ..defaults,
-  accent: _black, secondary: _black, ink: _black, strong: _black, rule: _black, icons: none,
+  accent: print-black, secondary: print-black, ink: print-black, strong: print-black, rule: print-black, icons: none,
   font: serif(), label-font: sans, size: 11pt, leading: 0.94em, spacing: 1.08em,
   margin: (x: 1.8cm, top: 2cm, bottom: 1.5cm),
   name-size: 3.18em, name-tracking: 0.14em, role-tracking: 0.065em, side-width: 6.4em,
   separator: theme => h(0.65em) + [·] + h(0.65em),
-  document: _document, layout: _layout, header: _header, section: _section, entry: _entry, skills: _skills,
+  document: style-document, layout: layout-resume, header: header, section: section, entry: entry, skills: skills,
 )

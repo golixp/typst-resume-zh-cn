@@ -2,7 +2,7 @@
 #import "../shared/components.typ": contact, portrait, inline-items, wrap-words
 #import "../shared/entries.typ": linked-title, stack
 
-#let _document(theme, body) = {
+#let style-document(theme, body) = {
   set list(
     marker: box(baseline: -0.26em, circle(radius: 0.115em, fill: theme.accent)),
     body-indent: 0.6em, spacing: theme.leading * 1.05,
@@ -13,7 +13,7 @@
 }
 
 // 分栏只依赖章节 id。两栏分别跨页，标题与条目沿用公开的渲染函数。
-#let _layout(theme, data, render) = {
+#let layout-resume(theme, data, render) = {
   let side = data.sections.filter(s => s.id in theme.sidebar-sections)
   let main = data.sections.filter(s => s.id not in theme.sidebar-sections)
   let summary = if data.summary not in (none, "", []) {
@@ -55,7 +55,7 @@
 }
 
 // 姓名的 UTF-8 字节给出初值。为五行各生成三个色块，再沿中轴镜像。
-#let _avatar(theme, name) = {
+#let avatar(theme, name) = {
   let key = if type(name) == str { name } else if name.func() == text { name.text } else { repr(name) }
   let seed = array(bytes(key)).fold(5381, (n, b) => calc.rem(n * 33 + b, 65536))
   let shades = (92%, 92%, 56%, 24%, 0%).map(level => theme.accent.lighten(level))
@@ -71,17 +71,17 @@
   }))
 }
 
-#let _condensed = ("Glow Sans SC", ..sans)
+#let condensed-fonts = ("Glow Sans SC", ..sans)
 
 // 仅为默认展示字体选择窄体字宽，保留自定义字体的原始宽度。
-#let _display(font, ..args) = {
-  set text(stretch: 75%) if font == _condensed
+#let display-text(font, ..args) = {
+  set text(stretch: 75%) if font == condensed-fonts
   text(font: font, ..args)
 }
 
-#let _identity(theme, person) = {
+#let identity-block(theme, person) = {
   let (name, role, details, ..) = person
-  let display(size) = _display(theme.display-font, size: size, weight: 900, fill: theme.strong, {
+  let display(size) = display-text(theme.display-font, size: size, weight: 900, fill: theme.strong, {
     show regex("\\p{Han}+"): set text(tracking: theme.name-tracking)
     name
   })
@@ -105,7 +105,7 @@
   })
   if role != none {
     v(theme.spacing * 1.75, weak: true)
-    _display(theme.display-font, size: 1.29em, weight: 600, tracking: theme.role-tracking, fill: theme.strong, role)
+    display-text(theme.display-font, size: 1.29em, weight: 600, tracking: theme.role-tracking, fill: theme.strong, role)
   }
   if details.len() > 0 {
     v(theme.spacing * 1.56, weak: true)
@@ -113,7 +113,7 @@
   }
 }
 
-#let _contacts(theme, items) = {
+#let contact-list(theme, items) = {
   for item in items {
     block(spacing: theme.spacing * 1.22, layout(region => {
       let value = contact(theme, item)
@@ -127,7 +127,7 @@
   }
 }
 
-#let _header(theme, person) = layout(region => {
+#let header(theme, person) = layout(region => {
   set par(justify: false, leading: theme.leading * 0.8)
   show link: set text(fill: theme.ink)
   let wide = region.width >= 24em.to-absolute()
@@ -136,8 +136,8 @@
     let width = if person.photo-width == auto { theme.photo-width } else { person.photo-width }
     block(width: width, portrait(person.photo))
   }
-  let identity = _identity(theme, person)
-  let contacts = _contacts(theme, person.contacts)
+  let identity = identity-block(theme, person)
+  let contacts = contact-list(theme, person.contacts)
   let gap = theme.spacing * 1.65
   // 手写正文或退回单栏时，充足的横向空间可容纳照片、姓名和联系方式。
   let info = if photo == none { identity } else if wide {
@@ -159,8 +159,8 @@
   }
 })
 
-#let _section(theme, title) = {
-  let label = _display(
+#let section(theme, title) = {
+  let label = display-text(
     theme.heading-font, fill: theme.strong, size: 1.5em, weight: 800, tracking: 0.035em, title,
   )
   heading-block(theme, layout(region => {
@@ -176,7 +176,7 @@
 }
 
 // 每个关键词独立换行。超过整栏宽度的词在标签内折行。
-#let _tags(theme, items, width) = {
+#let tag-list(theme, items, width) = {
   let tag = box.with(fill: theme.accent.lighten(theme.tag-lighten), radius: 0.38em, inset: theme.tag-inset)
   items.map(item => {
     let value = text(fill: theme.accent, size: 0.92em, weight: 550, item)
@@ -185,7 +185,7 @@
   }).join(h(0.4em, weak: true))
 }
 
-#let _title(theme, item) = layout(region => {
+#let entry-title(theme, item) = layout(region => {
   set par(justify: false, leading: theme.leading * 0.83)
   let name = linked-title(theme, item, 1.32em)
   let width = measure(name).width
@@ -210,7 +210,7 @@
     meta
   }
   if item.tags.len() > 0 {
-    let tags = _tags(theme, item.tags, region.width)
+    let tags = tag-list(theme, item.tags, region.width)
     if meta != none and measure(meta).width + measure(tags).width + 1em.to-absolute() <= region.width {
       h(1em)
     } else { v(gap, weak: true) }
@@ -218,18 +218,18 @@
   }
 })
 
-#let _entry(theme, item) = block(
+#let entry(theme, item) = block(
   above: theme.spacing * 1.75, below: theme.spacing * 2.55,
-  stack(_title(theme, item), item.body, theme.spacing * 1.08),
+  stack(entry-title(theme, item), item.body, theme.spacing * 1.08),
 )
 
-#let _skills(theme, group) = {
+#let skills(theme, group) = {
   set par(justify: false)
   let label = text(fill: theme.strong, size: 1.08em, weight: "bold", group.category)
   let values = if type(group.items) == array {
     layout(region => {
       set par(leading: theme.leading * 0.66)
-      _tags(theme, group.items, region.width)
+      tag-list(theme, group.items, region.width)
     })
   } else { group.items }
   block(above: theme.spacing * 2, layout(region => {
@@ -246,13 +246,13 @@
   ..defaults,
   accent: rgb("#13743b"), secondary: rgb("#576370"), rule: rgb("#cbd3d9"),
   ink: rgb("#303942"), strong: rgb("#18212a"),
-  font: ("Sarasa UI SC", ..sans), display-font: _condensed,
+  font: ("Sarasa UI SC", ..sans), display-font: condensed-fonts,
   size: 10pt, margin: (x: 1.52cm, top: 2.16cm, bottom: 1.64cm),
   leading: 1.12em, spacing: 1.3em, justify: true,
   name-size: 3.48em, name-tracking: 0.055em, role-tracking: 0.02em,
-  side-width: 6em, sidebar-width: 27%, sidebar-sections: ("skills",), gutter: 2.45em, avatar: _avatar,
+  side-width: 6em, sidebar-width: 27%, sidebar-sections: ("skills",), gutter: 2.45em, avatar: avatar,
   tag-inset: (x: 0.48em, y: 0.3em), tag-lighten: 89%,
   icon-width: 1.57em, decorate-icon: (theme, icon) => box(width: theme.icon-width, icon),
   separator: theme => h(0.58em) + [·] + h(0.58em),
-  document: _document, layout: _layout, header: _header, section: _section, entry: _entry, skills: _skills,
+  document: style-document, layout: layout-resume, header: header, section: section, entry: entry, skills: skills,
 )

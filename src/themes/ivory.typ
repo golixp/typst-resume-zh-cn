@@ -3,7 +3,7 @@
 #import "../shared/entries.typ": parts, stack, tagged
 
 // 图形以字高为单位，颜色由强调色派生。章节可以改名或调换顺序。
-#let _mark(theme, id) = {
+#let section-icon(theme, id) = {
   let accent = theme.accent
   let pale = accent.lighten(36%)
   let mid = accent.lighten(17%)
@@ -34,7 +34,7 @@
   }
 }
 
-#let _document(theme, body) = {
+#let style-document(theme, body) = {
   set list(
     marker: box(baseline: -0.28em, circle(radius: 0.12em, fill: theme.accent)),
     body-indent: 0.56em, spacing: theme.leading * 1.08,
@@ -43,7 +43,7 @@
   document(theme, body)
 }
 
-#let _contacts(theme, contacts) = {
+#let contact-list(theme, contacts) = {
   set text(size: 0.95em, fill: theme.ink)
   show link: set text(fill: theme.ink)
   let items = contacts.map(item => box(contact(theme, item)))
@@ -63,7 +63,7 @@
 }
 
 // 姓名与简介按一比二分栏。空间不够或用户定制了页头时，简介另起一段。
-#let _intro(theme, data, render) = {
+#let intro(theme, data, render) = {
   let person = data.profile
   if data.summary in (none, "", []) { return (render.profile)(person) }
   let lead(size) = {
@@ -99,36 +99,36 @@
       row
       if contacts.len() > 0 {
         v(theme.spacing * 1.9, weak: true)
-        _contacts(theme, contacts)
+        contact-list(theme, contacts)
       }
     })
   })
 }
 
-#let _label(theme, title) = text(
+#let section-label(theme, title) = text(
   font: theme.heading-font, size: 1.12em, weight: 500, fill: theme.strong, tracking: 0.01em, title,
 )
 
 // 四种图形宽度不同，为它们预留相同的空间，让各节标题的首字对齐。
-#let _mark-space(theme) = if theme.icons == none { 0pt } else { 1.87em }
-#let _row(theme, id, title) = {
+#let icon-space(theme) = if theme.icons == none { 0pt } else { 1.87em }
+#let section-row(theme, id, title) = {
   if theme.icons == none { return title }
-  grid(columns: (_mark-space(theme), 1fr), align: left + top,
-    move(dy: -0.14em, text(size: 0.95em, _mark(theme, id))), title)
+  grid(columns: (icon-space(theme), 1fr), align: left + top,
+    move(dy: -0.14em, text(size: 0.95em, section-icon(theme, id))), title)
 }
 
-#let _section-limit(theme) = if theme.section-width == auto { 8em + _mark-space(theme) } else { theme.section-width }
+#let section-limit(theme) = if theme.section-width == auto { 8em + icon-space(theme) } else { theme.section-width }
 
-#let _section(theme, title) = {
+#let section(theme, title) = {
   set text(size: theme.size)
   set par(justify: false, leading: theme.leading * 0.7)
-  let label = _label(theme, title)
+  let label = section-label(theme, title)
   heading-block(theme, layout(region => {
     // 分栏时图标和横线由整节布局提供。手写标题和窄版简历使用通栏标题。
-    if region.width > _section-limit(theme).to-absolute() {
+    if region.width > section-limit(theme).to-absolute() {
       return block(
         width: 100%, stroke: (top: 0.6pt + theme.rule), inset: (top: theme.spacing),
-        _row(theme, none, label),
+        section-row(theme, none, label),
       )
     }
     let natural = measure(label).width
@@ -139,14 +139,14 @@
   }), above: 2.3, below: 1.4)
 }
 
-#let _layout(theme, data, render) = context {
-  _intro(theme, data, render)
+#let layout-resume(theme, data, render) = context {
+  intro(theme, data, render)
   // 所有章节共用同一栏宽。手动指定的宽度已包含图标和间距。
-  let width = _section-limit(theme).to-absolute()
-  if theme.section-width == auto and theme.section == _section {
-    let widths = data.sections.map(group => measure(_label(theme, group.title)).width)
+  let width = section-limit(theme).to-absolute()
+  if theme.section-width == auto and theme.section == section {
+    let widths = data.sections.map(group => measure(section-label(theme, group.title)).width)
     let label-width = calc.max(4.2em.to-absolute(), ..widths)
-    width = calc.min(width, label-width + _mark-space(theme).to-absolute())
+    width = calc.min(width, label-width + icon-space(theme).to-absolute())
   }
   for group in data.sections {
     block(above: theme.spacing * 2.25, layout(region => {
@@ -154,7 +154,7 @@
         return (render.section)(group)
       }
       // 只固定左栏的图形和标题。固定整个单元格会阻止右栏的长经历跨页。
-      let side = block(breakable: false, _row(theme, group.id, heading(level: 1, group.title)))
+      let side = block(breakable: false, section-row(theme, group.id, heading(level: 1, group.title)))
       let main = {
         for value in group.items {
           (render.item)(value)
@@ -169,7 +169,7 @@
   }
 }
 
-#let _entry(theme, item) = {
+#let entry(theme, item) = {
   let (period, label, tags) = parts(
     theme, item, title-size: 1.22em, period-size: 0.88em, subtitle-size: 0.98em, wrap-subtitle: true,
   )
@@ -183,7 +183,7 @@
   )
 }
 
-#let _skills(theme, group) = {
+#let skills(theme, group) = {
   set par(justify: false)
   set text(size: 0.94em)
   let values = if type(group.items) == array { inline-items(theme, group.items) } else { group.items }
@@ -205,6 +205,6 @@
   section-width: auto, side-width: 5.1em,
   decorate-icon: (theme, icon) => { icon; h(0.55em) },
   tag-lighten: 92%, tag-inset: (x: 0.62em, y: 0.26em),
-  layout: _layout, document: _document, section: _section, entry: _entry, skills: _skills,
+  layout: layout-resume, document: style-document, section: section, entry: entry, skills: skills,
   divider: theme => none,
 )

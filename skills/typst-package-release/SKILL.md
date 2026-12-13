@@ -1,83 +1,56 @@
 ---
 name: typst-package-release
-description: 当需要把当前仓库作为 golixp-resume-zh-cn Typst 官方包的新版本发布到 typst/packages 时使用本 skill。它指导 AI 完成官方规范复核、包目录生成、本地验证、带 AI 声明的 PR 文案人工确认、分支推送、PR 创建和 CI 跟进。
+description: 在本仓库准备、检查或向 typst/packages 提交 golixp-resume-zh-cn 的 Typst Universe 版本更新。适用于发布演练、生成提交目录和跟进上游 PR。
 ---
 
-# Typst 官方包发布
+# 发布到 Typst Universe
 
-## 概览
+在源码仓库根目录操作。先看 `git status --short --branch` 和目标版本相对上次发布的变化。核对上游[提交指南](https://github.com/typst/packages/blob/main/docs/README.md)和 [PR 模板](https://github.com/typst/packages/blob/main/.github/pull_request_template.md)。
 
-本 skill 用于通过 Pull Request 将当前仓库发布到官方 `typst/packages` registry。它面向 AI 辅助发布场景：维护者会显式提供这个 skill 路径，AI 按这里的流程执行。
+## 本地准备
 
-准备 PR 前先阅读 `references/typst-package-guidelines.md`。每次发布都要重新核对官方上游文档，因为包发布规则可能变化。
+1. 以 `typst.toml` 为准，同步 `template/main.typ`、两份 README 的 Web 链接、初始化命令和导入版本。检查 `template/content.typ` 只含公开示例。
+2. 使用 Python 3.11+ 和清单要求的 Typst 版本。缺少默认字体时运行 `python3 scripts/fonts.py teal`。若版式或示例有变化，按[字体说明](../../docs/fonts.md)备齐各主题字体，运行 `python3 scripts/package.py --previews` 并检查七张预览。需要 cwebp 或 ImageMagick。
+3. 在 Bash 中构建并检查本次产物。可用 [typst-package-check](https://github.com/typst/package-check) 的本机命令在 `$package` 内运行 `typst-package-check check`，或使用下面的容器。
 
-## 发布流程
-
-1. **确认当前事实**
-   - 在源仓库运行 `git status --short --branch`。
-   - 从 `typst.toml` 读取 `package.name` 和 `package.version`。
-   - 查看最近提交，理解这次面向用户的变更。
-   - 如果要创建 PR，先确认 `gh auth status` 可用。
-
-2. **刷新官方规则**
-   - 用 web 或 `gh api` 读取当前 `typst/packages` README、PR 模板和相关文档。
-   - 搜索是否出现 AI 生成或 AI 辅助提交的新政策。
-   - 如果新规则和本流程冲突，停止并说明冲突。
-
-3. **准备源仓库发布状态**
-   - 确认 `typst.toml` 和中英文 README 示例使用目标版本。运行 `bash script/check.sh`，验证本地示例、打包后自动生成的 `@preview` 导入及文档示例。
-   - 先提交并推送源仓库的发布变更，再准备官方包仓库分支。
-   - 除非维护者明确要求发布 GitHub Release，不要创建 git tag。
-
-4. **生成并验证包目录**
-   - 优先使用 `script/typst-package-pr.sh`，让发布路径尽量确定。
-   - 先用全新的 `/tmp` 工作目录运行 `--dry-run --force-workdir`。
-   - 确认生成的官方包目录只包含预期文件。
-   - 验证源仓库示例和生成后的模板都能编译。
-
-5. **准备 PR 分支**
-   - 运行 `script/typst-package-pr.sh --force-workdir --change-summary "<变更摘要>" --ai-tool-model "<AI 工具和具体模型>"`。
-   - 脚本会提交并推送 `v<version>` 到配置的 fork，然后打印 PR 标题和正文。
-   - 继续前必须检查打印出来的 PR 正文是否准确。
-
-6. **人工确认闸门**
-   - 必须把完整 PR 标题和正文展示给维护者。
-   - 维护者明确确认 PR 文案前，不要运行 `gh pr create`。
-   - 确认后运行 `script/typst-package-pr.sh --create-pr-only --pr-reviewed --workdir <workdir>`，复用已经推送的发布提交。
-
-7. **PR 创建后**
-   - 用 `gh pr view` 确认 PR 元数据。
-   - 用 `gh pr checks` 查看 CI。
-   - 向维护者报告 PR URL 以及 pending 或 failing 的检查项。
-
-## PR 正文要求
-
-包更新 PR 使用官方模板的结构：
-
-```markdown
-I am submitting
-- [ ] a new package
-- [x] an update for a package
-
-Description: Update `<package-name>` to `<version>`.
-
-<简短、具体的变更说明>
-
-Validation:
-- `<源仓库编译命令>`
-- `<打包和生成缩略图的命令>`
-- `<生成包模板编译命令>`
-
-AI assistance disclosure:
-This package update and PR preparation were assisted by <AI tool and exact model>.
+```bash
+set -eu
+python3 scripts/check.py
+package=$(python3 scripts/package.py --packages "$(mktemp -d)/packages")
+docker run --rm -v "$package:/data:ro" ghcr.io/typst/package-check:0.8.0 check
 ```
 
-AI 声明必须写明本次会话实际使用的工具和具体模型。如果无法从会话中确认具体模型，创建 PR 前必须询问维护者。
+检查缩略图与默认主题一致，目录里无字体、个人资料、PDF 和开发文件。仅要求整理、演练或打包时，到这里报告产物路径和检查结果。
 
-## 安全规则
+## 提交更新
 
-- 源仓库有未提交变更时不要发布，除非维护者明确说明这些文件就是本次发布变更。
-- `script/typst-package-pr.sh --allow-dirty` 只能用于修改发布工具时的本地验证。
-- `--force-workdir` 只用于已完成准备的同版本临时目录。上次流程中断时，请换用新的 `--workdir`。
-- 不要覆盖 `typst/packages` 中已经发布的版本目录；包版本视为不可变。
-- 不要创建泛泛而谈或明显膨胀的 AI 风格 PR 描述。保持简短、具体、可核验。
+包内文档链接固定到源码的 `HEAD`。正式提交前确认构建所用的源码改动已提交且该提交可在源仓库访问。若有变动，从目标提交重新构建、检查。不要覆盖已发布版本。
+
+从上游 `main` 稀疏检出，在独立分支只暂存新版本。沿用上一步已验证的 `$package`。
+
+```bash
+name=$(basename "$(dirname "$package")")
+version=$(basename "$package")
+path="packages/preview/$name/$version"
+branch="codex/$name-$version"
+registry=$(mktemp -d)
+git clone --depth 1 --filter=blob:none --sparse --branch main https://github.com/typst/packages.git "$registry"
+git -C "$registry" sparse-checkout set "packages/preview/$name"
+git -C "$registry" switch -c "$branch"
+mkdir "$registry/$path"
+cp -R "$package/." "$registry/$path/"
+git -C "$registry" add -- "$path"
+git -C "$registry" diff --cached --stat
+```
+
+确认差异只新增 `$path`。核实 `gh auth status`、fork 归属和已有 PR。此仓库此前使用 `golixp/typst-official-packages-repo`。若已有同版本 PR，跟进原 PR。
+
+## 起草并确认官方 PR
+
+标题用 `$name:$version`。按上游更新模板，用自然、简短的英文向维护者说明这次更新对使用者有什么影响。通常一小段就够了。若有不兼容变化，直接说清升级时需要做什么。省略逐文件的 diff、提交清单、测试流水账和客套话。
+
+**先在对话中展示准备发送的完整标题和正文，等用户明确确认这版文案。** 用户要求发布不代表已确认文案。确认前不得向 `typst/packages` 创建 PR（包括草稿）或修改已有 PR 的标题和正文。文案有改动时，重新展示全文并确认。
+
+新建 PR 时，确认后再将提交推送到 fork，向 `typst/packages:main` 原样提交已确认的文案。按用户要求设置 PR 状态，默认草稿。跟进已有 PR 时，若仅更新代码且标题和正文不变，无需重复确认文案。
+
+用 `gh pr view` 和 `gh pr checks` 核对目标、链接和检查结果。上游合并并完成发布后，用隔离的包目录和缓存验证远程 `typst init`，核对 Universe 页面。区分已提交和已上架。

@@ -14,7 +14,7 @@
 #let default-theme = "teal"
 
 // 保留原有的字体覆盖行为。只换正文或展示字体时，章名和原本随姓名排版的导语一起换。
-#let _apply(base, settings) = {
+#let apply-settings(base, settings) = {
   let result = base + settings
   if "font" in settings or "display-font" in settings {
     if "display-font" not in settings { result.display-font = settings.font }
@@ -35,7 +35,7 @@
 
   // 保留基础主题的函数，方便自定义主题局部复用原组件。
   let preset = presets.at(key)
-  let config = _apply(_apply(preset, custom), options.filter(value => value != auto))
+  let config = apply-settings(apply-settings(preset, custom), options.filter(value => value != auto))
   config.insert("base", preset)
   if config.heading-font == auto { config.heading-font = config.display-font }
   if config.rule == auto { config.rule = config.accent.lighten(68%) }

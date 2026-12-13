@@ -2,7 +2,7 @@
 #import "../shared/components.typ": balanced-row, contact, inline-items, portrait
 #import "../shared/entries.typ": linked-title, stack
 
-#let _document(theme, body) = {
+#let style-document(theme, body) = {
   set list(
     marker: box(baseline: -0.25em, circle(radius: 0.118em, fill: theme.accent)),
     body-indent: 0.64em, spacing: theme.leading * 0.96,
@@ -12,32 +12,32 @@
 }
 
 // 页头插画与章节标记复用同一组几何形状，无需外部图片或图标字体。
-#let _svg(viewbox, shapes, width, height: auto) = image(
+#let svg(viewbox, shapes, width, height: auto) = image(
   bytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + viewbox + "'>" + shapes + "</svg>"),
   format: "svg", width: width, height: height, fit: "cover", alt: "",
 )
 
-#let _flower(color, count) = {
+#let flower(color, count) = {
   let petals = range(count).map(k => (
     "<ellipse cy='-0.54' rx='0.34' ry='0.46' transform='rotate(" + str(360 * k / count) + ")'/>"
   )).join()
   "<g fill='" + color.to-hex() + "'>" + petals + "<circle r='0.5'/></g>"
 }
 
-#let _garden(theme, width, height) = _svg("0 0 152 120",
+#let garden(theme, width, height) = svg("0 0 152 120",
   "<path fill='" + theme.accent.lighten(70%).to-hex() + "' d='M24 120Q58 -5 165 -4V120Z'/>"
   + "<circle fill='#ffbd29' cx='150' cy='5' r='42'/>"
   + "<path fill='#ff685c' d='M37 -10Q41 43 88 47Q88 -8 37 -10Z'/>"
   + "<path fill='#139467' d='M62 120Q94 50 165 52V120Z'/>"
   + "<path d='M91 124Q109 75 160 62M117 124Q129 89 162 71'"
   + " stroke='#07674c' stroke-width='2.65' fill='none'/>"
-  + "<g transform='translate(64 66) scale(44)'>" + _flower(theme.accent.lighten(17%), 9)
+  + "<g transform='translate(64 66) scale(44)'>" + flower(theme.accent.lighten(17%), 9)
   + "<circle r='0.43' fill='" + theme.accent.darken(22%).to-hex() + "'/>"
   + "<circle r='0.185' fill='" + theme.accent.lighten(91%).to-hex() + "'/></g>",
   width, height: height,
 )
 
-#let _mark(theme, id) = {
+#let section-icon(theme, id) = {
   let shapes = if id in ("experience", "work") {
     let accent = theme.accent.to-hex()
     "<rect x='10.5' y='3' width='11' height='10' rx='3' fill='none' stroke='" + accent + "' stroke-width='3.5'/>"
@@ -56,13 +56,13 @@
     "<path fill='#ee594e' d='M1 4Q9 4 15 9V29Q9 24 1 24Z'/>"
     "<path fill='#ff8673' d='M31 4Q23 4 17 9V29Q23 24 31 24Z'/>"
   } else {
-    "<g transform='translate(16 16) scale(16)'>" + _flower(theme.accent.lighten(12%), 8)
+    "<g transform='translate(16 16) scale(16)'>" + flower(theme.accent.lighten(12%), 8)
     "<circle r='0.34' fill='white'/></g>"
   }
-  _svg("0 0 32 32", shapes, 1.52em)
+  svg("0 0 32 32", shapes, 1.52em)
 }
 
-#let _identity(theme, person) = {
+#let identity-block(theme, person) = {
   let (name, role, details, contacts, ..) = person
   set par(justify: false)
   let display(size) = text(font: theme.display-font, size: size, weight: 700, fill: theme.strong, {
@@ -102,9 +102,9 @@
   }
 }
 
-#let _header(theme, person) = layout(region => {
+#let header(theme, person) = layout(region => {
   let panel = block.with(width: 100%, fill: theme.accent.lighten(91%), radius: 1.92em, clip: true, breakable: false)
-  let info = _identity(theme, person)
+  let info = identity-block(theme, person)
   if person.photo != none {
     let width = if person.photo-width == auto { theme.photo-width } else { person.photo-width }
     let photo = block(width: width, radius: 1em, clip: true, portrait(person.photo))
@@ -126,41 +126,41 @@
     let main = pad(left: 1.76em, right: 0.28em, y: 1.3em, info)
     let height = calc.max(width * 120 / 152, measure(main, width: room).height)
     if height <= 12em.to-absolute() {
-      return panel(grid(columns: (1fr, width), align: left + horizon, main, _garden(theme, width, height)))
+      return panel(grid(columns: (1fr, width), align: left + horizon, main, garden(theme, width, height)))
     }
   }
   panel(inset: (x: 1.76em, y: 1.5em), info)
 })
 
-#let _section(theme, title, id: none) = {
+#let section(theme, title, id: none) = {
   let label = text(font: theme.heading-font, size: 1.48em, weight: 700, fill: theme.strong, title)
   let row = if theme.icons == none { label } else {
-    grid(columns: (auto, 1fr), column-gutter: 0.57em, align: left + horizon, _mark(theme, id), label)
+    grid(columns: (auto, 1fr), column-gutter: 0.57em, align: left + horizon, section-icon(theme, id), label)
   }
   heading-block(theme, row, above: 2.38, below: 1.36)
 }
 
-#let _layout(theme, data, render) = {
+#let layout-resume(theme, data, render) = {
   (render.profile)(data.profile)
   if data.summary not in (none, [], "") {
     block(above: theme.spacing * 1.45, text(size: 1.1em, fill: theme.strong, data.summary))
   }
   for group in data.sections {
     // 仅内置标题读取章节标识。正文标题仍然是原生 heading，目录与书签保留原文。
-    if theme.section == _section {
-      show heading.where(level: 1): h => _section(theme, h.body, id: group.id)
+    if theme.section == section {
+      show heading.where(level: 1): h => section(theme, h.body, id: group.id)
       (render.section)(group)
     } else { (render.section)(group) }
   }
 }
 
-#let _tags(theme, tags) = tags.map(tag => box(
+#let tag-list(theme, tags) = tags.map(tag => box(
   inset: theme.tag-inset, baseline: -0.20em, radius: 1em, fill: theme.accent.lighten(theme.tag-lighten),
   text(size: 0.86em, weight: 550, fill: theme.strong, tag),
 )).join(h(0.4em, weak: true))
 
 // 优先将日期与标题对齐。副标题和标签整组放不下时依次移到下一行。
-#let _title(theme, item) = layout(region => {
+#let entry-title(theme, item) = layout(region => {
   set par(justify: false)
   let name = {
     show link: set text(fill: theme.strong)
@@ -175,7 +175,7 @@
   if info.len() > 0 {
     parts.push(text(size: 0.96em, baseline: -0.105em, fill: theme.secondary, info.join((theme.separator)(theme))))
   }
-  if item.tags.len() > 0 { parts.push(_tags(theme, item.tags)) }
+  if item.tags.len() > 0 { parts.push(tag-list(theme, item.tags)) }
 
   let room = region.width
   if date != none { room -= measure(date).width + 1em.to-absolute() }
@@ -204,12 +204,12 @@
   }
 })
 
-#let _entry(theme, item) = block(
+#let entry(theme, item) = block(
   above: theme.spacing * 1.5, below: theme.spacing * 1.85,
-  stack(_title(theme, item), item.body, theme.spacing * 0.95),
+  stack(entry-title(theme, item), item.body, theme.spacing * 0.95),
 )
 
-#let _skills(theme, group) = {
+#let skills(theme, group) = {
   let label = text(weight: 550, fill: theme.strong, group.category)
   let value = if type(group.items) == array { inline-items(theme, group.items) } else { group.items }
   block(spacing: theme.spacing * 1.02, layout(region => {
@@ -221,15 +221,15 @@
   }))
 }
 
-#let _fonts = ("Google Sans", ..sans)
+#let default-fonts = ("Google Sans", ..sans)
 #let bloom = (
   ..defaults,
   accent: rgb("#1b65ee"), strong: rgb("#112e5b"), ink: rgb("#30353c"), secondary: rgb("#4c5e77"),
-  font: _fonts, display-font: ("Google Sans", "LXGW 975 Yuan SC 400W", ..sans),
+  font: default-fonts, display-font: ("Google Sans", "LXGW 975 Yuan SC 400W", ..sans),
   leading: 1em, spacing: 1.04em, margin: (x: 1.65cm, top: 1.76cm, bottom: 1.32cm),
   name-size: 3.02em, name-tracking: 0.02em, contact-columns: 1.28em, side-width: 6.65em,
   tag-inset: (x: 0.64em, top: 0.28em, bottom: 0.4em), tag-lighten: 92%,
   separator: t => h(0.55em) + box(baseline: -0.29em, circle(radius: 0.097em, fill: t.secondary.lighten(29%))) + h(0.55em),
   decorate-icon: (t, icon) => { text(size: 1.1em, icon); h(0.4em) },
-  document: _document, layout: _layout, header: _header, section: _section, entry: _entry, skills: _skills,
+  document: style-document, layout: layout-resume, header: header, section: section, entry: entry, skills: skills,
 )

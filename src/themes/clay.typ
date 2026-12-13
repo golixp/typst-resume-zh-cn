@@ -2,7 +2,7 @@
 #import "../shared/components.typ": balanced-row, contact, inline-items, portrait
 #import "../shared/entries.typ": linked-title, stack
 
-#let _document(theme, body) = {
+#let style-document(theme, body) = {
   set list(
     marker: box(baseline: -0.24em, circle(radius: 0.11em, fill: theme.secondary)),
     body-indent: 0.64em, spacing: theme.leading * 1.16,
@@ -11,7 +11,7 @@
   document(theme, body)
 }
 
-#let _identity(theme, person) = {
+#let identity-block(theme, person) = {
   let (name, role, details, photo, ..) = person
   let size = if photo == none { theme.name-size } else { theme.name-size * 0.84 }
   let display(size) = {
@@ -45,13 +45,13 @@
   })
 }
 
-#let _header(theme, person, summary: none) = {
+#let header(theme, person, summary: none) = {
   set par(justify: false)
   let has-photo = person != none and person.photo != none
   let has-lead = summary not in (none, "", [])
   let contacts = if person != none { person.contacts } else { () }
   let bio = {
-    if person != none { _identity(theme, person) }
+    if person != none { identity-block(theme, person) }
     if has-lead {
       v(theme.spacing * (if has-photo { 1.04 } else { 1.5 }), weak: true)
       set text(size: if has-photo { 1em } else { 1.14em }, weight: 500, font: theme.summary-font, fill: theme.strong)
@@ -85,7 +85,7 @@
 }
 
 // 章节标记只留轮廓，轻微的不对称和弧度让小尺寸下的笔触更自然。
-#let _mark(theme, id) = {
+#let section-icon(theme, id) = {
   let path = if id in ("experience", "work") {
     (
       "M8 7Q8 3 12 3Q16 3 16 7M4 7Q13 6.5 20 7Q22 7 22 9L21.7 18Q21.6 20 19.8 20L4.5 20.4"
@@ -107,47 +107,47 @@
   ), format: "svg", width: 1.64em, alt: "")
 }
 
-#let _section(theme, title, id: none) = {
+#let section(theme, title, id: none) = {
   set par(justify: false)
   let label = text(font: theme.heading-font, size: 1.48em, weight: 600, fill: theme.strong, tracking: 0em, title)
   let row = if theme.icons == none { label } else {
-    grid(columns: (auto, 1fr), column-gutter: 0.54em, align: left + horizon, _mark(theme, id), label)
+    grid(columns: (auto, 1fr), column-gutter: 0.54em, align: left + horizon, section-icon(theme, id), label)
   }
   heading-block(theme, block(
     width: 100%, stroke: (top: 0.55pt + theme.rule), inset: (top: theme.spacing * 1.12), row,
   ), above: 1.78, below: 1.3)
 }
 
-#let _layout(theme, data, render) = {
-  if theme.header == _header {
-    _header(theme, data.profile, summary: data.summary)
+#let layout-resume(theme, data, render) = {
+  if theme.header == header {
+    header(theme, data.profile, summary: data.summary)
   } else {
     (render.profile)(data.profile)
     set text(font: theme.summary-font, weight: 500)
     data.summary
   }
   for group in data.sections {
-    if theme.section == _section {
-      show heading.where(level: 1): h => _section(theme, h.body, id: group.id)
+    if theme.section == section {
+      show heading.where(level: 1): h => section(theme, h.body, id: group.id)
       (render.section)(group)
     } else { (render.section)(group) }
   }
 }
 
-#let _tags(theme, tags) = tags.map(tag => box(
+#let tag-list(theme, tags) = tags.map(tag => box(
   inset: theme.tag-inset, radius: 0.34em, baseline: -0.035em,
   fill: theme.surface, text(size: 0.86em, fill: theme.secondary, tag),
 )).join(h(0.45em, weak: true))
 
 // 优先留出日期的宽度。副标题与标签按组换行，过长的标题可独占一行。
-#let _title(theme, item, width) = {
+#let entry-title(theme, item, width) = {
   set par(justify: false)
   let name = linked-title(theme, item, 1.18em)
   let details = (item.subtitle, item.location).filter(value => value != none)
   let meta = if details.len() > 0 {
     text(size: 0.96em, fill: theme.secondary, details.join((theme.separator)(theme)))
   }
-  let tags = if item.tags.len() > 0 { _tags(theme, item.tags) }
+  let tags = if item.tags.len() > 0 { tag-list(theme, item.tags) }
   let date = if item.period != none {
     text(size: 0.94em, number-width: "tabular", fill: theme.secondary, item.period)
   }
@@ -176,12 +176,12 @@
   }
 }
 
-#let _entry(theme, item) = {
-  let title = layout(region => _title(theme, item, region.width))
+#let entry(theme, item) = {
+  let title = layout(region => entry-title(theme, item, region.width))
   block(above: theme.spacing * 1.22, below: theme.spacing * 1.74, stack(title, item.body, theme.spacing))
 }
 
-#let _skills(theme, group) = {
+#let skills(theme, group) = {
   set par(justify: false)
   let label = text(weight: "medium", fill: theme.strong, group.category)
   let values = if type(group.items) == array { inline-items(theme, group.items) } else { group.items }
@@ -194,17 +194,17 @@
   }))
 }
 
-#let _wenkai = serif("LXGW WenKai")
+#let wenkai = serif("LXGW WenKai")
 #let clay = (
   ..defaults,
   accent: rgb("#ad5034"), secondary: rgb("#5e5d59"), rule: rgb("#dedcd1"),
   strong: rgb("#1f1e1d"), ink: rgb("#30302e"), background: rgb("#faf9f5"), surface: rgb("#f0eee6"),
-  display-font: _wenkai, heading-font: serif(), summary-font: _wenkai,
+  display-font: wenkai, heading-font: serif(), summary-font: wenkai,
   leading: 0.92em, spacing: 1.03em, margin: (x: 2.05cm, top: 1.9cm, bottom: 1.6cm),
   name-size: 3.26em, name-tracking: 0.04em, role-tracking: 0.04em, role-gap: 1.48,
   contact-columns: 2.55em, side-width: 5.6em, photo-gap: 1.65em,
   tag-inset: (x: 0.58em, top: 0.27em, bottom: 0.39em),
   separator: t => h(0.68em) + box(baseline: -0.26em, circle(radius: 0.09em, fill: t.secondary.lighten(36%))) + h(0.68em),
   decorate-icon: (t, icon) => { icon; h(0.46em) },
-  layout: _layout, document: _document, header: _header, section: _section, entry: _entry, skills: _skills,
+  layout: layout-resume, document: style-document, header: header, section: section, entry: entry, skills: skills,
 )

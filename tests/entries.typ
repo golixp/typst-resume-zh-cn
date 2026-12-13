@@ -45,3 +45,5 @@
     - 跟随首次到访的观众记录易走错的路口，为这些路口补充地标和方向提示。
   ],
 )
+
+#context assert.eq(query(heading.where(level: 1)).map(h => h.body), ([教育经历], [实习与项目经历]))

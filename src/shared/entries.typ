@@ -1,6 +1,6 @@
 #import "icons.typ": contact-icon
 
-#let _tags(theme, items) = {
+#let tag-list(theme, items) = {
   if items.len() == 0 { return none }
   items.map(item => box(
     fill: theme.accent.lighten(theme.tag-lighten),
@@ -10,7 +10,7 @@
   )).join(h(0.4em, weak: true))
 }
 
-#let _label(theme, name, subtitle, location, subtitle-size, location-icon, wrap-subtitle) = {
+#let entry-label(theme, name, subtitle, location, subtitle-size, location-icon, wrap-subtitle) = {
   set par(justify: false)
   let sub = if subtitle != none {
     text(fill: theme.secondary, size: subtitle-size, weight: "medium", subtitle)
@@ -85,8 +85,8 @@
     )
   }
   let name = linked-title(theme, item, title-size)
-  let label = _label(theme, name, subtitle, location, subtitle-size, location-icon, wrap-subtitle)
-  (date, label, _tags(theme, tags))
+  let label = entry-label(theme, name, subtitle, location, subtitle-size, location-icon, wrap-subtitle)
+  (date, label, tag-list(theme, tags))
 }
 
 #let tagged(line, tags, theme) = {

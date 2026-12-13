@@ -1,4 +1,4 @@
 interface:
-  display_name: "Typst 官方包发布"
-  short_description: "AI 辅助发布 Typst 官方包 PR"
-  default_prompt: "使用 $typst-package-release 准备并发布下一个 Typst 官方包 PR。"
+  display_name: "Typst Universe 发布"
+  short_description: "构建并验证中文简历模板，准备或提交 Typst Universe 更新"
+  default_prompt: "使用 $typst-package-release 检查当前版本并准备 Typst Universe 提交目录。"

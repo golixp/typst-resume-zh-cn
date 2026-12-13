@@ -2,7 +2,7 @@
 #import "../shared/components.typ": header-block, inline-items
 #import "../shared/entries.typ": parts, tagged, stack
 
-#let _document(theme, body) = {
+#let style-document(theme, body) = {
   set list(
     marker: box(baseline: -0.23em, circle(radius: 0.125em, fill: theme.accent)),
     body-indent: 0.68em, spacing: theme.leading * 1.1,
@@ -12,17 +12,17 @@
 }
 
 // 职位、章节横线、经历正文和技能内容共用同一个起点。
-#let _body-start(theme) = theme.side-width + 2 * theme.gutter
+#let body-start(theme) = theme.side-width + 2 * theme.gutter
 
-#let _absolute(width, region) = {
+#let absolute-width(width, region) = {
   let rel = width + 0% + 0pt
   rel.ratio * region.width + rel.length.to-absolute()
 }
 
 // 正文列不足十二个汉字宽时，日期和分类改排在内容上方。
-#let _narrow(theme, region) = _absolute(_body-start(theme) + 12em, region) > region.width
+#let is-narrow(theme, region) = absolute-width(body-start(theme) + 12em, region) > region.width
 
-#let _header(theme, person) = {
+#let header(theme, person) = {
   let (name, role, details, ..) = person
   let display(size) = {
     set par(leading: 0.45em)
@@ -41,7 +41,7 @@
     }
   }
   layout(region => {
-    let start = _absolute(_body-start(theme), region)
+    let start = absolute-width(body-start(theme), region)
     // 先适度缩小长姓名，仍然过长时允许折行。
     let natural = measure(display(theme.name-size)).width
     let fit(width) = {
@@ -53,7 +53,7 @@
       v(theme.spacing * theme.role-gap, weak: true)
       bio
     }
-    let wide = if not _narrow(theme, region) and natural <= start and (role != none or details.len() > 0) {
+    let wide = if not is-narrow(theme, region) and natural <= start and (role != none or details.len() > 0) {
       grid(columns: (start, auto), align: left + horizon, fit(start - 1.5em.to-absolute()), bio)
     }
     header-block(theme, person, stacked, wide: wide)
@@ -61,35 +61,35 @@
   v(theme.spacing * 1.35, weak: true)
 }
 
-#let _rule(theme, length, thickness) = grid(
+#let rule(theme, length, thickness) = grid(
   columns: (length, 1fr), align: horizon,
   line(length: 100%, stroke: thickness + theme.accent),
   line(length: 100%, stroke: 0.6pt + theme.rule),
 )
 
-#let _divider(theme) = layout(region => {
-  let length = if _narrow(theme, region) { 25% } else { _body-start(theme) }
-  _rule(theme, length, 2pt)
+#let divider(theme) = layout(region => {
+  let length = if is-narrow(theme, region) { 25% } else { body-start(theme) }
+  rule(theme, length, 2pt)
 })
 
 // 长标题按实际宽度延后横线。空间不足时只保留标题。
-#let _section(theme, title) = {
+#let section(theme, title) = {
   let label = text(
     font: theme.heading-font, fill: theme.accent, weight: 700,
     size: 1.42em, tracking: 0.035em, title,
   )
   heading-block(theme, layout(region => {
     let start = measure(label).width + 1em.to-absolute()
-    if not _narrow(theme, region) { start = calc.max(start, _absolute(_body-start(theme), region)) }
+    if not is-narrow(theme, region) { start = calc.max(start, absolute-width(body-start(theme), region)) }
     if start + 4em.to-absolute() > region.width {
       label
     } else {
-      grid(columns: (start, 1fr), align: left + horizon, label, _rule(theme, 1.8em, 1.6pt))
+      grid(columns: (start, 1fr), align: left + horizon, label, rule(theme, 1.8em, 1.6pt))
     }
   }), above: 2.2, below: 1.6)
 }
 
-#let _timeline(theme, period, label, tags, body) = {
+#let timeline(theme, period, label, tags, body) = {
   if period == none {
     return stack(tagged(label, tags, theme), body, theme.spacing)
   }
@@ -99,7 +99,7 @@
       show regex("\\d{4} *年 *\\d{1,2} *月"): it => box(text(spacing: 0.15em, it))
       period
     }
-    if _narrow(theme, region) {
+    if is-narrow(theme, region) {
       return stack({
         date
         v(theme.spacing * 0.75, weak: true)
@@ -107,7 +107,7 @@
       }, body, theme.spacing)
     }
     // 仅将能排成一行的标签移到日期下面。
-    let beside = tags != none and body != none and measure(tags).width <= _absolute(theme.side-width, region)
+    let beside = tags != none and body != none and measure(tags).width <= absolute-width(theme.side-width, region)
     grid(
       columns: (theme.side-width, 1fr), column-gutter: theme.gutter,
       grid.vline(x: 1, stroke: if body != none { 0.6pt + theme.rule }),
@@ -127,7 +127,7 @@
   })
 }
 
-#let _entry(theme, item) = {
+#let entry(theme, item) = {
   let (title-size, gap) = if item.body == none { (1.12em, 1.25) } else { (1.2em, 1.7) }
   let (period, label, tags) = parts(
     theme, item, title-size: title-size, period-size: 0.94em, subtitle-size: 1em,
@@ -135,17 +135,17 @@
   )
   block(
     above: theme.spacing * gap, below: theme.spacing, breakable: true,
-    _timeline(theme, period, label, tags, item.body),
+    timeline(theme, period, label, tags, item.body),
   )
 }
 
-#let _skills(theme, group) = {
+#let skills(theme, group) = {
   set par(justify: false)
   let gap = theme.spacing * 1.13
   let label = text(fill: theme.strong, weight: "medium", tracking: 0.02em, group.category)
   let values = if type(group.items) == array { inline-items(theme, group.items) } else { group.items }
   block(above: gap, below: gap, layout(region => {
-    if group.width == auto and _narrow(theme, region) {
+    if group.width == auto and is-narrow(theme, region) {
       stack(label, values, theme.spacing * 0.75)
     } else {
       let width = if group.width == auto { theme.side-width } else { group.width }
@@ -168,6 +168,6 @@
   tag-inset: (x: 0.5em, y: 0.27em), tag-lighten: 92%, tag-leading: 0.52,
   decorate-icon: (theme, icon) => { icon; h(0.65em) },
   separator: theme => h(0.75em) + box(baseline: -0.26em, circle(radius: 0.09em, fill: theme.accent)) + h(0.75em),
-  divider: _divider,
-  document: _document, header: _header, section: _section, entry: _entry, skills: _skills,
+  divider: divider,
+  document: style-document, header: header, section: section, entry: entry, skills: skills,
 )

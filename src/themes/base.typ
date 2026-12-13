@@ -10,7 +10,7 @@
   body
 }
 
-#let _document(theme, body) = {
+#let default-document(theme, body) = {
   set list(
     marker: box(baseline: -0.23em, circle(radius: 0.13em, fill: theme.accent)),
     body-indent: 0.6em, spacing: theme.leading * 0.94,
@@ -37,7 +37,7 @@
 )
 
 #let defaults = (
-  document: _document, layout: flow, header: header, entry: inline-entry, skills: skills,
+  document: default-document, layout: flow, header: header, entry: inline-entry, skills: skills,
   font: sans, display-font: "Noto Serif CJK SC", heading-font: auto, size: 10.5pt,
   background: auto, leading: 0.79em, spacing: 0.95em, justify: false,
   margin: (x: 1.7cm, top: 1.75cm, bottom: 1.4cm), rule: auto, icons: "builtin",

@@ -24,7 +24,7 @@
   (category: category, items: items, width: width)
 }
 
-#let _item(value) = {
+#let normalize-item(value) = {
   if type(value) == dictionary {
     if "category" in value { skills(..value) } else { entry(..value) }
   } else {
@@ -45,7 +45,7 @@
     assert("id" in section and type(section.id) == str and section.id != "", message: "章节需要非空字符串 id")
     assert(section.id not in ids, message: "章节 id 重复：" + section.id)
     ids.push(section.id)
-    groups.push((..section, items: section.items.map(_item)))
+    groups.push((..section, items: section.items.map(normalize-item)))
   }
   (profile: if profile != none { make-profile(..profile) }, summary: summary, sections: groups)
 }

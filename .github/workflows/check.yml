@@ -1,9 +1,10 @@
-name: 模板检查
+name: Typst Universe
 
 on:
   push:
     branches: ["**"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,13 +16,34 @@ jobs:
       fail-fast: false
       matrix:
         typst: ["0.15.0", "latest"]
+    env:
+      TYPST_IGNORE_SYSTEM_FONTS: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - uses: typst-community/setup-typst@v5
         with:
           typst-version: ${{ matrix.typst }}
-      - name: 安装中文和拉丁字体
+      - uses: actions/cache@v6
+        with:
+          path: |
+            fonts/*.ttf
+            fonts/*.otf
+          key: teal-${{ hashFiles('scripts/fonts.py') }}
+      - name: 准备默认主题字体
+        run: python3 scripts/fonts.py teal
+      - name: 验证模板、主题和文档
+        run: python3 scripts/check.py
+      - name: 构建并检查 Universe 提交目录
+        if: matrix.typst == 'latest'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-core fonts-noto-cjk
-      - run: bash script/check.sh
+          package=$(python3 scripts/package.py)
+          docker run --rm -v "$package:/data:ro" ghcr.io/typst/package-check:0.8.0 check --offline
+      - uses: actions/upload-artifact@v7
+        if: matrix.typst == 'latest' && github.event_name == 'workflow_dispatch'
+        with:
+          name: typst-universe
+          path: build/packages/
+          if-no-files-found: error

@@ -1,5 +1,5 @@
 // 常用联系方式共用 24 × 24 的矢量画布，github 使用分支图案。
-#let _builtin = (
+#let builtin-icons = (
   phone: "M4 3H8L10 8L7.5 10C9 13 11 15 14 16.5L16 14L21 16V20Q21 21 19 21C11 21 3 13 3 5Q3 3 4 3Z",
   email: "M4 5H20Q22 5 22 7V17Q22 19 20 19H4Q2 19 2 17V7Q2 5 4 5ZM3 6L12 13L21 6",
   location: "M12 22Q4 14 4 10A8 8 0 1 1 20 10Q20 14 12 22ZM9 10A3 3 0 1 0 15 10A3 3 0 1 0 9 10Z",
@@ -9,7 +9,7 @@
 )
 
 // 其他社交平台使用用户安装的 Symbols Nerd Font，包内只保存字符映射。
-#let _nerd = (
+#let nerd-icons = (
   phone: "\u{f095}", email: "\u{f0e0}", location: "\u{f041}", link: "\u{f0c1}",
   website: "\u{f0ac}", github: "\u{f09b}", gitlab: "\u{f296}", linkedin: "\u{f08c}",
   twitter: "\u{f099}", blog: "\u{ef36}", wechat: "\u{f1d7}", qq: "\u{f1d6}",
@@ -17,7 +17,7 @@
 )
 
 #let contact-icon(name, mode, color) = {
-  let icons = if mode == "builtin" { _builtin } else { _nerd }
+  let icons = if mode == "builtin" { builtin-icons } else { nerd-icons }
   assert(name in icons, message: mode + " 模式中没有名为 " + repr(name) + " 的联系方式图标")
 
   // 两种图标占用相同的行内空间，字形向上微调以抵消字体留白。

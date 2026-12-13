@@ -39,7 +39,7 @@
 })
 
 // 先为联系方式留足空间，再选择能完整放下的个人信息版式。
-#let _profile(theme, identity, contacts, wide) = {
+#let profile-block(theme, identity, contacts, wide) = {
   if contacts.len() == 0 and wide == none { return identity }
   let items = contacts.map(item => box(contact(theme, item)))
   let contact-text = text.with(size: 0.94em, fill: theme.secondary)
@@ -102,7 +102,7 @@
   let width = if photo-width == auto { theme.photo-width } else { photo-width }
   set par(justify: false)
   show link: set text(fill: theme.secondary)
-  let info = _profile(theme, identity, contacts, wide)
+  let info = profile-block(theme, identity, contacts, wide)
   block(width: 100%, breakable: false, {
     if photo == none {
       info
