@@ -1,5 +1,5 @@
 #import "base.typ": defaults, document, heading-block
-#import "../shared/components.typ": header, contact, portrait, inline-items
+#import "../shared/components.typ": header, contact, portrait, inline-items, wrap-words
 #import "../shared/entries.typ": parts, stack, tagged
 
 // 图形以字高为单位，颜色由强调色派生。章节可以改名或调换顺序。
@@ -105,35 +105,56 @@
   })
 }
 
+#let _label(theme, title) = text(
+  font: theme.display-font, size: 1.28em, weight: 700, fill: theme.strong, tracking: 0.01em, title,
+)
+
+// 四种图形宽度不同，为它们预留相同的空间，让各节标题的首字对齐。
+#let _mark-space(theme) = if theme.icons == none { 0pt } else { 1.87em }
+#let _row(theme, id, title) = {
+  if theme.icons == none { return title }
+  grid(columns: (_mark-space(theme), 1fr), align: left + top,
+    move(dy: -0.14em, text(size: 0.95em, _mark(theme, id))), title)
+}
+
+#let _section-limit(theme) = if theme.section-width == auto { 8em + _mark-space(theme) } else { theme.section-width }
+
 #let _section(theme, title) = {
   set text(size: theme.size)
   set par(justify: false, leading: theme.leading * 0.7)
-  let label = text(
-    font: theme.display-font, size: 1.28em, weight: 700, fill: theme.strong, tracking: 0.01em, title,
-  )
-  // 分栏时图形已在标题上方。手写标题和窄版简历采用横排。
+  let label = _label(theme, title)
   heading-block(theme, layout(region => {
-    if region.width <= theme.section-width.to-absolute() { return label }
-    block(
-      width: 100%, stroke: (top: 0.6pt + theme.rule), inset: (top: theme.spacing),
-      grid(columns: (auto, 1fr), column-gutter: 0.75em, align: left + horizon,
-        _mark(theme, none), label),
-    )
+    // 分栏时图标和横线由整节布局提供。手写标题和窄版简历使用通栏标题。
+    if region.width > _section-limit(theme).to-absolute() {
+      return block(
+        width: 100%, stroke: (top: 0.6pt + theme.rule), inset: (top: theme.spacing),
+        _row(theme, none, label),
+      )
+    }
+    let natural = measure(label).width
+    if natural <= region.width { return label }
+    // 只多一个字时略缩标题，避免末字单独占一行。
+    if natural <= region.width * 1.15 { return text(size: 1em * (region.width / natural), label) }
+    wrap-words(region.width, label)
   }), above: 2.3, below: 1.4)
 }
 
-#let _layout(theme, data, render) = {
+#let _layout(theme, data, render) = context {
   _intro(theme, data, render)
+  // 所有章节共用同一栏宽。手动指定的宽度已包含图标和间距。
+  let width = _section-limit(theme).to-absolute()
+  if theme.section-width == auto and theme.section == _section {
+    let widths = data.sections.map(group => measure(_label(theme, group.title)).width)
+    let label-width = calc.max(4.2em.to-absolute(), ..widths)
+    width = calc.min(width, label-width + _mark-space(theme).to-absolute())
+  }
   for group in data.sections {
     block(above: theme.spacing * 2.25, layout(region => {
-      if region.width < theme.section-width.to-absolute() + 28em.to-absolute() {
+      if region.width < width + 28em.to-absolute() {
         return (render.section)(group)
       }
       // 只固定左栏的图形和标题。固定整个单元格会阻止右栏的长经历跨页。
-      let side = block(breakable: false, grid(columns: 1, row-gutter: theme.spacing,
-        text(size: 1.7em, _mark(theme, group.id)),
-        heading(level: 1, group.title),
-      ))
+      let side = block(breakable: false, _row(theme, group.id, heading(level: 1, group.title)))
       let main = {
         for value in group.items {
           (render.item)(value)
@@ -142,7 +163,7 @@
       }
       block(
         width: 100%, stroke: (top: 0.6pt + theme.rule), inset: (top: theme.spacing * 2),
-        grid(columns: (theme.section-width, 1fr), column-gutter: 1.45em, side, main),
+        grid(columns: (width, 1fr), column-gutter: 1.45em, side, main),
       )
     }))
   }
@@ -181,7 +202,7 @@
   margin: (x: 1.75cm, top: 2cm, bottom: 1.4cm), leading: 0.91em, spacing: 1.06em,
   name-size: 3.55em, name-tracking: 0.105em, role-gap: 1.28, role-tracking: 0.06em, photo-gap: 2em,
   four-contact-columns: (2, 1), contact-columns: 2.25em, contact-rows: 1.0,
-  section-width: 9.25em, side-width: 5.1em,
+  section-width: auto, side-width: 5.1em,
   decorate-icon: (theme, icon) => { icon; h(0.55em) },
   tag-lighten: 92%, tag-inset: (x: 0.62em, y: 0.26em),
   layout: _layout, document: _document, section: _section, entry: _entry, skills: _skills,

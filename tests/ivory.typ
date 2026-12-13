@@ -33,6 +33,8 @@
     ),)),
   ),
 )
+// 用技能图标左上角的拼片定位图形，避免把装饰内容写进标题。
+#show square: it => [#metadata(none)<tile>#it]
 #resume(theme: "ivory", data: data)
 #context {
   let pos = label => locate(label).position()
@@ -41,8 +43,17 @@
   assert(pos(<name>).x < pos(<lead>).x and pos(<lead>).y < pos(<phone>).y)
   assert.eq(pos(<phone>).y, pos(<email>).y)
   assert.eq(pos(<email>).y, pos(<site>).y)
-  for h in headings { assert.eq(h.location().position().x, pos(<name>).x) }
-  assert(pos(<title>).x > pos(<name>).x and pos(<date>).x > pos(<title>).x)
+  let tile = query(<tile>).first().location().position()
+  let (first, second) = headings.map(h => h.location().position())
+  assert.eq(tile.x, pos(<name>).x)
+  assert(tile.x < first.x and first.x < pos(<tools>).x)
+  assert(calc.abs(tile.y - first.y) < 2pt)
+  assert.eq(first.x, second.x)
+  assert.eq(first.y, pos(<tools>).y)
+  assert.eq(second.y, pos(<title>).y)
+  assert(pos(<date>).x > pos(<title>).x)
+  // 短标题的左栏和栏间距合计不超过八个正文字宽。
+  assert(pos(<title>).x - pos(<name>).x < 8 * 10.5pt)
   assert.eq(pos(<tools>).x, pos(<title>).x)
   assert(pos(<skill>).x >= pos(<tools>).x + 3cm)
   assert(pos(<last>).page >= 3)
@@ -51,11 +62,37 @@
   assert.eq(query(link).map(it => it.dest), ("mailto:lin@example.org",))
 }
 
-// 页尾只够放图形时，章节标题与第一条经历一起移到下一页。
+// 页尾空间不足时，图文标题与第一条经历一起移到下一页。
 #resume(theme: "ivory", margin: 1cm, data: (
-  summary: block(height: 277mm - 84pt)[],
+  summary: block(height: 277mm - 68pt)[#metadata(none)<previous>],
   sections: ((id: "experience", title: [#box[经历]<section>], items: ((
     title: [#box[工作室]<studio>], body: [负责展览策划。],
   ),)),),
 ))
-#context assert.eq(locate(<section>).page(), locate(<studio>).page())
+#context {
+  assert.eq(locate(<section>).page(), locate(<previous>).page() + 1)
+  assert.eq(locate(<section>).page(), locate(<studio>).page())
+}
+
+// 达到自动栏宽上限时，非整数字号的舍入误差不能让标题内再排一个图标。
+#resume(theme: "ivory", size: 11.1pt, data: (sections: ((
+  id: "experience", title: [#box[工作]<start>与实习经历], items: ([#block[公司]<employer>],),
+),),))
+#context {
+  let title = query(heading.where(level: 1).before(here())).last().location().position()
+  assert.eq(locate(<start>).position().x, title.x)
+  assert.eq(locate(<employer>).position().y, title.y)
+}
+
+// 长标题可借用更多空间，各节正文仍对齐。关闭图标时收回左侧留白。
+#resume(theme: "ivory", icons: none, data: (sections: (
+  (id: "experience", title: [#box(width: 78pt)[实习与工作]<wide>], items: ([#block[公司]<company>],)),
+  (id: "skills", title: [#box[技能]<short>], items: ([#block[工具]<values>],)),
+),))
+#context {
+  let pos = label => locate(label).position()
+  assert.eq(pos(<short>).x, pos(<name>).x)
+  assert(pos(<company>).x > pos(<wide>).x + 78pt)
+  assert.eq(pos(<company>).x, pos(<values>).x)
+  assert(calc.abs(pos(<short>).y - pos(<values>).y) < 2pt)
+}
