@@ -5,34 +5,14 @@
 Edit `content.typ` and pick one of seven themes in `main.typ`. Click any cover to see the full page.
 
 <p align="center">
-  <a href="docs/teal.webp"><img src="docs/teal-cover.webp" width="99%" alt="View the full résumé in the default Teal theme"></a>
-</p>
-
-**`teal`** · The default theme pairs serif headings with a teal timeline to show your career progression.
-
-<p align="center">
+  <a href="docs/teal.webp"><img src="docs/teal-cover.webp" width="99%" alt="View the full résumé in the default Teal theme"></a><br>
   <a href="docs/ivory.webp"><img src="docs/ivory-cover.webp" width="49%" alt="View the full résumé in Ivory"></a>
-  <a href="docs/clay.webp"><img src="docs/clay-cover.webp" width="49%" alt="View the full résumé in Clay"></a>
-</p>
-
-**`ivory`** · Lead with your research interests in large serif type, as on Anthropic’s research pages.<br>
-**`clay`** · Warm paper tones and hand-drawn lines inspired by Claude suit writers and editors.
-
-<p align="center">
+  <a href="docs/clay.webp"><img src="docs/clay-cover.webp" width="49%" alt="View the full résumé in Clay"></a><br>
   <a href="docs/pine.webp"><img src="docs/pine-cover.webp" width="49%" alt="View the full résumé in Pine"></a>
-  <a href="docs/graphite.webp"><img src="docs/graphite-cover.webp" width="49%" alt="View the full résumé in Graphite"></a>
-</p>
-
-**`pine`** · A sidebar modeled on GitHub profiles puts your tech stack next to your open-source work.<br>
-**`graphite`** · A spacious grid inspired by OpenAI and ChatGPT pairs roles with results.
-
-<p align="center">
+  <a href="docs/graphite.webp"><img src="docs/graphite-cover.webp" width="49%" alt="View the full résumé in Graphite"></a><br>
   <a href="docs/print.webp"><img src="docs/print-cover.webp" width="49%" alt="View the full résumé in Print"></a>
   <a href="docs/bloom.webp"><img src="docs/bloom-cover.webp" width="49%" alt="View the full résumé in Bloom"></a>
 </p>
-
-**`print`** · Black ink and short project URLs work well for handouts at job fairs and interviews.<br>
-**`bloom`** · Bright colors and rounded corners echo Material Design 3 and pair well with a portfolio.
 
 ## Quick start
 

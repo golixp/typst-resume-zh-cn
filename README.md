@@ -5,34 +5,14 @@
 在 `content.typ` 写简历，在 `main.typ` 里用英文名切换七种主题。点击封面查看整页。
 
 <p align="center">
-  <a href="docs/teal.webp"><img src="docs/teal-cover.webp" width="99%" alt="查看默认主题「墨青」的整页简历"></a>
+  <a href="docs/teal.webp"><img src="docs/teal-cover.webp" width="99%" alt="查看默认主题「墨青」（teal）的整页简历"></a><br>
+  <a href="docs/ivory.webp"><img src="docs/ivory-cover.webp" width="49%" alt="查看「象牙白」（ivory）的整页简历"></a>
+  <a href="docs/clay.webp"><img src="docs/clay-cover.webp" width="49%" alt="查看「陶土」（clay）的整页简历"></a><br>
+  <a href="docs/pine.webp"><img src="docs/pine-cover.webp" width="49%" alt="查看「松绿」（pine）的整页简历"></a>
+  <a href="docs/graphite.webp"><img src="docs/graphite-cover.webp" width="49%" alt="查看「石墨」（graphite）的整页简历"></a><br>
+  <a href="docs/print.webp"><img src="docs/print-cover.webp" width="49%" alt="查看「黑白打印」（print）的整页简历"></a>
+  <a href="docs/bloom.webp"><img src="docs/bloom-cover.webp" width="49%" alt="查看「花信」（bloom）的整页简历"></a>
 </p>
-
-**墨青** `teal` · 宋体标题配青色时间轴，串起每段工作经历，适合日常求职。
-
-<p align="center">
-  <a href="docs/ivory.webp"><img src="docs/ivory-cover.webp" width="49%" alt="查看「象牙白」整页简历"></a>
-  <a href="docs/clay.webp"><img src="docs/clay-cover.webp" width="49%" alt="查看「陶土」整页简历"></a>
-</p>
-
-**象牙白** `ivory` · 借鉴 Anthropic 研究页的杂志版式，用大号宋体在页首点明研究方向。<br>
-**陶土** `clay` · 暖白纸面和手绘线条的灵感来自 Claude，适合写作与编辑岗位。
-
-<p align="center">
-  <a href="docs/pine.webp"><img src="docs/pine-cover.webp" width="49%" alt="查看「松绿」整页简历"></a>
-  <a href="docs/graphite.webp"><img src="docs/graphite-cover.webp" width="49%" alt="查看「石墨」整页简历"></a>
-</p>
-
-**松绿** `pine` · 参考 GitHub 个人主页，左栏列技术栈，右栏展示项目和开源贡献。<br>
-**石墨** `graphite` · 借鉴 OpenAI 与 ChatGPT 的灰阶网格和留白，便于对照各岗位的成果。
-
-<p align="center">
-  <a href="docs/print.webp"><img src="docs/print-cover.webp" width="49%" alt="查看「黑白打印」整页简历"></a>
-  <a href="docs/bloom.webp"><img src="docs/bloom-cover.webp" width="49%" alt="查看「花信」整页简历"></a>
-</p>
-
-**黑白打印** `print` · 单黑排印，保留简短的项目网址，适合招聘会和现场面试。<br>
-**花信** `bloom` · 圆角和明快的配色呼应 Material Design 3，适合随作品集投递。
 
 ## 快速开始
 
