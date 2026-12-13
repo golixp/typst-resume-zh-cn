@@ -8,9 +8,9 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Ivory `ivory` | Clay `clay` |
+| Teal `teal` | Ivory `ivory` | Clay `clay` |
 | --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) |
+| [![Teal theme](docs/teal.webp)](docs/teal.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) |
 
 | Black and white `print` | Skills overview `sidebar` | Index `index` | Bloom `bloom` |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Once version 0.2.0 is available on Typst Universe, create a project in the [Typs
 
 ### Let the theme lay out the whole resume
 
-Pass your data to `resume(data: …)` to generate the document directly. Omit `#show: doc` in this mode. To try a timeline with the same data, change `"sidebar"` to `"classic"`.
+Pass your data to `resume(data: …)` to generate the document directly. Omit `#show: doc` in this mode. To try a timeline with the same data, change `"sidebar"` to `"teal"`.
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
@@ -134,7 +134,7 @@ I work on transaction systems and distributed scheduling. I led a team of five t
 ]
 ```
 
-Classic uses Noto Sans and Noto Sans CJK SC for body text. Names and section headings use Noto Serif CJK SC for Chinese and Typst's built-in Libertinus Serif for Latin text. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
+Teal uses Noto Sans and Noto Sans CJK SC for body text. Names and section headings use Noto Serif CJK SC for Chinese and Typst's built-in Libertinus Serif for Latin text. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
 
 ## Components and configuration
 
@@ -153,7 +153,7 @@ Use `details` for short phrases such as years of experience, location, and avail
 
 Use `contacts` for phone numbers, email addresses, and websites. Each contact can be plain content or a dictionary with `content` and optional `icon` and `link` fields. For long URLs, use a short label for `content` and keep the full URL in `link`.
 
-Classic places the role and details beside your name, aligned with the entry titles. They move below your name if it is long or space is tight. Four contacts use two columns on the right, then one column if needed. If they still don't fit or there are more than four, they move below the personal details.
+Teal places the role and details beside your name, aligned with the entry titles. They move below your name if it is long or space is tight. Four contacts use two columns on the right, then one column if needed. If they still don't fit or there are more than four, they move below the personal details.
 
 To include a photo, pass `photo: path("photo.jpg")` to `header`. Typst resolves the path relative to the file that calls `path`. The photo fills the column set by `photo-width`, which defaults to `2.5cm`. You can also pass Typst content for a custom crop or border.
 
@@ -177,14 +177,14 @@ The full example combines work experience and projects in one section. The curre
 | Standalone project | Project name | Your role | Problem, approach, and outcome |
 | Education | School | Major and degree | Coursework, grades, research interests, or academic honors |
 
-- To group several projects under one job, use `*Project name*` and a list for each project inside a single `body`. Leave a blank line between groups. This shows the employment dates once and keeps a single timeline in Classic.
+- To group several projects under one job, use `*Project name*` and a list for each project inside a single `body`. Leave a blank line between groups. This shows the employment dates once and keeps a single timeline in Teal.
 - If a project needs its own dates or portfolio link, give it a separate `entry`. Use `period` for the dates, `link` to make the title clickable, and `tags` for tools or technologies.
 - Mention company awards under the relevant job, project awards alongside the work, and scholarships or competition results under education.
 
-In Classic, entries with both a date and body text show tags below the date when they fit on one line in the left column. Otherwise, tags appear below the entry title. Long subtitles move to a separate line.
+In Teal, entries with both a date and body text show tags below the date when they fit on one line in the left column. Otherwise, tags appear below the entry title. Long subtitles move to a separate line.
 
 ### Formatting the skills section
-When the timeline would leave less than `12em` for body text, Classic places dates above entry titles and skill categories above their contents. Set `width` on `skills` to keep the category and its contents side by side.
+When the timeline would leave less than `12em` for body text, Teal places dates above entry titles and skill categories above their contents. Set `width` on `skills` to keep the category and its contents side by side.
 
 
 - **Keywords** go in an array, as in `#skills([Languages], ("English (C1)", "Japanese (N2)"))`. Skills overview displays each keyword as a tag. The other built-in themes separate keywords with dots on a single line and spaces when the row wraps.
@@ -197,7 +197,7 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 
 | `theme` | Dates | Style |
 | --- | --- | --- |
-| `"classic"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
+| `"teal"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
 | `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). Ink-black headings and warm gray rules on ivory. With `data`, section headings and geometric marks sit in the left column. |
 | `"clay"` | Right-aligned, tabular digits | Serif headings on warm white, with clay-colored accents on the role and icons. Entries use the full width. Outlined tags wrap when space is tight. |
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
@@ -236,7 +236,7 @@ Use `resume(theme: "print", data: data)` for a print copy. Body text uses 11 pt 
 
 ### Write your own theme
 
-Pass a dictionary to `theme`. The `base` key selects a built-in theme and defaults to `"classic"`. Explicit arguments to `resume` take precedence over the dictionary, which overrides the base theme. You can save your dictionary in `my-theme.typ` and import it with `#import "my-theme.typ": custom` without editing the package.
+Pass a dictionary to `theme`. The `base` key selects a built-in theme and defaults to `"teal"`. Explicit arguments to `resume` take precedence over the dictionary, which overrides the base theme. You can save your dictionary in `my-theme.typ` and import it with `#import "my-theme.typ": custom` without editing the package.
 
 This example keeps the print layout and uses the same typeface for entry titles and the name.
 
@@ -270,7 +270,7 @@ Inside `layout`, call `(render.profile)(data.profile)` to place the profile and 
 
 | Parameter | Default |
 | --- | --- |
-| `theme` | `"classic"` |
+| `theme` | `"teal"` |
 | `accent` | `rgb("#08665f")` |
 | `font` | Noto Sans with Noto Sans CJK SC for Chinese |
 | `display-font` | Libertinus Serif with Noto Serif CJK SC for Chinese. If you set only `font`, the name and level-one headings use that same font. |

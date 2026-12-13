@@ -1,6 +1,6 @@
 #import "../lib.typ": resume
 
-#let theme = sys.inputs.at("theme", default: "classic")
+#let theme = sys.inputs.at("theme", default: "teal")
 #let (doc, entry, ..) = resume(theme: theme, margin: 1cm)
 #show: doc
 #set page(width: 12cm, height: 8cm)
@@ -18,7 +18,7 @@
   let date = locate(<date>).position()
   let title = locate(<title>).position()
   assert.eq(date.page, title.page)
-  if theme == "classic" { assert(date.x < title.x) }
+  if theme == "teal" { assert(date.x < title.x) }
   if theme in ("ivory", "clay", "print", "sidebar", "bloom") { assert(date.x > title.x) }
   if theme == "index" {
     assert.eq(date.x, title.x)

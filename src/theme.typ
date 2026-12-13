@@ -1,4 +1,4 @@
-#import "themes/classic.typ": classic
+#import "themes/teal.typ": teal
 #import "themes/ivory.typ": ivory
 #import "themes/clay.typ": clay
 #import "themes/print.typ": print
@@ -8,10 +8,10 @@
 
 // 内置主题唯一的注册表。外部主题通过字典传入，无需在此注册。
 #let presets = (
-  classic: classic, ivory: ivory, clay: clay, print: print,
+  teal: teal, ivory: ivory, clay: clay, print: print,
   sidebar: sidebar, index: index, bloom: bloom,
 )
-#let default-theme = "classic"
+#let default-theme = "teal"
 
 // 同一层只指定 font 时，标题也沿用这套字体。
 #let _apply(base, settings) = {

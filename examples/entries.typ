@@ -1,6 +1,6 @@
 #import "../lib.typ": resume
 
-#let (doc, entry, ..) = resume(theme: sys.inputs.at("theme", default: "classic"))
+#let (doc, entry, ..) = resume(theme: sys.inputs.at("theme", default: "teal"))
 #show: doc
 
 = 教育经历

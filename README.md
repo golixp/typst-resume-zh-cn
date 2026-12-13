@@ -8,9 +8,9 @@
 
 ## 主题预览
 
-| 墨青 `classic` | 象牙白 `ivory` | 陶土 `clay` |
+| 墨青 `teal` | 象牙白 `ivory` | 陶土 `clay` |
 | --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) |
+| [![墨青主题](docs/teal.webp)](docs/teal.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) |
 
 | 黑白打印 `print` | 技能速览 `sidebar` | 索引 `index` | 花信 `bloom` |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 ### 整份简历交给主题排版
 
-将数据传给 `resume(data: …)` 即可生成文档，省略 `#show: doc`。切换成 `"classic"` 可以把下面的双栏简历改为时间轴，数据保持不变。
+将数据传给 `resume(data: …)` 即可生成文档，省略 `#show: doc`。切换成 `"teal"` 可以把下面的双栏简历改为时间轴，数据保持不变。
 
 ```typst
 #import "@preview/golixp-resume-zh-cn:0.2.0": resume
@@ -197,7 +197,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 | `theme` | 日期位置 | 样式 |
 | --- | --- | --- |
-| `"classic"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
+| `"teal"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
 | `"ivory"` | 标题右侧，数字等宽 | 参考 [Anthropic 研究页](https://www.anthropic.com/research) 的配色。象牙白底、墨黑标题、暖灰分隔线。传入 `data` 时，章节标题和几何图形排在左栏。 |
 | `"clay"` | 右对齐，数字等宽 | 暖白底、宋体标题，职位和图标用陶土色。经历通栏排列，技术标签用细线描边，放不下时自动换行。 |
 | `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
@@ -236,7 +236,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 ### 编写自己的主题
 
-`theme` 也接受字典。`base` 选择基础主题，默认是 `"classic"`。优先级从高到低为 `resume` 的显式参数、主题字典、基础主题。可以把字典单独保存在 `my-theme.typ`，用 `#import "my-theme.typ": custom` 导入，无需修改包源码。
+`theme` 也接受字典。`base` 选择基础主题，默认是 `"teal"`。优先级从高到低为 `resume` 的显式参数、主题字典、基础主题。可以把字典单独保存在 `my-theme.typ`，用 `#import "my-theme.typ": custom` 导入，无需修改包源码。
 
 下面的示例沿用黑白打印主题的排版，将条目标题改用与姓名相同的字体。
 
@@ -270,7 +270,7 @@ typst compile --package-path build ../my-resume/main.typ
 
 | 参数 | 默认值 |
 | --- | --- |
-| `theme` | `"classic"` |
+| `theme` | `"teal"` |
 | `accent` | `rgb("#08665f")` |
 | `font` | Noto Sans，中文回退到 Noto Sans CJK SC |
 | `display-font` | Libertinus Serif，中文回退到 Noto Serif CJK SC。只指定 `font` 时，姓名和一级标题跟随正文字体。 |

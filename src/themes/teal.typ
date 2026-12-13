@@ -154,7 +154,7 @@
   }))
 }
 
-#let classic = (
+#let teal = (
   ..defaults,
   accent: rgb("#08665f"), secondary: rgb("#50636e"),
   ink: rgb("#263640"), strong: rgb("#142e38"),
