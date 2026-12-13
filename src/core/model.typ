@@ -1,5 +1,7 @@
 // 两种入口共用字段、默认值和校验。保留 Typst 内容、路径与链接，排版交给主题。
-#let make-profile(name: none, role: none, details: (), contacts: (), photo: none, photo-width: auto) = {
+#let make-profile(
+  name: none, role: none, details: (), contacts: (), photo: none, photo-width: auto, highlights: (),
+) = {
   assert(name != none, message: "profile 缺少 name，请填写姓名")
   assert(type(details) == array, message: "details 请传入数组，例如 ([北京], [两周内到岗])")
   assert(type(contacts) == array, message: "contacts 请传入数组")
@@ -9,7 +11,16 @@
       assert("content" in contact, message: "联系方式缺少 content")
     }
   }
-  (name: name, role: role, details: details, contacts: contacts, photo: photo, photo-width: photo-width)
+  let person = (name: name, role: role, details: details, contacts: contacts, photo: photo, photo-width: photo-width)
+  if highlights in (none, ()) { return person }
+  assert(type(highlights) == array, message: "highlights 请传入成果数组")
+  for item in highlights {
+    assert(type(item) == dictionary and "value" in item, message: "每项成果请填写 value，可选 label")
+    assert(type(item.value) in (str, content, int, float), message: "成果 value 请填写数字、字符串或 Typst 内容")
+    let label = item.at("label", default: none)
+    assert(label == none or type(label) in (str, content), message: "成果 label 请填写字符串或 Typst 内容")
+  }
+  (..person, highlights: highlights.filter(item => item.value not in ("", [])))
 }
 
 #let entry(title: none, subtitle: none, period: none, location: none, link: none, tags: (), body: none) = {

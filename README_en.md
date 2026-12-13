@@ -8,9 +8,13 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## Theme previews
 
-| Teal `classic` | Ivory `ivory` | Clay `clay` | Black and white `print` | Skills overview `sidebar` |
-| --- | --- | --- | --- | --- |
-| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) | [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) |
+| Teal `classic` | Ivory `ivory` | Clay `clay` |
+| --- | --- | --- |
+| [![Classic theme](docs/classic.webp)](docs/classic.webp) | [![Ivory theme](docs/ivory.webp)](docs/ivory.webp) | [![Clay theme](docs/clay.webp)](docs/clay.webp) |
+
+| Black and white `print` | Skills overview `sidebar` | Focus `focus` |
+| --- | --- | --- |
+| [![Black-and-white print theme](docs/print.webp)](docs/print.webp) | [![Skills overview theme](docs/sidebar.webp)](docs/sidebar.webp) | [![Focus theme](docs/focus.webp)](docs/focus.webp) |
 
 ## From source
 
@@ -22,6 +26,8 @@ typst compile --input theme=ivory example.typ ivory.pdf
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
+typst compile --input theme=focus example.typ focus.pdf
+typst compile --root . examples/highlights.typ highlights.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
@@ -29,6 +35,8 @@ typst compile --root . examples/entries.typ entries.pdf
 Edit the resume in [template/content.typ](template/content.typ) and choose a theme in [template/main.typ](template/main.typ). The command-line option `--input theme=…` takes precedence. Run `typst watch example.typ` for a live preview.
 
 The [entry examples](examples/entries.typ) show how a design student can group projects under an internship, link to a portfolio project, and mention an award alongside the work that earned it. You can copy any individual `#entry(...)` into your resume.
+
+The [optional highlights example](examples/highlights.typ) adds three results to the Focus header. The standard example works without them.
 
 To keep your resume separate, copy the [minimal example](examples/minimal.typ) to the repository root and change the import path on the first line to `"lib.typ"`. You can also install the package locally and import `@local/golixp-resume-zh-cn:0.2.0` from a private project. Keep personal details out of any template you plan to publish.
 
@@ -137,8 +145,8 @@ When you omit `data`, `resume(...)` returns four functions that share a theme. D
 | Function | Usage |
 | --- | --- |
 | `doc` | Sets up A4 pages and styles body text, lists, links, and native level-one headings. Add local `set` or `show` rules afterward to override the defaults. |
-| `header(name)` | Accepts optional `role`, `details`, `contacts`, `photo`, and `photo-width`. |
-| `entry(title: …)` | Only `title` is required. Optional fields include `subtitle`, `period`, `location`, `link`, `tags`, and `body`. Omit `period` to use the full width. For one tag, use `tags: ("Go",)`. |
+| `header(name)` | Accepts optional `role`, `details`, `contacts`, `photo`, and `photo-width`. Focus also displays optional `highlights`. |
+| `entry(title: …)` | Only `title` is required. Optional fields include `subtitle`, `period`, `location`, `link`, `tags`, and `body`. In Classic, omit `period` to use the full width. For one tag, use `tags: ("Go",)`. |
 | `skills(category, items)` | Pass an array of keywords, a string, or Typst content for the right column. Set `width` to resize the category column. |
 
 ### Personal details and introduction
@@ -196,8 +204,27 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | `"clay"` | Right-aligned, tabular digits | Serif headings on warm white, with clay-colored accents on the role and icons. Entries use the full width. Outlined tags wrap when space is tight. |
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
 | `"sidebar"` | Monospaced dates on the right, below the title when space is tight | Skills overview. Profile and skills on the left, experience and results on the right. All project titles use charcoal. A green ↗ marks a clickable title. |
+| `"focus"` | Below the role in the left column | The role and a short opening sentence form a two-tone headline. The left column lists employers or projects, with contributions on the right. Highlights are optional. |
 
 Explicit settings in `resume(...)` override the theme. For example, use `resume(theme: "ivory", background: white)` to print on white paper while keeping the layout and section marks.
+
+### Focus and optional highlights
+
+Use `resume(theme: "focus", data: data)` with your existing resume. For a plain summary, Focus sets the first short Chinese sentence in large gray type if it fits on one line. Long opening sentences and formatted summaries use paragraph text. Entries with long titles, entries without a body and narrow layouts use the full width.
+
+To feature a result below the introduction, add `highlights` to `profile` or pass it to `#header(...)` in a handwritten resume. Each item has a `value` (number, string or Typst content) and an optional `label`. One result is enough. Focus shows up to three per row and wraps as needed. Omit `highlights` or set it to `()` to leave no extra space. Other built-in themes skip the highlights, so keep important results in your experience section too.
+
+```typst
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
+
+#resume(theme: "focus", data: (
+  profile: (
+    name: "Zhang San", role: [Backend Engineer],
+    highlights: ((value: [200 → 50 ms], label: [Order lookup time]),),
+  ),
+  summary: [I build order and payment systems.],
+))
+```
 
 ### Skills overview
 

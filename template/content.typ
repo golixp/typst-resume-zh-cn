@@ -12,6 +12,8 @@
     (icon: "github", content: "github.com/zhangsan", link: "https://github.com/zhangsan"),
   ),
   // photo: path("photo.jpg"),
+  // 聚焦主题可选，按需取消下一行注释。
+  // highlights: ((value: [200 → 50 ms], label: [核心接口响应时间]),),
 )
 
 #let summary = [专注交易系统与分布式调度。曾带领 5 人团队完成订单服务拆分、数据迁移和上线验证。]

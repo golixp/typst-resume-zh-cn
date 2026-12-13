@@ -14,6 +14,14 @@
   }
 }
 
+// 只有无法整词放下一行的连续字母、数字才允许在字符间换行。
+#let wrap-words(width, body) = {
+  show regex("[\\p{Latin}0-9]+"): it => context {
+    if measure(it).width > width { it.text.clusters().join("\u{200b}") } else { it }
+  }
+  body
+}
+
 // 页头优先保持单行，其次均分两行。单项过长时允许邮箱或网址在分隔符后折行。
 #let balanced-row(items, separator, first-align: right) = layout(region => {
   let row = items.join(separator)

@@ -7,7 +7,7 @@ fail() { echo "检查失败：$*" >&2; exit 1; }
 
 typst --version
 typst compile --root . examples/minimal.typ "$tmp/minimal.pdf"
-for test in classic ivory clay custom print sidebar; do
+for test in classic ivory clay custom print sidebar focus; do
   typst compile --root . "tests/$test.typ" "$tmp/$test.pdf"
 done
 nerd=false
@@ -47,7 +47,7 @@ TYP
   # 竖线只在已有的时间轴与行内排版之间比较，其他主题可自行决定。
   case "$theme" in
     classic) timeline=yes ;;
-    ivory|clay|print|sidebar) timeline=no ;;
+    ivory|clay|print|sidebar|focus) timeline=no ;;
     *) continue ;;
   esac
   for page in "$tmp/$theme-"*.svg; do
@@ -58,6 +58,19 @@ TYP
     fi
   done
 done
+
+# 加入三项成果仍能排成一页。省略成果和传入空数组应生成完全相同的版面。
+typst compile --root . - "$tmp/highlights.pdf" <<'TYP'
+#include "examples/highlights.typ"
+#context assert.eq(counter(page).final().first(), 1)
+TYP
+typst compile --root . -f svg --pages 1 - "$tmp/empty-highlights.svg" <<'TYP'
+#import "lib.typ": resume
+#import "template/content.typ": data
+#resume(theme: "focus", data: (..data, profile: (..data.profile, highlights: ())))
+TYP
+cmp -s "$tmp/focus.svg" "$tmp/empty-highlights.svg" || fail "空成果改变了聚焦主题排版"
+
 if typst compile --input theme=typo example.typ "$tmp/typo.pdf" 2>"$tmp/typo.log"; then
   fail "未知主题应报错"
 fi
@@ -73,6 +86,8 @@ check_error() {
 check_error "未知主题" '#resume(theme: (base: "typo"))'
 check_error "主题字段 entry 需要函数" '#resume(theme: (entry: red))'
 check_error "entry 缺少 title" '#resume(data: (sections: ((id: "jobs", title: [工作], items: ((period: "2026"),)),)))'
+check_error "highlights 请传入成果数组" '#resume(theme: "focus", data: (profile: (name: "Lin", highlights: "50 ms"),))'
+check_error "每项成果请填写 value" '#resume(theme: "focus", data: (profile: (name: "Lin", highlights: ((label: [响应时间]),)),))'
 check_error "章节 id 重复" '#let s = (id: "jobs", title: [工作], items: ()); #resume(data: (sections: (s, s)))'
 
 id="$(bash script/publish.sh --package-id)"

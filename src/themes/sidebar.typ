@@ -1,5 +1,5 @@
 #import "base.typ": defaults, document, flow, heading-block, sans
-#import "../shared/components.typ": contact, portrait, inline-items
+#import "../shared/components.typ": contact, portrait, inline-items, wrap-words
 #import "../shared/entries.typ": linked-title, stack
 
 #let _document(theme, body) = {
@@ -71,14 +71,6 @@
   }))
 }
 
-// 只有无法整词放下一行的连续字母、数字才允许在字符间换行。
-#let _wrap(width, body) = {
-  show regex("[\\p{Latin}0-9]+"): it => context {
-    if measure(it).width > width { it.text.clusters().join("\u{200b}") } else { it }
-  }
-  body
-}
-
 #let _identity(theme, person) = {
   let (name, role, details, ..) = person
   let display(size) = text(font: theme.display-font, size: size, weight: 900, fill: theme.strong, {
@@ -90,7 +82,7 @@
     let fit(width) = {
       if natural <= width { return display(theme.name-size) }
       let size = theme.name-size * calc.max(0.54, width / natural)
-      par(linebreaks: "simple", leading: theme.leading * 0.65, _wrap(width, display(size)))
+      par(linebreaks: "simple", leading: theme.leading * 0.65, wrap-words(width, display(size)))
     }
     if person.photo == none and theme.icons != none and theme.avatar != none {
       let mark = (theme.avatar)(theme, name)
@@ -122,7 +114,7 @@
       let icon = type(item) == dictionary and item.at("icon", default: none) != none and theme.icons != none
       let indent = if icon { theme.icon-width } else { 0pt }
       show regex("[/@._-]"): it => it + "\u{200b}"
-      par(hanging-indent: indent, linebreaks: "simple", _wrap(region.width - indent.to-absolute(), value))
+      par(hanging-indent: indent, linebreaks: "simple", wrap-words(region.width - indent.to-absolute(), value))
     }))
   }
 }
@@ -181,7 +173,7 @@
   items.map(item => {
     let value = text(fill: theme.accent, size: 0.92em, weight: 550, item)
     if measure(tag(value)).width <= width { return tag(value) }
-    tag(width: 100%, layout(area => _wrap(area.width, value)))
+    tag(width: 100%, layout(area => wrap-words(area.width, value)))
   }).join(h(0.4em, weak: true))
 }
 
@@ -194,7 +186,7 @@
       fill: theme.secondary, number-width: "tabular", item.period)
   }
   let gap = theme.spacing * 0.88
-  if width > region.width { _wrap(region.width, name) } else { name }
+  if width > region.width { wrap-words(region.width, name) } else { name }
   if date != none {
     if width + measure(date).width + 1em.to-absolute() <= region.width {
       h(1fr)

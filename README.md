@@ -8,9 +8,13 @@
 
 ## 主题预览
 
-| 墨青 `classic` | 象牙白 `ivory` | 陶土 `clay` | 黑白打印 `print` | 技能速览 `sidebar` |
-| --- | --- | --- | --- | --- |
-| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) | [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) |
+| 墨青 `classic` | 象牙白 `ivory` | 陶土 `clay` |
+| --- | --- | --- |
+| [![墨青主题](docs/classic.webp)](docs/classic.webp) | [![象牙白主题](docs/ivory.webp)](docs/ivory.webp) | [![陶土主题](docs/clay.webp)](docs/clay.webp) |
+
+| 黑白打印 `print` | 技能速览 `sidebar` | 聚焦 `focus` |
+| --- | --- | --- |
+| [![黑白打印主题](docs/print.webp)](docs/print.webp) | [![技能速览主题](docs/sidebar.webp)](docs/sidebar.webp) | [![聚焦主题](docs/focus.webp)](docs/focus.webp) |
 
 ## 从源码运行
 
@@ -22,6 +26,8 @@ typst compile --input theme=ivory example.typ ivory.pdf
 typst compile --input theme=clay example.typ clay.pdf
 typst compile --input theme=print example.typ print.pdf
 typst compile --input theme=sidebar example.typ sidebar.pdf
+typst compile --input theme=focus example.typ focus.pdf
+typst compile --root . examples/highlights.typ highlights.pdf
 typst compile --root . examples/minimal.typ minimal.pdf
 typst compile --root . examples/entries.typ entries.pdf
 ```
@@ -29,6 +35,8 @@ typst compile --root . examples/entries.typ entries.pdf
 在 [template/content.typ](template/content.typ) 编辑简历，在 [template/main.typ](template/main.typ) 选择主题。编译时的 `--input theme=…` 参数优先。用 `typst watch example.typ` 实时预览。
 
 [条目示例](examples/entries.typ) 展示了设计专业学生如何整理实习与项目经历、添加作品链接、把奖项写进对应项目。可以单独复制其中任意一条 `#entry(...)`。
+
+[成果示例](examples/highlights.typ) 在聚焦主题的页头下方展示三项成果。默认示例无需填写成果。
 
 想单独维护自己的简历，可以把 [最小示例](examples/minimal.typ) 复制到仓库根目录，首行的路径改为 `"lib.typ"`。也可以在私有项目中安装本地包，使用 `@local/golixp-resume-zh-cn:0.2.0` 导入。不要把个人资料写入准备公开发布的模板。
 
@@ -137,8 +145,8 @@ typst compile --package-path build ../my-resume/main.typ
 | 函数 | 用法 |
 | --- | --- |
 | `doc` | 设置 A4 页面、正文、列表、链接和原生一级标题的样式。可在后面添加局部 `set` 或 `show` 规则。 |
-| `header(name)` | 可选 `role`、`details`、`contacts`、`photo` 和 `photo-width`。 |
-| `entry(title: …)` | 仅标题必填。可选 `subtitle`、`period`、`location`、`link`、`tags` 和 `body`。无日期时使用整行。单个标签写成 `tags: ("Go",)`。 |
+| `header(name)` | 可选 `role`、`details`、`contacts`、`photo` 和 `photo-width`。聚焦主题还支持选填 `highlights`。 |
+| `entry(title: …)` | 仅标题必填。可选 `subtitle`、`period`、`location`、`link`、`tags` 和 `body`。墨青主题无日期时使用整行。单个标签写成 `tags: ("Go",)`。 |
 | `skills(category, items)` | 右栏可以写关键词数组、字符串或 Typst 内容。`width` 控制分类列宽。 |
 
 ### 个人信息与简介
@@ -196,8 +204,27 @@ typst compile --package-path build ../my-resume/main.typ
 | `"clay"` | 右对齐，数字等宽 | 暖白底、宋体标题，职位和图标用陶土色。经历通栏排列，技术标签用细线描边，放不下时自动换行。 |
 | `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
 | `"sidebar"` | 右侧等宽日期，空间不足时移到标题下方 | 技能速览。左栏集中展示个人信息和技能，右栏展示经历和成果。项目标题统一用炭黑色，绿色 ↗ 表示整个标题均可点击。 |
+| `"focus"` | 左栏职位下方 | 聚焦主题用黑灰两行突出职位和专长。左栏列公司或项目，右栏展示个人贡献。可选填成果。 |
 
 在 `resume(...)` 中显式指定的参数优先于主题。例如，在白纸上打印时，可以用 `resume(theme: "ivory", background: white)` 去掉底色，保留原有的排版和图形。
+
+### 聚焦与可选成果
+
+用 `resume(theme: "focus", data: data)` 即可切换。纯文本简介的首句能排成一行时，聚焦主题将其放大，用灰色排在职位下方。首句过长或简介含加粗、链接等格式时，整段按普通简介排版。标题过长、正文为空或栏宽不足的经历会改为通栏。
+
+想在简介下方突出一项成果，可以在 `profile` 中加上 `highlights`，手写简历时也可以直接传给 `#header(...)`。每项用 `value` 填写数字、字符串或 Typst 内容，`label` 是可选说明。只填一项即可，每行最多三项，放不下时自动换行。省略 `highlights` 或传入 `()` 都不占空间。其他内置主题不展示这组成果，建议在对应经历中保留详细说明。
+
+```typst
+#import "@preview/golixp-resume-zh-cn:0.2.0": resume
+
+#resume(theme: "focus", data: (
+  profile: (
+    name: "张三", role: [后端开发工程师],
+    highlights: ((value: [200 → 50 ms], label: [订单查询耗时]),),
+  ),
+  summary: [专注交易系统与分布式调度。],
+))
+```
 
 ### 技能速览
 
