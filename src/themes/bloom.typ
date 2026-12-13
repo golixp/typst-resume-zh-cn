@@ -38,17 +38,28 @@
 )
 
 #let _mark(theme, id) = {
-  if id == "skills" {
-    return _svg("0 0 32 32",
-      "<path fill='#109065' d='M1 7Q19 7 19 25V30Q1 30 1 12Z'/>"
-      + "<path fill='#39b786' d='M18 14Q18 1 31 1Q31 14 18 14Z'/>", 1.52em)
+  let shapes = if id in ("experience", "work") {
+    let accent = theme.accent.to-hex()
+    "<rect x='10.5' y='3' width='11' height='10' rx='3' fill='none' stroke='" + accent + "' stroke-width='3.5'/>"
+    "<path fill='" + accent + "' d='M1 13H31V24Q31 29 26 29H6Q1 29 1 24Z'/>"
+    "<path fill='" + theme.accent.lighten(30%).to-hex() + "' d='M1 13Q1 8 6 8H26Q31 8 31 13V15Q16 23 1 15Z'/>"
+    "<rect x='13.5' y='15.5' width='5' height='6' rx='1.5' fill='white'/>"
+  } else if id in ("open-source", "projects") {
+    "<g fill='none' stroke='#d97700' stroke-width='4'>"
+    "<path d='M7 11V21M7 21C7 13 25 19 25 11'/>"
+    "<circle cx='7' cy='25' r='4'/><circle cx='7' cy='7' r='4' stroke='#ed9500'/>"
+    "<circle cx='25' cy='7' r='4' stroke='#ffb219'/></g>"
+  } else if id == "skills" {
+    "<path fill='#109065' d='M1 7Q19 7 19 25V30Q1 30 1 12Z'/>"
+    "<path fill='#39b786' d='M18 14Q18 1 31 1Q31 14 18 14Z'/>"
+  } else if id == "education" {
+    "<path fill='#ee594e' d='M1 4Q9 4 15 9V29Q9 24 1 24Z'/>"
+    "<path fill='#ff8673' d='M31 4Q23 4 17 9V29Q23 24 31 24Z'/>"
+  } else {
+    "<g transform='translate(16 16) scale(16)'>" + _flower(theme.accent.lighten(12%), 8)
+    "<circle r='0.34' fill='white'/></g>"
   }
-  if id == "education" {
-    return _svg("0 0 32 32",
-      "<path fill='#ee594e' d='M1 4Q9 4 15 9V29Q9 24 1 24Z'/>"
-      + "<path fill='#ff8673' d='M31 4Q23 4 17 9V29Q23 24 31 24Z'/>", 1.52em)
-  }
-  _svg("-1 -1 2 2", _flower(theme.accent.lighten(12%), 8) + "<circle r='0.34' fill='white'/>", 1.52em)
+  _svg("0 0 32 32", shapes, 1.52em)
 }
 
 #let _identity(theme, person) = {

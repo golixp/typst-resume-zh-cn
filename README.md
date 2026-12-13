@@ -225,7 +225,9 @@ Typst 包不含字体。请在本机安装所用字体，或将它们上传到�
 
 ### 花信
 
-用 `resume(theme: "bloom", data: data)` 生成参考 Material Design 3 的单栏简历。提供照片后，照片会替换页头插画。章节标记按 `id` 选择，`"skills"` 用新芽，`"education"` 用书页，其他章节用花朵。设置 `icons: none` 可以隐藏插画、标记和箭头，链接仍可点击。
+用 `resume(theme: "bloom", data: data)` 生成参考 Material Design 3 的单栏简历。提供照片后，照片会替换页头插画。设置 `icons: none` 可以隐藏插画、标记和箭头，链接仍可点击。
+
+章节标记按 `id` 选择。`"experience"` 或 `"work"` 用圆角公文包，`"open-source"` 或 `"projects"` 用 Git 分支，`"skills"` 用新芽，`"education"` 用书页。其他章节和手写的一级标题用花朵。
 
 中文姓名和章名使用霞鹜 975 圆体 SC 的 700W 字重，正文与标签使用 Noto Sans CJK SC。西文和数字优先使用 [Google Sans](https://fonts.google.com/specimen/Google+Sans)，缺少时回退到 Noto Sans。
 

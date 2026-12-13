@@ -225,7 +225,9 @@ Use `resume(theme: "index", data: data)` for a layout inspired by the [OpenAI re
 
 ### Bloom
 
-Use `resume(theme: "bloom", data: data)` for a single-column layout inspired by Material Design 3. A photo replaces the header illustration. Section IDs select the marks. The `"skills"` section uses a sprout, `"education"` an open book, and other sections a flower. Set `icons: none` to hide the illustration, marks, and arrows while keeping the links active.
+Use `resume(theme: "bloom", data: data)` for a single-column layout inspired by Material Design 3. A photo replaces the header illustration. Set `icons: none` to hide the illustration, marks, and arrows while keeping the links active.
+
+Each section's `id` determines its icon. Use `"experience"` or `"work"` for a rounded briefcase, `"open-source"` or `"projects"` for a Git branch, `"skills"` for a sprout, and `"education"` for an open book. Other sections and native level-one headings use a flower.
 
 Bloom uses LXGW 975 Yuan SC 700W for Chinese names and headings, and Noto Sans CJK SC for body text and labels. Latin text and numbers use [Google Sans](https://fonts.google.com/specimen/Google+Sans) with Noto Sans as a fallback.
 

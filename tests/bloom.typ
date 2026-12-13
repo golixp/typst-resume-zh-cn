@@ -66,11 +66,18 @@
 }
 
 // 改名或同名的章节仍按 id 区分。装饰不进入标题正文和 PDF 书签。
-#let sections = ("skills", "education", "experience").map(id => (id: id, title: [Section], items: ("Item",)))
+#let ids = ("experience", "open-source", "skills", "education", "other", "work", "projects")
+#let sections = ids.map(id => (id: id, title: [Section], items: ("Item",)))
+#metadata(none) <marks-start>
 #resume(theme: "bloom", data: (sections: sections,))
 #context {
-  assert.eq(query(image).len(), 5)
-  let marks = query(image).slice(-3).map(it => it.source)
-  assert.eq(marks.dedup().len(), 3)
-  assert.eq(query(heading).slice(-3).map(it => it.body), ([Section],) * 3)
+  let marks = query(selector(image).after(<marks-start>))
+  assert.eq(marks.len(), ids.len())
+  assert(marks.all(it => it.alt == ""))
+  let (experience, open-source, skills, education, other, work, projects) = marks.map(it => it.source)
+  assert.eq((experience, open-source, skills, education, other).dedup().len(), 5)
+  assert.eq(work, experience)
+  assert.eq(projects, open-source)
+  let headings = query(selector(heading).after(<marks-start>))
+  assert.eq(headings.map(it => it.body), ([Section],) * ids.len())
 }
