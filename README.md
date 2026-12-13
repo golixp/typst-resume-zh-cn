@@ -8,8 +8,8 @@
   <a href="docs/teal.webp"><img src="docs/teal-cover.webp" width="99%" alt="墨青主题（teal）"></a><br>
   <a href="docs/ivory.webp"><img src="docs/ivory-cover.webp" width="49%" alt="象牙白主题（ivory）"></a>
   <a href="docs/clay.webp"><img src="docs/clay-cover.webp" width="49%" alt="陶土主题（clay）"></a><br>
-  <a href="docs/sidebar.webp"><img src="docs/sidebar-cover.webp" width="49%" alt="技能速览主题（sidebar）"></a>
-  <a href="docs/index.webp"><img src="docs/index-cover.webp" width="49%" alt="索引主题（index）"></a><br>
+  <a href="docs/pine.webp"><img src="docs/pine-cover.webp" width="49%" alt="松绿主题（pine）"></a>
+  <a href="docs/graphite.webp"><img src="docs/graphite-cover.webp" width="49%" alt="石墨主题（graphite）"></a><br>
   <a href="docs/print.webp"><img src="docs/print-cover.webp" width="49%" alt="黑白打印主题（print）"></a>
   <a href="docs/bloom.webp"><img src="docs/bloom-cover.webp" width="49%" alt="花信主题（bloom）"></a>
 </p>

@@ -8,8 +8,8 @@ Edit `content.typ` to fill in your résumé. In `main.typ`, replace `teal` with 
   <a href="docs/teal.webp"><img src="docs/teal-cover.webp" width="99%" alt="Teal résumé theme"></a><br>
   <a href="docs/ivory.webp"><img src="docs/ivory-cover.webp" width="49%" alt="Ivory résumé theme"></a>
   <a href="docs/clay.webp"><img src="docs/clay-cover.webp" width="49%" alt="Clay résumé theme"></a><br>
-  <a href="docs/sidebar.webp"><img src="docs/sidebar-cover.webp" width="49%" alt="Sidebar résumé theme"></a>
-  <a href="docs/index.webp"><img src="docs/index-cover.webp" width="49%" alt="Index résumé theme"></a><br>
+  <a href="docs/pine.webp"><img src="docs/pine-cover.webp" width="49%" alt="Pine résumé theme"></a>
+  <a href="docs/graphite.webp"><img src="docs/graphite-cover.webp" width="49%" alt="Graphite résumé theme"></a><br>
   <a href="docs/print.webp"><img src="docs/print-cover.webp" width="49%" alt="Print résumé theme"></a>
   <a href="docs/bloom.webp"><img src="docs/bloom-cover.webp" width="49%" alt="Bloom résumé theme"></a>
 </p>

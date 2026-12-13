@@ -4,13 +4,13 @@
 #let width = if featured { 800pt } else { 400pt }
 #let height = if featured { 360pt } else { 300pt }
 #let palettes = (
-  teal:    ("墨青",     "Noto Serif CJK SC",   "faf9ed", "064743", "26867b"),
-  ivory:   ("象牙白",   "Noto Serif CJK SC",   "483d30", "f4efe3", "dbcfb7"),
-  clay:    ("陶土",     "LXGW WenKai",         "893d29", "fbe6d5", "e9b59b"),
-  sidebar: ("技能速览", "Glow Sans SC",        "165a39", "e0f3e6", "a9d5bc"),
-  index:   ("索引",     "MiSans",              "313b51", "edf0f5", "becada"),
-  print:   ("黑白打印", "Noto Serif CJK SC",   "262629", "f0efef", "c5c6c8"),
-  bloom:   ("花信",     "LXGW 975 Yuan SC 400W", "1647a1", "e5efff", "acc8fd"),
+  teal:     ("墨青",     "Noto Serif CJK SC",     "faf9ed", "064743", "26867b"),
+  ivory:    ("象牙白",   "Noto Serif CJK SC",     "483d30", "f4efe3", "dbcfb7"),
+  clay:     ("陶土",     "LXGW WenKai",           "893d29", "fbe6d5", "e9b59b"),
+  pine:     ("松绿",     "Glow Sans SC",          "165a39", "e0f3e6", "a9d5bc"),
+  graphite: ("石墨",     "MiSans",                "313b51", "edf0f5", "becada"),
+  print:    ("黑白打印", "Noto Serif CJK SC",     "262629", "f0efef", "c5c6c8"),
+  bloom:    ("花信",     "LXGW 975 Yuan SC 400W", "1647a1", "e5efff", "acc8fd"),
 )
 #let (name, font, ink, start, end) = palettes.at(theme)
 #set page(width: width, height: height, margin: 0pt,

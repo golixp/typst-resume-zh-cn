@@ -198,7 +198,7 @@
 }
 
 // 只有上一条经历紧邻本条、且在同一页时才在留白中间画线。
-#let entry-end = state("golixp-resume-zh-cn.index.end")
+#let entry-end = state("golixp-resume-zh-cn.graphite.end")
 #let entry(theme, item) = {
   let gap = theme.spacing * 1.35
   block(above: gap, below: gap * 2, {
@@ -225,7 +225,7 @@
   }))
 }
 
-#let index = (
+#let graphite = (
   ..defaults, font: default-fonts, display-font: default-fonts,
   margin: (x: 1.68cm, top: 1.94cm, bottom: 1.4cm), leading: 0.96em, spacing: 1.02em,
   name-size: 3.36em, role-size: 1.87em, role-gap: 1.08,

@@ -73,9 +73,9 @@ THEMES = {
     "clay": (*BASE, "source", "wenkai"),
     "ivory": (*BASE, "source", "zhisong"),
     "print": (*BASE, "source"),
-    "index": ("noto", "sans", "inter", "misans"),
+    "graphite": ("noto", "sans", "inter", "misans"),
     "bloom": ("noto", "sans", "google", "yuan"),
-    "sidebar": ("noto", "sans", "glow", "ui", "mono"),
+    "pine": ("noto", "sans", "glow", "ui", "mono"),
 }
 
 # 调用外部解压程序前先核对压缩包。
@@ -162,7 +162,7 @@ def main():
     sevenzip = shutil.which("7z") or shutil.which("7zz")
     if not sevenzip and any(not (args.output / name).is_file()
                             for url, files in sources if url.endswith(".7z") for name in files):
-        parser.error("sidebar 需要 7-Zip。请将 7z 或 7zz 加入 PATH 后重试。")
+        parser.error("pine 需要 7-Zip。请将 7z 或 7zz 加入 PATH 后重试。")
     args.output.mkdir(parents=True, exist_ok=True)
     for url, files in sources:
         install(url, files, args.output, sevenzip)

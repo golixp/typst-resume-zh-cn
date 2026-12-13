@@ -19,12 +19,12 @@
   let title = locate(<title>).position()
   assert.eq(date.page, title.page)
   if theme == "teal" { assert(date.x < title.x) }
-  if theme in ("ivory", "clay", "print", "sidebar", "bloom") { assert(date.x > title.x) }
-  if theme == "index" {
+  if theme in ("ivory", "clay", "print", "pine", "bloom") { assert(date.x > title.x) }
+  if theme == "graphite" {
     assert.eq(date.x, title.x)
     assert(date.y > title.y)
   }
-  if theme in ("print", "index") {
+  if theme in ("print", "graphite") {
     let pages = counter(page).final().first()
     let numbers = range(1, pages + 1).map(n => str(n) + " / " + str(pages))
     assert.eq(query(<folio>).map(it => it.value), numbers)

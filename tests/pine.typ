@@ -32,7 +32,7 @@
     ),)),
   ),
 )
-#resume(theme: (base: "sidebar", sidebar-sections: ("languages",)), data: data)
+#resume(theme: (base: "pine", sidebar-sections: ("languages",)), data: data)
 #context {
   let pos = label => locate(label).position()
   assert(pos(<name>).x < pos(<summary>).x)
@@ -53,7 +53,7 @@
 // 技能与经历标签共用强调色。标签按整项折行，放不下的日期独占下一行。
 #let accent = rgb("#4057ab")
 #let theme = (
-  base: "sidebar", sidebar-width: 13em, accent: accent,
+  base: "pine", sidebar-width: 13em, accent: accent,
   avatar: (t, name) => [#box((t.base.avatar)(t, name))<mark>],
 )
 #resume(theme: theme, data: (

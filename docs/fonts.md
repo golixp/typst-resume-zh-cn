@@ -17,12 +17,12 @@ python3 fonts.py teal
 | `clay` | [霞鹜文楷](https://github.com/lxgw/LxgwWenKai/releases/tag/v1.522)、[Source Serif 4](https://github.com/google/fonts/tree/main/ofl/sourceserif4) |
 | `ivory` | [霞鹜新致宋](https://github.com/lxgw/LxgwNeoZhiSong/releases/tag/v1.071)、Source Serif 4 |
 | `print` | Source Serif 4 |
-| `index` | [Inter](https://github.com/google/fonts/tree/main/ofl/inter)、[MiSans](https://hyperos.mi.com/font/zh/download/) |
+| `graphite` | [Inter](https://github.com/google/fonts/tree/main/ofl/inter)、[MiSans](https://hyperos.mi.com/font/zh/download/) |
 | `bloom` | [霞鹜 975 圆体 SC](https://github.com/lxgw/975Yuan/releases/tag/26.07.26)、[Google Sans](https://github.com/google/fonts/tree/main/ofl/googlesans) |
-| `sidebar` | [未来荧黑 SC 窄体](https://github.com/welai/glow-sans/releases/tag/v0.93)、[更纱黑体 UI 和等宽 SC](https://github.com/be5invis/Sarasa-Gothic/releases/tag/v1.0.44) |
+| `pine` | [未来荧黑 SC 窄体](https://github.com/welai/glow-sans/releases/tag/v0.93)、[更纱黑体 UI 和等宽 SC](https://github.com/be5invis/Sarasa-Gothic/releases/tag/v1.0.44) |
 
-- `index` 和 `all` 默认跳过 MiSans，未安装时使用 Noto 回退。阅读并同意[小米许可协议](https://hyperos.mi.com/font/zh/download/)后，可运行 `python3 fonts.py index --accept-misans`。
-- `sidebar` 需要 [7-Zip](https://www.7-zip.org/) 解压更纱黑体，请确保命令行能运行 `7z` 或 `7zz`。
+- `graphite` 和 `all` 默认跳过 MiSans，未安装时使用 Noto 回退。阅读并同意[小米许可协议](https://hyperos.mi.com/font/zh/download/)后，可运行 `python3 fonts.py graphite --accept-misans`。
+- `pine` 需要 [7-Zip](https://www.7-zip.org/) 解压更纱黑体，请确保命令行能运行 `7z` 或 `7zz`。
 - `base` 只下载基础字体，`nerd` 下载 `icons: "nerd"` 所需的 Symbols Nerd Font，`all` 下载全部。用 `--dry-run` 查看清单，`-o 目录` 指定保存位置。
 
 脚本校验 SHA-256，重复运行会跳过已验证的文件。字体不随 Typst 包分发，请遵守各字体的许可条款。

@@ -242,7 +242,7 @@
   }))
 }
 
-#let sidebar = (
+#let pine = (
   ..defaults,
   accent: rgb("#13743b"), secondary: rgb("#576370"), rule: rgb("#cbd3d9"),
   ink: rgb("#303942"), strong: rgb("#18212a"),

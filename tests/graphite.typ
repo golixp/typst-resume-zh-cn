@@ -12,7 +12,7 @@
 #show box.where(fill: rgb("#f3f3f3")): it => [#metadata("pill")<pill>#it]
 
 // 同一条目的职务、日期、短标签靠左，项目标题和正文与技能值共用右栏。
-#resume(theme: "index", accent: accent, data: (
+#resume(theme: "graphite", accent: accent, data: (
   profile: (
     name: [#box[林青]<name>], role: [#box[设计师]<role>], details: ([#box[上海]<city>],),
     contacts: (
@@ -60,7 +60,7 @@
 }
 
 // 带照片时右栏保留给照片，四项联系方式分两行，关闭图标不影响链接。
-#resume(theme: "index", icons: none, data: (
+#resume(theme: "graphite", icons: none, data: (
   profile: (
     name: [#box(width: 8cm)[林青]<long-name>], role: [#box(width: 8cm)[设计师]<long-role>],
     photo: [#rect(width: 100%, height: 3.5cm)<photo>],
@@ -82,7 +82,7 @@
   assert.eq(query(selector(link).before(here())).map(it => it.dest), (email, project, email, project))
 }
 
-#resume(theme: (base: "index", header: (t, p) => [#box(p.name)<custom>]),
+#resume(theme: (base: "graphite", header: (t, p) => [#box(p.name)<custom>]),
   data: (profile: (name: "Lin"), summary: [#box[简介]<intro>]))
 #context {
   assert.eq(query(<custom>).len(), 1)
@@ -96,7 +96,7 @@
     assert.eq(text.variations.at("wght", default: none), expected.at(it.text))
     it
   }
-  resume(theme: "index", data: (
+  resume(theme: "graphite", data: (
     profile: (name: [林青], role: [AI 设计师]),
     sections: ((id: "work", title: [章节], items: ((
       title: [职位], body: [正文 *加粗* #text(font: "Noto Serif CJK SC")[宋体] #text(variations: (wght: 380))[调节]],
@@ -105,7 +105,7 @@
 }
 
 // 手写窄栏按标题、职务和日期、正文排列，显式指定的技能列宽优先。
-#let (doc, header, skills, entry) = resume(theme: "index")
+#let (doc, header, skills, entry) = resume(theme: "graphite")
 #show: doc
 #block(width: 7cm, breakable: false)[
   #header([#box[林青]<person>], photo: [#rect(width: 100%, height: 2cm)<portrait>])
