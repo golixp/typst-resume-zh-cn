@@ -1,10 +1,10 @@
-#import "base.typ": defaults, document, flow, heading-block
+#import "base.typ": defaults, document, heading-block
 #import "../shared/components.typ": balanced-row, contact, inline-items, portrait
 #import "../shared/entries.typ": linked-title, stack
 
 #let _document(theme, body) = {
   set list(
-    marker: box(baseline: -0.24em, circle(radius: 0.13em, fill: theme.accent)),
+    marker: box(baseline: -0.24em, circle(radius: 0.11em, fill: theme.secondary)),
     body-indent: 0.64em, spacing: theme.leading * 1.16,
   )
   show strong: set text(fill: theme.strong)
@@ -16,7 +16,7 @@
   let size = if photo == none { theme.name-size } else { theme.name-size * 0.84 }
   let display(size) = {
     set par(leading: 0.48em)
-    text(font: theme.display-font, size: size, weight: 700, fill: theme.strong, {
+    text(font: theme.display-font, size: size, weight: 600, fill: theme.strong, {
       show regex("\\p{Han}+"): set text(tracking: theme.name-tracking)
       name
     })
@@ -45,47 +45,34 @@
   })
 }
 
-#let _panel(theme, body) = block(
-  width: 100%, fill: white, stroke: 0.65pt + theme.rule, radius: 1em,
-  inset: (x: 1.5em, y: 1.35em), above: theme.spacing * 1.62, body,
-)
-
 #let _header(theme, person, summary: none) = {
   set par(justify: false)
   let has-photo = person != none and person.photo != none
   let has-lead = summary not in (none, "", [])
   let contacts = if person != none { person.contacts } else { () }
-  let info = if person != none { _identity(theme, person) }
-  let intro = {
+  let bio = {
+    if person != none { _identity(theme, person) }
     if has-lead {
-      set text(size: 1.09em, weight: 500, font: theme.display-font, fill: theme.strong)
+      v(theme.spacing * (if has-photo { 1.04 } else { 1.5 }), weak: true)
+      set text(size: if has-photo { 1em } else { 1.09em }, weight: 500, font: theme.display-font, fill: theme.strong)
       set par(leading: 0.78em, linebreaks: "optimized")
       // 短简介跟随页头居中，换行后各行左对齐。
       block(align(start, summary))
     }
     if contacts.len() > 0 {
-      v(theme.spacing * 1.16, weak: true)
-      set text(size: 0.94em, fill: theme.secondary)
+      v(theme.spacing * 1.38, weak: true)
+      set text(size: if has-photo { 0.91em } else { 0.94em }, fill: theme.secondary)
       show link: set text(fill: theme.secondary)
-      let gap = if has-photo { 1.35em } else { theme.contact-columns }
-      balanced-row(contacts.map(c => contact(theme, c)), h(gap), first-align: left)
+      let gap = if has-photo { 1.2em } else { theme.contact-columns }
+      let muted = (..theme, accent: theme.secondary)
+      balanced-row(contacts.map(c => contact(muted, c)), h(gap), first-align: left)
     }
   }
-  if not has-photo {
-    set align(center)
-    info
-    if has-lead { _panel(theme, intro) } else { intro }
-    return
-  }
+  if not has-photo { return align(center, bio) }
 
   // 照片与整组信息并排，避免照片单独撑高姓名行。
   let width = if person.photo-width == auto { theme.photo-width } else { person.photo-width }
-  let bio = {
-    info
-    if has-lead { v(theme.spacing * 1.04, weak: true) }
-    intro
-  }
-  _panel(theme, layout(region => {
+  layout(region => {
     let photo-width = measure(box(width: width), width: region.width).width
     if region.width < photo-width + (theme.photo-gap + 20em).to-absolute() {
       align(center, block(width: width, below: theme.spacing * 1.5, portrait(person.photo)))
@@ -94,37 +81,69 @@
       grid(columns: (1fr, width), column-gutter: theme.photo-gap, align: left + horizon,
         bio, portrait(person.photo))
     }
-  }))
+  })
+}
+
+// 章节标记只留轮廓，轻微的不对称和弧度让小尺寸下的笔触更自然。
+#let _mark(theme, id) = {
+  let path = if id in ("experience", "work") {
+    (
+      "M8 7Q8 3 12 3Q16 3 16 7M4 7Q13 6.5 20 7Q22 7 22 9L21.7 18Q21.6 20 19.8 20L4.5 20.4"
+      + "Q2.5 20.4 2.4 18L2 9Q2 7 4 7ZM2 11Q11 16 22 10.8M12 12.7V15.5"
+    )
+  } else if id in ("open-source", "projects") {
+    "M2 10Q11 6 22 3Q20 12 17 21L10 14L2 10ZM22 3Q15 8 10 14L9 20L13 17"
+  } else if id == "skills" {
+    "M3 21L5 15Q11 8 17 3Q18.5 1.8 20 4Q22 6 21 7Q16 13 9 19L3 21ZM14 6Q16 7 18 10M5 15Q7 16 9 19"
+  } else if id == "education" {
+    "M2 5Q7 4 12 7Q17 3.5 22 4.5L21.7 18.6Q17 18 12 21Q8 18.4 2.3 19ZM12 7Q11.7 14 12 21"
+  } else {
+    "M3 12Q10 11 12 3Q13 11 21 12Q14 13 12 21Q11 13 3 12Z"
+  }
+  image(bytes(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>"
+    + "<path fill='none' stroke='" + theme.accent.lighten(10%).to-hex() + "' stroke-width='1.65' "
+    + "stroke-linejoin='round' stroke-linecap='round' d='" + path + "'/></svg>"
+  ), format: "svg", width: 1.64em, alt: "")
+}
+
+#let _section(theme, title, id: none) = {
+  set par(justify: false)
+  let label = text(
+    font: theme.display-font, size: 1.53em, weight: 650, fill: theme.strong, tracking: 0.02em, title,
+  )
+  let row = if theme.icons == none { label } else {
+    grid(columns: (auto, 1fr), column-gutter: 0.54em, align: left + horizon, _mark(theme, id), label)
+  }
+  heading-block(theme, block(
+    width: 100%, stroke: (top: 0.55pt + theme.rule), inset: (top: theme.spacing * 1.12), row,
+  ), above: 1.78, below: 1.3)
 }
 
 #let _layout(theme, data, render) = {
-  // 自定义 header 时由调用方处理联系方式，简介仍按输入顺序输出。
-  if theme.header != _header { return flow(theme, data, render) }
-  _header(theme, data.profile, summary: data.summary)
-  for group in data.sections { (render.section)(group) }
-}
-
-#let _section(theme, title) = {
-  set par(justify: false)
-  let label = text(
-    font: theme.display-font, size: 1.5em, weight: 700, fill: theme.strong, tracking: 0.035em, title,
-  )
-  heading-block(theme, layout(region => {
-    if measure(label).width + 6em.to-absolute() > region.width { return label }
-    grid(columns: (auto, 1fr), column-gutter: 1.15em, align: horizon,
-      label, line(length: 100%, stroke: 0.6pt + theme.rule))
-  }), above: 2.28, below: 1.42)
+  if theme.header == _header {
+    _header(theme, data.profile, summary: data.summary)
+  } else {
+    (render.profile)(data.profile)
+    data.summary
+  }
+  for group in data.sections {
+    if theme.section == _section {
+      show heading.where(level: 1): h => _section(theme, h.body, id: group.id)
+      (render.section)(group)
+    } else { (render.section)(group) }
+  }
 }
 
 #let _tags(theme, tags) = tags.map(tag => box(
   inset: theme.tag-inset, radius: 0.34em, baseline: -0.035em,
-  stroke: 0.55pt + theme.rule, fill: white, text(size: 0.86em, fill: theme.secondary, tag),
+  fill: theme.surface, text(size: 0.86em, fill: theme.secondary, tag),
 )).join(h(0.45em, weak: true))
 
 // 优先留出日期的宽度。副标题与标签按组换行，过长的标题可独占一行。
 #let _title(theme, item, width) = {
   set par(justify: false)
-  let name = linked-title(theme, item, 1.18em)
+  let name = linked-title(theme, item, 1.18em, weight: 600)
   let details = (item.subtitle, item.location).filter(value => value != none)
   let meta = if details.len() > 0 {
     text(size: 0.96em, fill: theme.secondary, details.join((theme.separator)(theme)))
@@ -160,7 +179,7 @@
 
 #let _entry(theme, item) = {
   let title = layout(region => _title(theme, item, region.width))
-  block(above: theme.spacing * 1.74, below: theme.spacing, stack(title, item.body, theme.spacing))
+  block(above: theme.spacing * 1.22, below: theme.spacing * 1.74, stack(title, item.body, theme.spacing))
 }
 
 #let _skills(theme, group) = {
@@ -178,11 +197,11 @@
 
 #let clay = (
   ..defaults,
-  accent: rgb("#b54f32"), secondary: rgb("#625f59"), rule: rgb("#dcd9d0"),
-  strong: rgb("#252420"), ink: rgb("#383731"), background: rgb("#faf9f6"),
+  accent: rgb("#ad5034"), secondary: rgb("#5e5d59"), rule: rgb("#dedcd1"),
+  strong: rgb("#1f1e1d"), ink: rgb("#30302e"), background: rgb("#faf9f5"), surface: rgb("#f0eee6"),
   display-font: ("Libertinus Serif", "Noto Serif CJK SC"),
   leading: 0.92em, spacing: 1.05em, margin: (x: 2.05cm, top: 1.9cm, bottom: 1.6cm),
-  name-size: 3.14em, name-tracking: 0.14em, role-tracking: 0.04em, role-gap: 1.48,
+  name-size: 3.14em, name-tracking: 0.08em, role-tracking: 0.04em, role-gap: 1.48,
   contact-columns: 2.55em, side-width: 5.6em, photo-gap: 1.65em,
   tag-inset: (x: 0.58em, top: 0.27em, bottom: 0.39em),
   separator: t => h(0.68em) + box(baseline: -0.26em, circle(radius: 0.09em, fill: t.secondary.lighten(36%))) + h(0.68em),

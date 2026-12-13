@@ -8,7 +8,7 @@
 #resume(theme: "clay", data: (
   profile: (
     name: [#box(width: 3cm)[#box[林青]<name>]],
-    role: [#context assert.eq(text.fill, rgb("#b54f32"))设计师],
+    role: [#context assert.eq(text.fill, rgb("#ad5034"))设计师],
     contacts: (
       (icon: "email", content: [#box(width: 5cm, "lin@example.org")<mail>], link: email),
       (icon: "phone", content: [#box(width: 4cm)[电话]<phone>]),
@@ -16,7 +16,13 @@
       (icon: "website", content: [#box(width: 5cm)[作品集]<portfolio>]),
     ),
   ),
-  summary: [#context assert.eq(page.fill, rgb("#faf9f6"))#box(width: 3cm)[#box[专注信息设计。]<lead>]],
+  summary: [
+    #context {
+      assert.eq(page.fill, rgb("#faf9f5"))
+      assert.eq(page.background, none)
+    }
+    #box(width: 3cm)[#box[专注信息设计。]<lead>]
+  ],
   sections: ((
     id: "work", title: [项目经历], items: (
       (
@@ -50,32 +56,56 @@
   assert.eq(pos(<curator>).x, pos(<exhibit>).x)
   assert.eq(pos(<curator>).y, pos(<wrapped>).y)
   for date in (<year>, <wrapped>) { assert.eq(pos(date).x, pos(<date>).x) }
-  assert.eq(query(link).map(it => it.dest), (email, project))
+  assert.eq(query(selector(link).before(here())).map(it => it.dest), (email, project))
+  // 四个联系方式和一枚章节图标均作为装饰，不写入替代文本。
+  let drawings = query(selector(image).before(here()))
+  assert.eq(drawings.len(), 5)
+  assert(drawings.all(it => it.alt == ""))
 }
 
-// 带照片的页头只使用一次照片，个人资料和简介共用左边界。
+// 可单独改成白底。关闭装饰仍然保留照片、标题和链接。
+#metadata(none) <plain>
 #resume(theme: "clay", background: white, icons: none, data: (
   profile: (
     name: [#box[林青]<person>], photo: [#rect(width: 100%, height: 3.5cm)<photo>],
     contacts: ((icon: "phone", content: [#box[电话]<number>]),),
   ),
-  summary: [#context assert.eq(page.fill, white)#box[专注信息设计。]<intro>],
+  summary: [
+    #context {
+      assert.eq(page.fill, white)
+      assert.eq(page.background, none)
+    }
+    #box[专注信息设计。]<intro>
+  ],
+  sections: ((id: "open-source", title: [作品], items: ((title: "Map", link: project),)),),
 ))
 #context {
   assert.eq(pos(<person>).x, pos(<intro>).x)
   assert.eq(pos(<number>).x, pos(<intro>).x)
   assert(pos(<number>).x < pos(<photo>).x)
   assert.eq(query(<photo>).len(), 1)
-  assert.eq(query(image).len(), 4)
+  assert.eq(query(selector(image).after(<plain>).before(here())).len(), 0)
+  assert.eq(query(selector(link).after(<plain>).before(here())).first().dest, project)
 }
 
-// 覆盖页头时，简介仍由布局输出一次。
+// 同名章节按 id 选择图标，不改动原生标题。覆盖页头不影响简介和图标。
+#let ids = ("skills", "experience", "open-source", "education", "other")
+#metadata(none) <custom-start>
 #resume(theme: (base: "clay", header: (t, person) => [#box(person.name)<custom>]),
-  data: (profile: (name: "Lin"), summary: [#box[简介]<summary>]),
+  data: (
+    profile: (name: "Lin"), summary: [#box[简介]<summary>],
+    sections: ids.map(id => (id: id, title: [Section], items: ("Item",))),
+  ),
 )
 #context {
   assert.eq(query(<custom>).len(), 1)
   assert.eq(query(<summary>).len(), 1)
+  let marks = query(selector(image).after(<custom-start>).before(here()))
+  assert.eq(marks.len(), ids.len())
+  assert(marks.all(it => it.width.length <= 1.7em))
+  assert.eq(marks.map(it => it.source).dedup().len(), ids.len())
+  let headings = query(selector(heading).after(<custom-start>).before(here()))
+  assert.eq(headings.map(it => it.body), ([Section],) * ids.len())
 }
 
 // 手写正文的窄栏放不下照片和姓名时，照片移至上方。技能可显式指定列宽。

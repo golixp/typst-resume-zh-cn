@@ -76,7 +76,7 @@ Pass your data to `resume(data: …)` to generate the document directly. Omit `#
 - `profile`, `summary`, and `sections` are optional. The profile uses the fields of `header` below, including `name`. The summary accepts a string or Typst content.
 - Each section has a unique nonempty string `id`, a visible `title`, and an `items` array. Each item can be an entry dictionary with `title`, a skill group with `category` and `items`, a string, or Typst content. You can translate the headings without changing the IDs.
 - Ivory places a short summary beside the name when space allows and below the header otherwise. Each icon sits beside the first line of its heading. The left column adjusts to the longest heading while keeping entries aligned. The `"experience"`, `"skills"`, and `"education"` sections use book spines, tiles, and an open book respectively. Other sections use stacked pages. On narrow pages and in handwritten Typst, the stacked pages and heading sit above the text.
-- Clay centers the name and role above a rounded white panel containing the summary and contact details. If you omit the summary, contacts sit directly below the role. Adding a photo moves the entire profile into the panel, with the photo on the right or above the text when space is tight.
+- Clay centers the name, role, short summary, and contact details. If you omit the summary, contacts sit directly below the role. With a photo, the profile sits on the left and the photo on the right. The photo moves above the name when space is tight.
 - By default, `sidebar` places the profile and the section with ID `"skills"` on the left. The summary and other sections go on the right. Each column preserves its original order and can span multiple pages. If one column is empty or the page is too narrow, the resume uses a single column in source order.
 
 ### Write the document by hand
@@ -199,13 +199,20 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | --- | --- | --- |
 | `"teal"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
 | `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). Ink-black headings and warm gray rules on ivory. With `data`, section headings and geometric marks sit in the left column. |
-| `"clay"` | Right-aligned, tabular digits | Serif headings on warm white, with clay-colored accents on the role and icons. Entries use the full width. Outlined tags wrap when space is tight. |
+| `"clay"` | Right-aligned, tabular digits | Serif headings and clay-colored line icons on warm white. Entries use the full width. Light gray tags wrap when space is tight. |
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
 | `"sidebar"` | Monospaced dates on the right, below the title when space is tight | Skills overview. Profile and skills on the left, experience and results on the right. All project titles use charcoal. A green ↗ marks a clickable title. |
 | `"index"` | Tabular digits below the role | Black and gray sans-serif text on white. Roles and dates sit on the left, with employers, projects, and results on the right. Linked contacts have a rounded gray background. |
 | `"bloom"` | Right-aligned, tabular digits | Bloom. A pale blue header, colorful section marks, and rounded tags. All project titles use navy. A blue ↗ marks a clickable title. |
 
 Explicit settings in `resume(...)` override the theme. For example, use `resume(theme: "ivory", background: white)` to print on white paper while keeping the layout and section marks.
+
+### Clay
+
+Clay takes its typography and spacing cues from the [Claude product page](https://claude.com/product/overview). Warm gray rules separate sections. Subtle curves give the section icons a hand-drawn feel. Contact icons use the same gray as the contact text.
+
+- With `resume(theme: "clay", data: data)`, each section's `id` determines its icon. Use `"experience"` or `"work"` for a briefcase, `"open-source"` or `"projects"` for a paper plane, `"skills"` for a pencil, and `"education"` for an open book. Other sections and native Typst headings use a four-pointed star.
+- Set `background: white` to remove the page tint for printing. Set `icons: none` to hide section icons, contact icons, and link arrows while keeping the text clickable.
 
 ### Index
 
