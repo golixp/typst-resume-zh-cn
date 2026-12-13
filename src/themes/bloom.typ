@@ -122,7 +122,7 @@
 })
 
 #let _section(theme, title, id: none) = {
-  let label = text(font: theme.display-font, size: 1.48em, weight: 700, fill: theme.strong, title)
+  let label = text(font: theme.heading-font, size: 1.48em, weight: 700, fill: theme.strong, title)
   let row = if theme.icons == none { label } else {
     grid(columns: (auto, 1fr), column-gutter: 0.57em, align: left + horizon, _mark(theme, id), label)
   }
@@ -214,9 +214,9 @@
 #let bloom = (
   ..defaults,
   accent: rgb("#1b65ee"), strong: rgb("#112e5b"), ink: rgb("#30353c"), secondary: rgb("#4c5e77"),
-  font: _fonts, display-font: _fonts,
-  leading: 1em, spacing: 1.08em, margin: (x: 1.65cm, top: 1.76cm, bottom: 1.32cm),
-  name-size: 3.02em, name-tracking: 0.06em, contact-columns: 1.28em, side-width: 6.65em,
+  font: _fonts, display-font: ("Google Sans", "LXGW 975 Yuan SC 400W", ..sans),
+  leading: 1em, spacing: 1.04em, margin: (x: 1.65cm, top: 1.76cm, bottom: 1.32cm),
+  name-size: 3.02em, name-tracking: 0.02em, contact-columns: 1.28em, side-width: 6.65em,
   tag-inset: (x: 0.64em, top: 0.28em, bottom: 0.4em), tag-lighten: 92%,
   separator: t => h(0.55em) + box(baseline: -0.29em, circle(radius: 0.097em, fill: t.secondary.lighten(29%))) + h(0.55em),
   decorate-icon: (t, icon) => { text(size: 1.1em, icon); h(0.4em) },

@@ -1,6 +1,9 @@
 #import "../lib.typ": resume
 
 #let accent = rgb("#36507a")
+#let body-font = (
+  (name: "ibm plex sans", covers: "latin-in-cjk"), "wenyuan sans sc", "noto sans", "noto sans cjk sc",
+)
 #let (doc, header, entry, skills) = resume(accent: accent, icons: none)
 #show: doc
 
@@ -13,7 +16,7 @@
 )
 // 放入照片后，职位移到姓名下方，联系方式改排为一列。
 #header(
-  [#box[林青]<name>],
+  [#context assert.eq(text.weight, "black")#box[林青]<name>],
   role: [#box[交互设计师]<stacked-role>],
   details: ([#box(width: 6cm)[上海 · 两周内到岗]<details>],),
   contacts: (
@@ -25,13 +28,13 @@
   photo: rect(width: 100%, height: 3.5cm),
 )
 
-= 工作与项目经历
+= #context assert.eq(text.weight, "bold")工作与项目经历
 
 #entry(
   title: [#box[调度平台]<title>],
-  period: [#box[2024.05]<date>],
+  period: [#context assert.eq(text.font, body-font)#box[2024.05]<date>],
   tags: ([#box[Go]<short>],),
-  body: [开发 *#context assert.eq(text.fill, accent)任务队列*。],
+  body: [#context assert.eq(text.font, body-font)开发 *#context assert.eq(text.fill, accent)任务队列*。],
 )
 
 // 用确定的宽度触发折行，避免测试依赖本机安装的字体。

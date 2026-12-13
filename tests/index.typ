@@ -4,6 +4,9 @@
 #let project = "https://example.org/projects/map"
 #let email = "mailto:lin@example.org"
 #let accent = rgb("#295987")
+#let check-font = context assert.eq(text.font, (
+  (name: "inter", covers: "latin-in-cjk"), "misans", "noto sans", "noto sans cjk sc",
+))
 #show regex("↗"): it => context [#metadata(text.fill)<arrow>#it]
 #show line: it => [#metadata("line")<divider>#it]
 #show box.where(fill: rgb("#f3f3f3")): it => [#metadata("pill")<pill>#it]
@@ -17,7 +20,7 @@
       (icon: "phone", content: [#box[电话]<phone>]), "作品集",
     ),
   ),
-  summary: [#box[关注公共空间中的信息设计。]<summary>],
+  summary: [#check-font#box[关注公共空间中的信息设计。]<summary>],
   sections: (
     (id: "projects", title: [作品], items: (
       (
@@ -84,6 +87,21 @@
 #context {
   assert.eq(query(<custom>).len(), 1)
   assert.eq(query(<intro>).len(), 1)
+}
+
+// MiSans 的字重轴只调默认中文，不改西文、显式指定的字体和自定义轴值。
+#{
+  let expected = (林: 630, A: none, 章: 520, 职: 450, 文: 330, 粗: 630, 宋: none, 调: 380)
+  show regex("[林A章职文粗宋调]"): it => context {
+    assert.eq(text.variations.at("wght", default: none), expected.at(it.text))
+    it
+  }
+  resume(theme: "index", data: (
+    profile: (name: [林青], role: [AI 设计师]),
+    sections: ((id: "work", title: [章节], items: ((
+      title: [职位], body: [正文 *加粗* #text(font: "Noto Serif CJK SC")[宋体] #text(variations: (wght: 380))[调节]],
+    ),)),),
+  ))
 }
 
 // 手写窄栏按标题、职务和日期、正文排列，显式指定的技能列宽优先。

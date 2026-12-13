@@ -1,5 +1,7 @@
 #import "../lib.typ": resume
 
+#let latin = (name: "source serif 4", covers: "latin-in-cjk")
+
 // 简介与姓名并排。两节同名，标题、日期和正文仍各自对齐。
 #let data = (
   profile: (
@@ -7,6 +9,7 @@
       #context {
         assert.eq(page.fill, rgb("#faf9f5"))
         assert.eq(text.fill, rgb("#141413"))
+        assert.eq(text.font, (latin, "noto serif cjk sc"))
       }
       #box[林青]<name>
     ],
@@ -16,7 +19,13 @@
       (icon: "website", content: [#box[主页]<site>]),
     ),
   ),
-  summary: [#box[专注信息设计。]<lead>],
+  summary: [
+    #context {
+      assert.eq(text.font, (latin, "lxgw neo zhisong", "noto serif cjk sc"))
+      assert.eq(text.weight, "regular")
+    }
+    #box[专注信息设计。]<lead>
+  ],
   sections: (
     (id: "skills", title: [设计], items: (
       (category: [#box[工具]<tools>], items: ([#box[Figma]<skill>],), width: 3cm),
@@ -65,7 +74,13 @@
 // 页尾空间不足时，图文标题与第一条经历一起移到下一页。
 #resume(theme: "ivory", margin: 1cm, data: (
   summary: block(height: 277mm - 68pt)[#metadata(none)<previous>],
-  sections: ((id: "experience", title: [#box[经历]<section>], items: ((
+  sections: ((id: "experience", title: [
+    #context {
+      assert.eq(text.font, ("noto sans", "noto sans cjk sc"))
+      assert.eq(text.weight, "medium")
+    }
+    #box[经历]<section>
+  ], items: ((
     title: [#box[工作室]<studio>], body: [负责展览策划。],
   ),)),),
 ))
@@ -95,4 +110,20 @@
   assert(pos(<company>).x > pos(<wide>).x + 78pt)
   assert.eq(pos(<company>).x, pos(<values>).x)
   assert(calc.abs(pos(<short>).y - pos(<values>).y) < 2pt)
+}
+
+// 旧的展示字体覆盖继续作用于姓名、导语和章名。也能在主题字典里单独指定后两项。
+#let sample(font) = [#context assert.eq(text.font, lower(font))Test]
+#for base in ("ivory", "clay") {
+  let display = "Libertinus Serif"
+  let heading = "DejaVu Sans Mono"
+  let lead = "Noto Sans"
+  for separate in (false, true) {
+    let roles = if separate { (heading-font: heading, summary-font: lead) } else { (:) }
+    resume(theme: (base: base, display-font: display, ..roles), data: (
+      profile: (name: sample(display),),
+      summary: sample(if separate { lead } else { display }),
+      sections: ((id: "work", title: sample(if separate { heading } else { display }), items: ("Job",)),),
+    ))
+  }
 }

@@ -31,9 +31,14 @@
 }
 
 #let sans = ("Noto Sans", "Noto Sans CJK SC")
+// 共享标点交给中文字体，各主题可在基础宋体之前加入导语或姓名用字。
+#let serif(..extra) = (
+  (name: "Source Serif 4", covers: "latin-in-cjk"), ..extra.pos(), "Noto Serif CJK SC",
+)
+
 #let defaults = (
   document: _document, layout: flow, header: header, entry: inline-entry, skills: skills,
-  font: sans, display-font: "Noto Serif CJK SC", size: 10.5pt,
+  font: sans, display-font: "Noto Serif CJK SC", heading-font: auto, size: 10.5pt,
   background: auto, leading: 0.79em, spacing: 0.95em, justify: false,
   margin: (x: 1.7cm, top: 1.75cm, bottom: 1.4cm), rule: auto, icons: "builtin",
   name-size: 2.7em, name-tracking: 0.14em, role-tracking: 0.05em,

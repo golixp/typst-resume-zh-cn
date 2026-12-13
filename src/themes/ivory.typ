@@ -1,4 +1,4 @@
-#import "base.typ": defaults, document, heading-block
+#import "base.typ": defaults, document, heading-block, sans, serif
 #import "../shared/components.typ": header, contact, portrait, inline-items, wrap-words
 #import "../shared/entries.typ": parts, stack, tagged
 
@@ -68,7 +68,7 @@
   if data.summary in (none, "", []) { return (render.profile)(person) }
   let lead(size) = {
     set par(leading: theme.leading * 0.84, linebreaks: "optimized")
-    text(font: theme.display-font, size: size, weight: 500, fill: theme.strong, data.summary)
+    text(font: theme.summary-font, size: size, weight: 400, fill: theme.strong, data.summary)
   }
   let stacked() = {
     (render.profile)(person)
@@ -78,7 +78,7 @@
 
   let (photo, photo-width, contacts, ..) = person
   let identity = header(theme, (..person, photo: none, contacts: ()))
-  let summary = lead(1.5em)
+  let summary = lead(1.58em)
   if photo != none {
     let width = if photo-width == auto { theme.photo-width } else { photo-width }
     summary = grid(columns: (1fr, width), column-gutter: theme.photo-gap, align: horizon,
@@ -106,7 +106,7 @@
 }
 
 #let _label(theme, title) = text(
-  font: theme.display-font, size: 1.28em, weight: 700, fill: theme.strong, tracking: 0.01em, title,
+  font: theme.heading-font, size: 1.12em, weight: 500, fill: theme.strong, tracking: 0.01em, title,
 )
 
 // 四种图形宽度不同，为它们预留相同的空间，让各节标题的首字对齐。
@@ -198,9 +198,9 @@
   ..defaults,
   accent: rgb("#141413"), secondary: rgb("#5e5d59"), rule: rgb("#dedcd1"),
   ink: rgb("#30302e"), strong: rgb("#141413"), background: rgb("#faf9f5"),
-  display-font: ("Libertinus Serif", "Noto Serif CJK SC"),
+  display-font: serif(), heading-font: sans, summary-font: serif("LXGW Neo ZhiSong"),
   margin: (x: 1.75cm, top: 2cm, bottom: 1.4cm), leading: 0.91em, spacing: 1.06em,
-  name-size: 3.55em, name-tracking: 0.105em, role-gap: 1.28, role-tracking: 0.06em, photo-gap: 2em,
+  name-size: 3.55em, name-tracking: 0.055em, role-gap: 1.28, role-tracking: 0.06em, photo-gap: 2em,
   four-contact-columns: (2, 1), contact-columns: 2.25em, contact-rows: 1.0,
   section-width: auto, side-width: 5.1em,
   decorate-icon: (theme, icon) => { icon; h(0.55em) },

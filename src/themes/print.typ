@@ -1,4 +1,4 @@
-#import "base.typ": defaults, document, flow, heading-block, sans
+#import "base.typ": defaults, document, flow, heading-block, sans, serif
 #import "../shared/components.typ": balanced-row, contact, inline-items, portrait
 #import "../shared/entries.typ": linked-title, stack
 
@@ -16,6 +16,8 @@
     }
   })
   set text(weight: 500)
+  // 静态宋体没有 800 字重。明确选用 Black，避免随字体加载顺序在 700 和 900 之间切换。
+  set strong(delta: 400)
   set list(
     marker: box(baseline: -0.22em, square(size: 0.24em, fill: theme.accent)),
     body-indent: 0.62em, spacing: theme.leading,
@@ -72,8 +74,8 @@
 }
 
 #let _section(theme, title) = {
-  let label = text(font: theme.display-font, size: 1.49em, weight: 900, fill: theme.accent, {
-    show regex("\\p{Han}+"): set text(tracking: 0.115em)
+  let label = text(font: theme.heading-font, size: 1.49em, weight: 700, fill: theme.accent, {
+    show regex("\\p{Han}+"): set text(tracking: 0.08em)
     title
   })
   heading-block(theme, layout(region => {
@@ -139,12 +141,15 @@
 }
 
 #let _entry(theme, item) = {
-  let label = layout(region => {
+  let label = {
+    // 在进入 layout 前选择黑体，测量标题和日期时就能使用实际字宽。
     set par(justify: false)
     set text(font: theme.label-font, weight: 400)
-    _title(theme, item, region.width)
-    _references(theme, item, region.width)
-  })
+    layout(region => {
+      _title(theme, item, region.width)
+      _references(theme, item, region.width)
+    })
+  }
   block(above: theme.spacing * 1.6, below: theme.spacing, stack(label, item.body, theme.spacing * 0.88))
 }
 
@@ -161,9 +166,9 @@
 #let print = (
   ..defaults,
   accent: _black, secondary: _black, ink: _black, strong: _black, rule: _black, icons: none,
-  font: "Noto Serif CJK SC", label-font: sans, size: 11pt, leading: 0.94em, spacing: 1.08em,
+  font: serif(), label-font: sans, size: 11pt, leading: 0.94em, spacing: 1.08em,
   margin: (x: 1.8cm, top: 2cm, bottom: 1.5cm),
-  name-size: 3.18em, name-tracking: 0.2em, role-tracking: 0.065em, side-width: 6.4em,
+  name-size: 3.18em, name-tracking: 0.14em, role-tracking: 0.065em, side-width: 6.4em,
   separator: theme => h(0.65em) + [·] + h(0.65em),
   document: _document, layout: _layout, header: _header, section: _section, entry: _entry, skills: _skills,
 )

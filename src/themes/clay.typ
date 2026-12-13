@@ -1,4 +1,4 @@
-#import "base.typ": defaults, document, heading-block
+#import "base.typ": defaults, document, heading-block, serif
 #import "../shared/components.typ": balanced-row, contact, inline-items, portrait
 #import "../shared/entries.typ": linked-title, stack
 
@@ -16,7 +16,7 @@
   let size = if photo == none { theme.name-size } else { theme.name-size * 0.84 }
   let display(size) = {
     set par(leading: 0.48em)
-    text(font: theme.display-font, size: size, weight: 600, fill: theme.strong, {
+    text(font: theme.display-font, size: size, weight: 500, fill: theme.strong, {
       show regex("\\p{Han}+"): set text(tracking: theme.name-tracking)
       name
     })
@@ -54,7 +54,7 @@
     if person != none { _identity(theme, person) }
     if has-lead {
       v(theme.spacing * (if has-photo { 1.04 } else { 1.5 }), weak: true)
-      set text(size: if has-photo { 1em } else { 1.09em }, weight: 500, font: theme.display-font, fill: theme.strong)
+      set text(size: if has-photo { 1em } else { 1.14em }, weight: 500, font: theme.summary-font, fill: theme.strong)
       set par(leading: 0.78em, linebreaks: "optimized")
       // 短简介跟随页头居中，换行后各行左对齐。
       block(align(start, summary))
@@ -109,9 +109,7 @@
 
 #let _section(theme, title, id: none) = {
   set par(justify: false)
-  let label = text(
-    font: theme.display-font, size: 1.53em, weight: 650, fill: theme.strong, tracking: 0.02em, title,
-  )
+  let label = text(font: theme.heading-font, size: 1.48em, weight: 600, fill: theme.strong, tracking: 0em, title)
   let row = if theme.icons == none { label } else {
     grid(columns: (auto, 1fr), column-gutter: 0.54em, align: left + horizon, _mark(theme, id), label)
   }
@@ -125,6 +123,7 @@
     _header(theme, data.profile, summary: data.summary)
   } else {
     (render.profile)(data.profile)
+    set text(font: theme.summary-font, weight: 500)
     data.summary
   }
   for group in data.sections {
@@ -143,7 +142,7 @@
 // 优先留出日期的宽度。副标题与标签按组换行，过长的标题可独占一行。
 #let _title(theme, item, width) = {
   set par(justify: false)
-  let name = linked-title(theme, item, 1.18em, weight: 600)
+  let name = linked-title(theme, item, 1.18em)
   let details = (item.subtitle, item.location).filter(value => value != none)
   let meta = if details.len() > 0 {
     text(size: 0.96em, fill: theme.secondary, details.join((theme.separator)(theme)))
@@ -195,13 +194,14 @@
   }))
 }
 
+#let _wenkai = serif("LXGW WenKai")
 #let clay = (
   ..defaults,
   accent: rgb("#ad5034"), secondary: rgb("#5e5d59"), rule: rgb("#dedcd1"),
   strong: rgb("#1f1e1d"), ink: rgb("#30302e"), background: rgb("#faf9f5"), surface: rgb("#f0eee6"),
-  display-font: ("Libertinus Serif", "Noto Serif CJK SC"),
-  leading: 0.92em, spacing: 1.05em, margin: (x: 2.05cm, top: 1.9cm, bottom: 1.6cm),
-  name-size: 3.14em, name-tracking: 0.08em, role-tracking: 0.04em, role-gap: 1.48,
+  display-font: _wenkai, heading-font: serif(), summary-font: _wenkai,
+  leading: 0.92em, spacing: 1.03em, margin: (x: 2.05cm, top: 1.9cm, bottom: 1.6cm),
+  name-size: 3.26em, name-tracking: 0.04em, role-tracking: 0.04em, role-gap: 1.48,
   contact-columns: 2.55em, side-width: 5.6em, photo-gap: 1.65em,
   tag-inset: (x: 0.58em, top: 0.27em, bottom: 0.39em),
   separator: t => h(0.68em) + box(baseline: -0.26em, circle(radius: 0.09em, fill: t.secondary.lighten(36%))) + h(0.68em),

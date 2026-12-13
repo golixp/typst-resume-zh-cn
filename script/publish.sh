@@ -81,7 +81,7 @@ awk '
   !skip
 ' README.md README_en.md > "$pkg/README.md"
 
-typst compile --package-path "$stage" -f png --pages 1 --ppi 300 \
+typst compile --font-path fonts --package-path "$stage" -f png --pages 1 --ppi 300 \
   "$pkg/template/main.typ" "$pkg/thumbnail.png"
 
 if (( force )); then rm -rf -- "$target"; fi

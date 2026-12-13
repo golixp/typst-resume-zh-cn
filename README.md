@@ -18,21 +18,21 @@
 
 ## 从源码运行
 
-安装 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC 字体。下面的命令在仓库根目录运行，适用于尚未发布到 Typst Universe 的版本。
+先安装基础字体 Noto Sans、Noto Sans CJK SC 和 Noto Serif CJK SC。要复现上面的预览，请按[各主题的字体依赖](docs/fonts.md)下载所需字体，解压到仓库根目录的 `fonts/` 下，再从仓库根目录运行以下命令。
 
 ```bash
-typst compile example.typ
-typst compile --input theme=ivory example.typ ivory.pdf
-typst compile --input theme=clay example.typ clay.pdf
-typst compile --input theme=print example.typ print.pdf
-typst compile --input theme=sidebar example.typ sidebar.pdf
-typst compile --input theme=index example.typ index.pdf
+typst compile --font-path fonts example.typ
+typst compile --font-path fonts --input theme=ivory example.typ ivory.pdf
+typst compile --font-path fonts --input theme=clay example.typ clay.pdf
+typst compile --font-path fonts --input theme=print example.typ print.pdf
+typst compile --font-path fonts --input theme=sidebar example.typ sidebar.pdf
+typst compile --font-path fonts --input theme=index example.typ index.pdf
 typst compile --font-path fonts --input theme=bloom example.typ bloom.pdf
-typst compile --root . examples/minimal.typ minimal.pdf
-typst compile --root . examples/entries.typ entries.pdf
+typst compile --font-path fonts --root . examples/minimal.typ minimal.pdf
+typst compile --font-path fonts --root . examples/entries.typ entries.pdf
 ```
 
-在 [template/content.typ](template/content.typ) 编辑简历，在 [template/main.typ](template/main.typ) 选择主题。编译时的 `--input theme=…` 参数优先。用 `typst watch example.typ` 实时预览。
+在 [template/content.typ](template/content.typ) 编辑简历，在 [template/main.typ](template/main.typ) 选择主题。编译时的 `--input theme=…` 参数优先。用 `typst watch --font-path fonts example.typ` 实时预览。
 
 [条目示例](examples/entries.typ) 展示了设计专业学生如何整理实习与项目经历、添加作品链接、把奖项写进对应项目。可以单独复制其中任意一条 `#entry(...)`。
 
@@ -43,12 +43,14 @@ typst compile --root . examples/entries.typ entries.pdf
 ```bash
 bash script/publish.sh "build/preview/$(bash script/publish.sh --package-id)"
 typst init --package-path build @preview/golixp-resume-zh-cn:0.2.0 ../my-resume
-typst compile --package-path build ../my-resume/main.typ
+typst compile --font-path fonts --package-path build ../my-resume/main.typ
 ```
 
 ## 使用 Typst 包
 
 对应版本上架后，可在 [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) 新建项目，或运行 `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`。初始化后，在 `content.typ` 编辑内容，在 `main.typ` 选择主题。
+
+Typst 包不含字体。请在本机安装所用字体，或将它们上传到网页项目。缺少主题字体时，Typst 会提示缺少的字体族，并尝试使用 Noto 系列。换字体后请检查换行和页数。
 
 ### 整份简历交给主题排版
 
@@ -134,7 +136,7 @@ typst compile --package-path build ../my-resume/main.typ
 ]
 ```
 
-默认主题用 Noto Sans 和 Noto Sans CJK SC 排正文。姓名和一级标题中的中文使用 Noto Serif CJK SC，西文使用 Typst 自带的 Libertinus Serif。若只安装了黑体，可在 `resume(...)` 中加入 `display-font: "Noto Sans CJK SC"`。
+墨青主题正文优先使用 IBM Plex Sans 和文渊黑体（WenYuan Sans SC），缺少时可回退到 Noto Sans 和 Noto Sans CJK SC。姓名和一级标题中的中文使用 Noto Serif CJK SC，西文使用 Typst 自带的 Libertinus Serif。若只安装了黑体，可在 `resume(...)` 中加入 `display-font: "Noto Sans CJK SC"`。
 
 ## 组件与配置
 
@@ -198,8 +200,8 @@ typst compile --package-path build ../my-resume/main.typ
 | `theme` | 日期位置 | 样式 |
 | --- | --- | --- |
 | `"teal"`（默认） | 左侧时间轴 | 白底、墨青宋体标题。日期与技能分类沿时间轴右对齐，正文中的加粗文字使用强调色。 |
-| `"ivory"` | 标题右侧，数字等宽 | 参考 [Anthropic 研究页](https://www.anthropic.com/research) 的配色。象牙白底、墨黑标题、暖灰分隔线。传入 `data` 时，章节标题和几何图形排在左栏。 |
-| `"clay"` | 右对齐，数字等宽 | 暖白底、宋体标题和陶土色细线图标。经历通栏排列，技术标签用浅灰底色，放不下时自动换行。 |
+| `"ivory"` | 标题右侧，数字等宽 | 参考 [Anthropic 研究页](https://www.anthropic.com/research) 的配色。象牙白底，宋体姓名与霞鹜新致宋导语搭配 Source Serif 4。传入 `data` 时，黑体章名和几何图形排在左栏。 |
+| `"clay"` | 右对齐，数字等宽 | 暖白底，霞鹜文楷姓名与简介、宋体章名和陶土色细线图标。经历通栏排列，技术标签用浅灰底色，放不下时自动换行。 |
 | `"print"` | 右对齐，数字等宽 | 黑白打印。姓名与章节标题居中，宋体正文配黑体条目标题。用线宽和留白区分层次。 |
 | `"sidebar"` | 右侧等宽日期，空间不足时移到标题下方 | 技能速览。左栏集中展示个人信息和技能，右栏展示经历和成果。项目标题统一用炭黑色，绿色 ↗ 表示整个标题均可点击。 |
 | `"index"` | 职务下方，数字等宽 | 索引。白底、黑灰无衬线字体。左侧列出职务和日期，右侧对齐公司、项目和成果。浅灰圆角底色标记可点击的联系方式。 |
@@ -209,14 +211,14 @@ typst compile --package-path build ../my-resume/main.typ
 
 ### 陶土
 
-陶土主题参考 [Claude 产品页](https://claude.com/product/overview) 的字体搭配与留白。暖灰细线分隔章节，标题旁的图标用略带弧度的轮廓保留一点手绘感。联系方式使用灰色图标。
+陶土主题参考 [Claude 产品页](https://claude.com/product/overview) 的字体搭配与留白。姓名与短简介使用 LXGW WenKai Medium，西文使用 Source Serif 4。暖灰细线分隔章节，标题旁的图标用略带弧度的轮廓保留一点手绘感。联系方式使用灰色图标。
 
 - 用 `resume(theme: "clay", data: data)` 时，章节的 `id` 决定图标。`"experience"` 或 `"work"` 用公文包，`"open-source"` 或 `"projects"` 用纸飞机，`"skills"` 用铅笔，`"education"` 用书页。其他章节和手写的一级标题用星芒。
 - 打印时可用 `background: white` 去掉底色。设置 `icons: none` 可以隐藏章节图标、联系方式图标和链接箭头，保留可点击的文字。
 
 ### 索引
 
-用 `resume(theme: "index", data: data)` 生成索引式简历。版式参考 [OpenAI 研究索引](https://openai.com/zh-Hans-CN/research/index/) 和 [ChatGPT](https://chatgpt.com/)。姓名与求职方向优先排在同一行，简介放在联系方式上方。带有 `link` 的联系方式整项可点击。
+用 `resume(theme: "index", data: data)` 生成索引式简历。版式参考 [OpenAI 研究索引](https://openai.com/zh-Hans-CN/research/index/) 和 [ChatGPT](https://chatgpt.com/)。中文使用 MiSans 可变字体，西文和数字使用 Inter。姓名与求职方向优先排在同一行，简介放在联系方式上方。带有 `link` 的联系方式整项可点击。
 
 - 左栏默认占正文宽度的 23%。把职务填在 `subtitle`，任职时间填在 `period`。短标签排在日期下方，放不下一行或省略正文时，标签移到项目标题下方。项目名称较长时，可以用 `theme: (base: "index", side-width: 21%)` 给右栏多留些空间。
 - 省略日期或版面过窄时，条目使用整行宽度。相邻经历之间的细线在换页时自动隐藏。多页简历在右下角显示当前页和总页数。
@@ -225,18 +227,18 @@ typst compile --package-path build ../my-resume/main.typ
 
 用 `resume(theme: "bloom", data: data)` 生成参考 Material Design 3 的单栏简历。提供照片后，照片会替换页头插画。章节标记按 `id` 选择，`"skills"` 用新芽，`"education"` 用书页，其他章节用花朵。设置 `icons: none` 可以隐藏插画、标记和箭头，链接仍可点击。
 
-西文和数字优先使用 [Google Sans](https://fonts.google.com/specimen/Google+Sans)，中文使用 Noto Sans CJK SC。从源码编译时，加上 `--font-path fonts` 即可加载仓库中的拉丁字形子集。Typst 包不含字体，使用时可在本机安装 Google Sans，或把字体上传到 Typst 网页项目。缺少 Google Sans 时，西文回退到 Noto Sans。
+中文姓名和章名使用霞鹜 975 圆体 SC 的 700W 字重，正文与标签使用 Noto Sans CJK SC。西文和数字优先使用 [Google Sans](https://fonts.google.com/specimen/Google+Sans)，缺少时回退到 Noto Sans。
 
 ### 技能速览
 
-用 `resume(theme: "sidebar", data: data)` 生成双栏简历。布局参考 GitHub 个人主页，左栏默认占正文宽度的 27%。建议把简短的技能关键词放在左栏，在右栏用 `tags` 标出每个项目用到的工具，再用一两句话说明成果。
+用 `resume(theme: "sidebar", data: data)` 生成双栏简历。布局参考 GitHub 个人主页，左栏默认占正文宽度的 27%。姓名、职位和章名用未来荧黑 SC 窄体，正文用 Sarasa UI SC，日期用 Sarasa Mono SC。建议把简短的技能关键词放在左栏，在右栏用 `tags` 标出每个项目用到的工具，再用一两句话说明成果。
 
 - 姓名旁的像素图案由姓名在本地生成。姓名较长、提供照片或设置 `icons: none` 时自动隐藏。用 `theme: (base: "sidebar", avatar: none)` 可以只关闭图案。
 - 用 `sidebar-sections` 指定左栏章节的 `id`，用 `sidebar-width` 调整栏宽。例如，要把教育经历也移到左栏并缩小段间距，可用 `theme: (base: "sidebar", sidebar-sections: ("skills", "education"), sidebar-width: 34%, spacing: 1em)`。
 
 ### 黑白打印
 
-用 `resume(theme: "print", data: data)` 排版。正文使用 11 pt 的 Noto Serif CJK SC，条目标题、日期和联系方式使用 Noto Sans 与 Noto Sans CJK SC。多页简历会在页脚居中显示当前页和总页数。
+用 `resume(theme: "print", data: data)` 排版。正文使用 11 pt 的 Noto Serif CJK SC 和 Source Serif 4，条目标题、日期和联系方式使用 Noto Sans 与 Noto Sans CJK SC。多页简历会在页脚居中显示当前页和总页数。
 
 - 模板的文字和线条只用黑版（K 100%），标签没有底色。照片和自定义内容保留原色，若需整份文件都为黑白，请使用灰度照片并避免自行指定彩色文字。
 - 条目标题保留 PDF 链接。简短的 HTTP 或 HTTPS 网址还会印在标题下方，省略协议前缀。过长或带查询参数、片段的地址只保留为链接。联系方式按 `content` 原样显示，建议直接写出邮箱和个人主页地址。
@@ -244,6 +246,8 @@ typst compile --package-path build ../my-resume/main.typ
 ### 编写自己的主题
 
 `theme` 也接受字典。`base` 选择基础主题，默认是 `"teal"`。优先级从高到低为 `resume` 的显式参数、主题字典、基础主题。可以把字典单独保存在 `my-theme.typ`，用 `#import "my-theme.typ": custom` 导入，无需修改包源码。
+
+主题字典中，`heading-font` 控制一级标题，`clay` 和 `ivory` 的 `summary-font` 控制短简介，`print` 的 `label-font` 控制条目标题、日期和联系方式。仅替换某一处时，例如 `theme: (base: "clay", heading-font: "Noto Sans CJK SC")`，姓名和简介保持不变。
 
 下面的示例沿用黑白打印主题的排版，将条目标题改用与姓名相同的字体。
 
@@ -279,7 +283,7 @@ typst compile --package-path build ../my-resume/main.typ
 | --- | --- |
 | `theme` | `"teal"` |
 | `accent` | `rgb("#08665f")` |
-| `font` | Noto Sans，中文回退到 Noto Sans CJK SC |
+| `font` | IBM Plex Sans 和文渊黑体，回退到 Noto Sans 和 Noto Sans CJK SC |
 | `display-font` | Libertinus Serif，中文回退到 Noto Serif CJK SC。只指定 `font` 时，姓名和一级标题跟随正文字体。 |
 | `size`、`leading`、`spacing` | `10.5pt`、`0.91em`、`1.08em`，分别控制字号、行间距、段落与组件间距 |
 | `margin` | `(x: 1.75cm, top: 2cm, bottom: 1.5cm)` |

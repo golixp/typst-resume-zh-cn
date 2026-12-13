@@ -4,7 +4,12 @@
 #let project = "https://example.org/studio"
 #let accent = rgb("#903459")
 #let check-font = context assert.eq(text.font, ("google sans", "noto sans", "noto sans cjk sc"))
+#let check-display = context {
+  assert.eq(text.font, ("google sans", "lxgw 975 yuan sc 400w", "noto sans", "noto sans cjk sc"))
+  assert.eq(text.weight, "bold")
+}
 #let check-title = context {
+  check-font
   assert.eq(text.fill, rgb("#112e5b"))
   assert.eq(text.weight, "bold")
 }
@@ -12,10 +17,10 @@
 
 // 真实链接覆盖标题，只有箭头使用强调色。日期对齐，过宽的标签移至下一行。
 #resume(theme: "bloom", accent: accent, data: (
-  profile: (name: [#check-font#box[林青]<person>], role: "设计师"),
+  profile: (name: [#check-display#box[林青]<person>], role: [#check-font 设计师]),
   summary: [#check-font#box[专注信息设计。]<intro>],
   sections: ((
-    id: "work", title: [项目经历], items: (
+    id: "work", title: [#check-display 项目经历], items: (
       (title: [#check-title#box[设计工作室]<plain>], period: [#box(width: 3cm)[2026]<year>]),
       (
         title: [#check-title#box(width: 10cm)[城市导览]<linked>], link: project,

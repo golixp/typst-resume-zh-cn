@@ -71,9 +71,17 @@
   }))
 }
 
+#let _condensed = ("Glow Sans SC", ..sans)
+
+// 仅为默认展示字体选择窄体字宽，保留自定义字体的原始宽度。
+#let _display(font, ..args) = {
+  set text(stretch: 75%) if font == _condensed
+  text(font: font, ..args)
+}
+
 #let _identity(theme, person) = {
   let (name, role, details, ..) = person
-  let display(size) = text(font: theme.display-font, size: size, weight: 900, fill: theme.strong, {
+  let display(size) = _display(theme.display-font, size: size, weight: 900, fill: theme.strong, {
     show regex("\\p{Han}+"): set text(tracking: theme.name-tracking)
     name
   })
@@ -97,7 +105,7 @@
   })
   if role != none {
     v(theme.spacing * 1.75, weak: true)
-    text(size: 1.29em, weight: 650, tracking: theme.role-tracking, fill: theme.strong, role)
+    _display(theme.display-font, size: 1.29em, weight: 600, tracking: theme.role-tracking, fill: theme.strong, role)
   }
   if details.len() > 0 {
     v(theme.spacing * 1.56, weak: true)
@@ -152,8 +160,8 @@
 })
 
 #let _section(theme, title) = {
-  let label = text(
-    font: theme.display-font, fill: theme.strong, size: 1.5em, weight: 800, tracking: 0.035em, title,
+  let label = _display(
+    theme.heading-font, fill: theme.strong, size: 1.5em, weight: 800, tracking: 0.035em, title,
   )
   heading-block(theme, layout(region => {
     set par(justify: false)
@@ -182,7 +190,7 @@
   let name = linked-title(theme, item, 1.32em)
   let width = measure(name).width
   let date = if item.period != none {
-    text(font: ("DejaVu Sans Mono", theme.font).flatten(), size: 0.92em,
+    text(font: ("Sarasa Mono SC", "DejaVu Sans Mono", theme.font).flatten(), size: 0.92em,
       fill: theme.secondary, number-width: "tabular", item.period)
   }
   let gap = theme.spacing * 0.88
@@ -238,9 +246,10 @@
   ..defaults,
   accent: rgb("#13743b"), secondary: rgb("#576370"), rule: rgb("#cbd3d9"),
   ink: rgb("#303942"), strong: rgb("#18212a"),
-  display-font: sans, size: 10pt, margin: (x: 1.52cm, top: 2.16cm, bottom: 1.64cm),
+  font: ("Sarasa UI SC", ..sans), display-font: _condensed,
+  size: 10pt, margin: (x: 1.52cm, top: 2.16cm, bottom: 1.64cm),
   leading: 1.12em, spacing: 1.3em, justify: true,
-  name-size: 3.48em, name-tracking: 0.08em, role-tracking: 0.02em,
+  name-size: 3.48em, name-tracking: 0.055em, role-tracking: 0.02em,
   side-width: 6em, sidebar-width: 27%, sidebar-sections: ("skills",), gutter: 2.45em, avatar: _avatar,
   tag-inset: (x: 0.48em, y: 0.3em), tag-lighten: 89%,
   icon-width: 1.57em, decorate-icon: (theme, icon) => box(width: theme.icon-width, icon),

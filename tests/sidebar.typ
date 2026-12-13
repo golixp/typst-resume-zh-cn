@@ -3,16 +3,24 @@
 // 有外链的标题沿用正文标题色，只有箭头使用强调色。
 #show regex("↗"): it => context [#metadata(text.fill)<arrow>#it]
 
+#let check-font(family, stretch: 100%) = context {
+  assert.eq(text.font.first(), family)
+  assert.eq(text.stretch, stretch)
+}
+
 // 标题可翻译或重名，分栏只取决于 id。未指定的章节留在主栏。
 #let data = (
-  profile: (name: [#box[Alex]<name>], contacts: ("alex@example.org",)),
-  summary: [#box[About]<summary>],
+  profile: (
+    name: [#check-font("glow sans sc", stretch: 75%)#box[Alex]<name>],
+    role: [#check-font("glow sans sc", stretch: 75%)Engineer], contacts: ("alex@example.org",),
+  ),
+  summary: [#check-font("sarasa ui sc")#box[About]<summary>],
   sections: (
     (id: "skills", title: [Skills], items: ((category: [#box[Tools]<tools>], items: ("Git",)),)),
     (id: "languages", title: [Skills], items: ((category: [#box[Languages]<languages>], items: [English]),)),
-    (id: "work", title: [Experience], items: ((
+    (id: "work", title: [#check-font("glow sans sc", stretch: 75%)Experience], items: ((
       title: [#context assert.eq(text.fill, rgb("#18212a"))#box[Team]<job>],
-      subtitle: "Engineer", location: [Shanghai], period: [#box[2025]<period>],
+      subtitle: "Engineer", location: [Shanghai], period: [#check-font("sarasa mono sc")#box[2025]<period>],
       link: "https://example.org", tags: ("Go", "Rust"),
       body: {
         for i in range(90) {
@@ -80,11 +88,11 @@
 }
 
 // 窄页按输入顺序单栏排列，显式指定技能列宽仍然生效。
-#resume(theme: theme, margin: (x: 5cm, y: 1cm), icons: none, data: (
-  profile: (name: [#box[林青]<narrow-name>]),
+#resume(theme: theme, display-font: "Noto Sans CJK SC", margin: (x: 5cm, y: 1cm), icons: none, data: (
+  profile: (name: [#context assert.eq(text.stretch, 100%)#box[林青]<narrow-name>]),
   summary: [#box[简介]<narrow-summary>],
   sections: (
-    (id: "projects", title: [项目], items: ((title: [#box[地图]<map>],),)),
+    (id: "projects", title: [#context assert.eq(text.stretch, 100%)项目], items: ((title: [#box[地图]<map>],),)),
     (id: "skills", title: [技能], items: (
       (category: [#box[绘图]<drawing>], items: [#box[GIS]<gis>], width: 2cm),
     )),

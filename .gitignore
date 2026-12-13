@@ -2,6 +2,16 @@
 .qoder
 /build/
 
+# 本地字体
+/fonts/
+*.[tT][tT][fF]
+*.[oO][tT][fF]
+*.[tT][tT][cC]
+*.[oO][tT][cC]
+*.[wW][oO][fF][fF]
+*.[wW][oO][fF][fF]2
+*.[eE][oO][tT]
+
 *.pdf
 *.PDF
 

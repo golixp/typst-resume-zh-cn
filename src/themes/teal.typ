@@ -1,4 +1,4 @@
-#import "base.typ": defaults, document, heading-block
+#import "base.typ": defaults, document, heading-block, sans
 #import "../shared/components.typ": header-block, inline-items
 #import "../shared/entries.typ": parts, tagged, stack
 
@@ -26,7 +26,7 @@
   let (name, role, details, ..) = person
   let display(size) = {
     set par(leading: 0.45em)
-    text(font: theme.display-font, size: size, weight: 800, fill: theme.strong, {
+    text(font: theme.display-font, size: size, weight: 900, fill: theme.strong, {
       show regex("\\p{Han}+"): set text(tracking: theme.name-tracking)
       name
     })
@@ -75,8 +75,8 @@
 // 长标题按实际宽度延后横线。空间不足时只保留标题。
 #let _section(theme, title) = {
   let label = text(
-    font: theme.display-font, fill: theme.accent, weight: 800,
-    size: 1.42em, tracking: 0.05em, title,
+    font: theme.heading-font, fill: theme.accent, weight: 700,
+    size: 1.42em, tracking: 0.035em, title,
   )
   heading-block(theme, layout(region => {
     let start = measure(label).width + 1em.to-absolute()
@@ -158,9 +158,10 @@
   ..defaults,
   accent: rgb("#08665f"), secondary: rgb("#50636e"),
   ink: rgb("#263640"), strong: rgb("#142e38"),
-  display-font: ("Libertinus Serif", "Noto Serif CJK SC"),
+  font: ((name: "IBM Plex Sans", covers: "latin-in-cjk"), "WenYuan Sans SC", ..sans),
+  display-font: ((name: "Libertinus Serif", covers: "latin-in-cjk"), "Noto Serif CJK SC"),
   margin: (x: 1.75cm, top: 2cm, bottom: 1.5cm), leading: 0.91em, spacing: 1.08em,
-  name-size: 3.4em, name-tracking: 0.15em, role-tracking: 0.04em,
+  name-size: 3.4em, name-tracking: 0.09em, role-tracking: 0.04em,
   role-gap: 1.25, divider-gap: 1.52, photo-gap: 2.25em,
   contact-rows: 0.96, four-contact-columns: (2, 1),
   side-width: 9.25em, gutter: 1.2em,

@@ -1,6 +1,7 @@
 #import "../lib.typ": resume
 
 #let ink = cmyk(0%, 0%, 0%, 100%)
+#let label-font = ("noto sans", "noto sans cjk sc")
 #let url = "https://example.org/scheduler"
 #let query-url = "https://example.org/?id=1"
 #let long-url = "https://example.org/" + "project/" * 12
@@ -27,18 +28,18 @@
     #context {
       assert.eq(page.fill, auto)
       assert.eq(text.size, 11pt)
-      assert.eq(text.font, "noto serif cjk sc")
+      assert.eq(text.font, ((name: "source serif 4", covers: "latin-in-cjk"), "noto serif cjk sc"))
     }
     #box(width: 4cm)[个人简介]<summary>
   ],
   sections: ((
-    id: "work", title: [工作与项目经历],
+    id: "work", title: [#context assert.eq(text.weight, "bold")工作与项目经历],
     items: (
       // 固定宽度使副标题换行，日期仍和标题同排。
       (
-        title: [#box(width: 9cm)[调度平台]<title>],
+        title: [#context assert.eq(text.font, label-font)#box(width: 9cm)[调度平台]<title>],
         subtitle: [#box(width: 6cm)[项目负责人]<role>], location: [上海],
-        period: [#box(width: 3cm)[2025–2026]<date>], link: url,
+        period: [#context assert.eq(text.font, label-font)#box(width: 3cm)[2025–2026]<date>], link: url,
         tags: ("Go", "etcd"), body: [开发 *任务队列*。],
       ),
       // 标题与日期不能并排时，日期另起一行，仍靠右。

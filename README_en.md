@@ -18,21 +18,21 @@ Requires [Typst](https://typst.app/) 0.15.0 or later.
 
 ## From source
 
-Install Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. Run these commands from the repository root. They also work before a version is available on Typst Universe.
+Install Noto Sans, Noto Sans CJK SC, and Noto Serif CJK SC. To match the previews, download the fonts for your theme from the [font guide (in Chinese)](docs/fonts.md) and extract them into `fonts/`. Run these commands from the repository root.
 
 ```bash
-typst compile example.typ
-typst compile --input theme=ivory example.typ ivory.pdf
-typst compile --input theme=clay example.typ clay.pdf
-typst compile --input theme=print example.typ print.pdf
-typst compile --input theme=sidebar example.typ sidebar.pdf
-typst compile --input theme=index example.typ index.pdf
+typst compile --font-path fonts example.typ
+typst compile --font-path fonts --input theme=ivory example.typ ivory.pdf
+typst compile --font-path fonts --input theme=clay example.typ clay.pdf
+typst compile --font-path fonts --input theme=print example.typ print.pdf
+typst compile --font-path fonts --input theme=sidebar example.typ sidebar.pdf
+typst compile --font-path fonts --input theme=index example.typ index.pdf
 typst compile --font-path fonts --input theme=bloom example.typ bloom.pdf
-typst compile --root . examples/minimal.typ minimal.pdf
-typst compile --root . examples/entries.typ entries.pdf
+typst compile --font-path fonts --root . examples/minimal.typ minimal.pdf
+typst compile --font-path fonts --root . examples/entries.typ entries.pdf
 ```
 
-Edit the resume in [template/content.typ](template/content.typ) and choose a theme in [template/main.typ](template/main.typ). The command-line option `--input theme=…` takes precedence. Run `typst watch example.typ` for a live preview.
+Edit the resume in [template/content.typ](template/content.typ) and choose a theme in [template/main.typ](template/main.typ). The command-line option `--input theme=…` takes precedence. Run `typst watch --font-path fonts example.typ` for a live preview.
 
 The [entry examples](examples/entries.typ) show how a design student can group projects under an internship, link to a portfolio project, and mention an award alongside the work that earned it. You can copy any individual `#entry(...)` into your resume.
 
@@ -43,12 +43,14 @@ To create a private resume outside this repository before publication, build a p
 ```bash
 bash script/publish.sh "build/preview/$(bash script/publish.sh --package-id)"
 typst init --package-path build @preview/golixp-resume-zh-cn:0.2.0 ../my-resume
-typst compile --package-path build ../my-resume/main.typ
+typst compile --font-path fonts --package-path build ../my-resume/main.typ
 ```
 
 ## Using the Typst package
 
 Once version 0.2.0 is available on Typst Universe, create a project in the [Typst Web App](https://typst.app/app?template=golixp-resume-zh-cn&version=0.2.0) or run `typst init @preview/golixp-resume-zh-cn:0.2.0 my-resume`. Edit your content in `content.typ` and choose a theme in `main.typ`.
+
+The Typst package contains no fonts. Install the fonts locally or upload them to your web project. When a theme font is missing, Typst warns about the family and tries the Noto fallbacks. Check line breaks and page count after switching fonts.
 
 ### Let the theme lay out the whole resume
 
@@ -134,7 +136,7 @@ I work on transaction systems and distributed scheduling. I led a team of five t
 ]
 ```
 
-Teal uses Noto Sans and Noto Sans CJK SC for body text. Names and section headings use Noto Serif CJK SC for Chinese and Typst's built-in Libertinus Serif for Latin text. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
+Teal uses IBM Plex Sans and WenYuan Sans SC for body text, with Noto Sans and Noto Sans CJK SC as fallbacks. Names and section headings use Noto Serif CJK SC for Chinese and Typst's built-in Libertinus Serif for Latin text. If you only have the sans-serif fonts, add `display-font: "Noto Sans CJK SC"` to `resume(...)`.
 
 ## Components and configuration
 
@@ -198,8 +200,8 @@ Change `theme` in `resume(...)` to update colors, headings, and date placement w
 | `theme` | Dates | Style |
 | --- | --- | --- |
 | `"teal"` (default) | Timeline on the left | Teal serif headings on white. Dates and skill categories align to the right along the timeline. Bold text uses the accent color. |
-| `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). Ink-black headings and warm gray rules on ivory. With `data`, section headings and geometric marks sit in the left column. |
-| `"clay"` | Right-aligned, tabular digits | Serif headings and clay-colored line icons on warm white. Entries use the full width. Light gray tags wrap when space is tight. |
+| `"ivory"` | Monospaced digits to the right of the title | Inspired by the [Anthropic research page](https://www.anthropic.com/research). A serif name and a large LXGW Neo ZhiSong summary paired with Source Serif 4. With `data`, sans-serif headings and geometric marks sit in the left column. |
+| `"clay"` | Right-aligned, tabular digits | LXGW WenKai for the name and summary, serif headings and clay-colored line icons on warm white. Entries use the full width. Light gray tags wrap when space is tight. |
 | `"print"` | Right-aligned, tabular digits | Centered name and section headings, serif body text and bold sans-serif entry titles. Line weight and spacing separate sections. |
 | `"sidebar"` | Monospaced dates on the right, below the title when space is tight | Skills overview. Profile and skills on the left, experience and results on the right. All project titles use charcoal. A green ↗ marks a clickable title. |
 | `"index"` | Tabular digits below the role | Black and gray sans-serif text on white. Roles and dates sit on the left, with employers, projects, and results on the right. Linked contacts have a rounded gray background. |
@@ -209,14 +211,14 @@ Explicit settings in `resume(...)` override the theme. For example, use `resume(
 
 ### Clay
 
-Clay takes its typography and spacing cues from the [Claude product page](https://claude.com/product/overview). Warm gray rules separate sections. Subtle curves give the section icons a hand-drawn feel. Contact icons use the same gray as the contact text.
+Clay takes its typography and spacing cues from the [Claude product page](https://claude.com/product/overview). Source Serif 4 complements LXGW WenKai Medium in the name and summary. Warm gray rules separate sections. Subtle curves give the section icons a hand-drawn feel. Contact icons use the same gray as the contact text.
 
 - With `resume(theme: "clay", data: data)`, each section's `id` determines its icon. Use `"experience"` or `"work"` for a briefcase, `"open-source"` or `"projects"` for a paper plane, `"skills"` for a pencil, and `"education"` for an open book. Other sections and native Typst headings use a four-pointed star.
 - Set `background: white` to remove the page tint for printing. Set `icons: none` to hide section icons, contact icons, and link arrows while keeping the text clickable.
 
 ### Index
 
-Use `resume(theme: "index", data: data)` for a layout inspired by the [OpenAI research index](https://openai.com/research/index/) and [ChatGPT](https://chatgpt.com/). Your name and target role share a line when space allows. The summary sits above your contacts. For contacts with a `link`, the entire rounded label is clickable.
+Use `resume(theme: "index", data: data)` for a layout inspired by the [OpenAI research index](https://openai.com/research/index/) and [ChatGPT](https://chatgpt.com/). Index pairs variable MiSans for Chinese with Inter for Latin text and numbers. Your name and target role share a line when space allows. The summary sits above your contacts. For contacts with a `link`, the entire rounded label is clickable.
 
 - The left column takes up 23% of the text area. Use `subtitle` for the role and `period` for the dates. Short tags sit below the dates. Tags move below the project title if they need more than one line or the entry has no body. To give long project names more room, try `theme: (base: "index", side-width: 21%)`.
 - Undated entries and entries in narrow spaces use the full width. Fine rules separate consecutive entries on the same page. Multi-page resumes show the current page and total page count at the bottom right.
@@ -225,23 +227,25 @@ Use `resume(theme: "index", data: data)` for a layout inspired by the [OpenAI re
 
 Use `resume(theme: "bloom", data: data)` for a single-column layout inspired by Material Design 3. A photo replaces the header illustration. Section IDs select the marks. The `"skills"` section uses a sprout, `"education"` an open book, and other sections a flower. Set `icons: none` to hide the illustration, marks, and arrows while keeping the links active.
 
-Bloom pairs [Google Sans](https://fonts.google.com/specimen/Google+Sans) for Latin text and numbers with Noto Sans CJK SC for Chinese. When building from source, use `--font-path fonts` to load the included Latin subset. The Typst package omits the font. Install Google Sans locally or upload it to your Typst web project to match the preview. Otherwise, Latin text falls back to Noto Sans.
+Bloom uses LXGW 975 Yuan SC 700W for Chinese names and headings, and Noto Sans CJK SC for body text and labels. Latin text and numbers use [Google Sans](https://fonts.google.com/specimen/Google+Sans) with Noto Sans as a fallback.
 
 ### Skills overview
 
-Use `resume(theme: "sidebar", data: data)` for a two-column layout inspired by GitHub profiles. The left column takes up 27% of the text area by default. Keep skill names short on the left. On the right, use `tags` to show which tools you used on each project and describe the results in a sentence or two.
+Use `resume(theme: "sidebar", data: data)` for a two-column layout inspired by GitHub profiles. The left column takes up 27% of the text area by default. Glow Sans SC Condensed sets the name, role and headings. Sarasa UI SC sets body text and Sarasa Mono SC sets dates. Keep skill names short on the left. On the right, use `tags` to show which tools you used on each project and describe the results in a sentence or two.
 
 - The theme generates a pixel pattern locally from your name. It hides the pattern if your name needs the space, you supply a photo, or you set `icons: none`. Use `theme: (base: "sidebar", avatar: none)` to hide only the pattern.
 - Use `sidebar-sections` to select section IDs for the left column and `sidebar-width` to set its width. To also move education to the left and tighten paragraph spacing, use `theme: (base: "sidebar", sidebar-sections: ("skills", "education"), sidebar-width: 34%, spacing: 1em)`.
 
 ### Black-and-white printing
 
-Use `resume(theme: "print", data: data)` for a print copy. Body text uses 11 pt Noto Serif CJK SC. Entry titles, dates and contacts use Noto Sans and Noto Sans CJK SC. On multi-page resumes, the footer shows the page number and total page count.
+Use `resume(theme: "print", data: data)` for a print copy. Body text uses 11 pt Noto Serif CJK SC and Source Serif 4. Entry titles, dates and contacts use Noto Sans and Noto Sans CJK SC. On multi-page resumes, the footer shows the page number and total page count.
 
 - The template uses black ink only (100% K) for text and rules. Tags have no background. Photos and custom content retain their colors. Use a grayscale photo and avoid color overrides for a fully black-and-white document.
 - Entry titles remain clickable in the PDF. Short HTTP and HTTPS addresses also appear below the title without the protocol prefix. Long addresses and those with a query string or fragment stay in the link only. Contacts display the supplied `content`, so spell out email and website addresses.
 
 ### Write your own theme
+
+In a theme dictionary, use `heading-font` for level-one headings. Clay and Ivory also support `summary-font` for the summary. Print uses `label-font` for entry titles, dates and contacts. To change only the headings, try `theme: (base: "clay", heading-font: "Noto Sans CJK SC")`.
 
 Pass a dictionary to `theme`. The `base` key selects a built-in theme and defaults to `"teal"`. Explicit arguments to `resume` take precedence over the dictionary, which overrides the base theme. You can save your dictionary in `my-theme.typ` and import it with `#import "my-theme.typ": custom` without editing the package.
 
@@ -279,7 +283,7 @@ Inside `layout`, call `(render.profile)(data.profile)` to place the profile and 
 | --- | --- |
 | `theme` | `"teal"` |
 | `accent` | `rgb("#08665f")` |
-| `font` | Noto Sans with Noto Sans CJK SC for Chinese |
+| `font` | IBM Plex Sans and WenYuan Sans SC, with Noto Sans and Noto Sans CJK SC as fallbacks |
 | `display-font` | Libertinus Serif with Noto Serif CJK SC for Chinese. If you set only `font`, the name and level-one headings use that same font. |
 | `size`, `leading`, `spacing` | `10.5pt` for text size, `0.91em` between lines, and `1.08em` between paragraphs and components |
 | `margin` | `(x: 1.75cm, top: 2cm, bottom: 1.5cm)` |

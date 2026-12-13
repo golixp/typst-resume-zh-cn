@@ -2,6 +2,17 @@
 #import "../shared/components.typ": balanced-row, contact, inline-items, portrait, wrap-words
 #import "../shared/entries.typ": linked-title, stack
 
+// text.font 返回小写的族名。仅对默认组合中的中文调整 MiSans VF 的字重轴，
+// 让 Inter 和回退的静态 Noto 仍按原有的 text.weight 选字。
+#let _fonts = ((name: "inter", covers: "latin-in-cjk"), "misans", ..sans.map(lower))
+#let _chinese = regex("[\\p{Han}，。！？、：；（）《》【】]+")
+#let _misans(it, bold: false) = context {
+  if text.font != _fonts or "wght" in text.variations { return it }
+  let weights = (regular: 330, medium: 450, semibold: 520, bold: 630)
+  let weight = if bold { weights.bold } else { weights.at(str(text.weight), default: none) }
+  if weight == none { it } else { text(variations: (wght: weight), it) }
+}
+
 #let _document(theme, body) = {
   set page(footer: context {
     if counter(page).final().first() > 1 {
@@ -14,6 +25,12 @@
     body-indent: 0.62em, spacing: theme.leading * 1.07,
   )
   show strong: set text(fill: theme.strong)
+  show _chinese: _misans
+  // strong 的字重增量不体现在上下文的 text.weight 中。
+  show strong: it => {
+    show _chinese: _misans.with(bold: true)
+    it
+  }
   document(theme, body)
 }
 
@@ -120,7 +137,7 @@
 }
 
 #let _section(theme, title) = {
-  let label = text(font: theme.display-font, size: 1.68em, weight: 500, fill: theme.strong, title)
+  let label = text(font: theme.heading-font, size: 1.64em, weight: 600, fill: theme.strong, title)
   heading-block(theme, label, above: 2.76, below: 1.81)
 }
 
@@ -209,9 +226,9 @@
 }
 
 #let index = (
-  ..defaults, display-font: sans,
-  margin: (x: 1.68cm, top: 1.94cm, bottom: 1.4cm), leading: 0.96em, spacing: 1.06em,
-  name-size: 3.36em, role-size: 2.2em, role-gap: 1.08,
+  ..defaults, font: _fonts, display-font: _fonts,
+  margin: (x: 1.68cm, top: 1.94cm, bottom: 1.4cm), leading: 0.96em, spacing: 1.02em,
+  name-size: 3.36em, role-size: 1.87em, role-gap: 1.08,
   accent: rgb("#1a1a1a"), ink: rgb("#262626"), strong: rgb("#111111"),
   secondary: rgb("#656565"), rule: rgb("#dedede"), surface: rgb("#f3f3f3"),
   side-width: 23%, gutter: 1.3em, contact-columns: 0.78em, icon-width: 1.52em,

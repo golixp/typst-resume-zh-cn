@@ -13,10 +13,14 @@
 )
 #let default-theme = "teal"
 
-// 同一层只指定 font 时，标题也沿用这套字体。
+// 保留原有的字体覆盖行为。只换正文或展示字体时，章名和原本随姓名排版的导语一起换。
 #let _apply(base, settings) = {
   let result = base + settings
-  if "font" in settings and "display-font" not in settings { result.display-font = settings.font }
+  if "font" in settings or "display-font" in settings {
+    if "display-font" not in settings { result.display-font = settings.font }
+    if "heading-font" not in settings { result.heading-font = result.display-font }
+    if "summary-font" in base and "summary-font" not in settings { result.summary-font = result.display-font }
+  }
   result
 }
 
@@ -33,6 +37,7 @@
   let preset = presets.at(key)
   let config = _apply(_apply(preset, custom), options.filter(value => value != auto))
   config.insert("base", preset)
+  if config.heading-font == auto { config.heading-font = config.display-font }
   if config.rule == auto { config.rule = config.accent.lighten(68%) }
   assert(config.icons in ("builtin", "nerd", none), message: "icons 需要 \"builtin\"、\"nerd\" 或 none")
   for key in ("document", "layout", "header", "section", "entry", "skills") {

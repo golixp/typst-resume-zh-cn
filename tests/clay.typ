@@ -3,11 +3,16 @@
 #let email = "mailto:lin@example.org"
 #let project = "https://example.org/studio"
 #let pos = label => locate(label).position()
+#let latin = (name: "source serif 4", covers: "latin-in-cjk")
+#let check-wenkai = context {
+  assert.eq(text.font, (latin, "lxgw wenkai", "noto serif cjk sc"))
+  assert.eq(text.weight, "medium")
+}
 
 // 短简介与姓名居中。四项联系方式放不下一行时，各列的图标对齐。
 #resume(theme: "clay", data: (
   profile: (
-    name: [#box(width: 3cm)[#box[林青]<name>]],
+    name: [#check-wenkai#box(width: 3cm)[#box[林青]<name>]],
     role: [#context assert.eq(text.fill, rgb("#ad5034"))设计师],
     contacts: (
       (icon: "email", content: [#box(width: 5cm, "lin@example.org")<mail>], link: email),
@@ -17,6 +22,7 @@
     ),
   ),
   summary: [
+    #check-wenkai
     #context {
       assert.eq(page.fill, rgb("#faf9f5"))
       assert.eq(page.background, none)
@@ -24,7 +30,7 @@
     #box(width: 3cm)[#box[专注信息设计。]<lead>]
   ],
   sections: ((
-    id: "work", title: [项目经历], items: (
+    id: "work", title: [#context assert.eq(text.font, (latin, "noto serif cjk sc"))项目经历], items: (
       (
         title: [#box[字体设计]<title>], subtitle: [设计师], link: project,
         tags: ([#box[SVG]<tag>],), period: [#box(width: 3cm)[2025]<date>],
@@ -93,7 +99,7 @@
 #metadata(none) <custom-start>
 #resume(theme: (base: "clay", header: (t, person) => [#box(person.name)<custom>]),
   data: (
-    profile: (name: "Lin"), summary: [#box[简介]<summary>],
+    profile: (name: "Lin"), summary: [#check-wenkai#box[简介]<summary>],
     sections: ids.map(id => (id: id, title: [Section], items: ("Item",))),
   ),
 )

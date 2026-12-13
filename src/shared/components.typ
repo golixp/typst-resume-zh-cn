@@ -123,7 +123,7 @@
   let identity = {
     text(
       font: theme.display-font, size: theme.name-size, tracking: theme.name-tracking,
-      weight: 800, fill: theme.strong, name,
+      weight: 900, fill: theme.strong, name,
     )
     if role != none {
       v(theme.spacing * theme.role-gap, weak: true)
