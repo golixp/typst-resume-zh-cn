@@ -10,7 +10,7 @@ description: 在本仓库准备、检查或向 typst/packages 提交 golixp-resu
 ## 本地准备
 
 1. 以 `typst.toml` 为准，同步 `template/main.typ`、两份 README 的 Web 链接、初始化命令和导入版本。检查 `template/content.typ` 只含公开示例。
-2. 使用 Python 3.11+ 和清单要求的 Typst 版本。缺少默认字体时运行 `python3 scripts/fonts.py teal`。若版式或示例有变化，按[字体说明](../../docs/fonts.md)备齐各主题字体，运行 `python3 scripts/package.py --previews` 并检查七张预览。需要 cwebp 或 ImageMagick。
+2. 使用 Python 3.11+ 和清单要求的 Typst 版本。缺少默认字体时运行 `python3 scripts/fonts.py teal`。若版式、示例或 `scripts/gallery.typ` 有变化，按[字体说明](../../docs/fonts.md)备齐各主题字体，运行 `python3 scripts/package.py --previews` 并检查七个主题的展示图和整页原图。需要 cwebp 或 ImageMagick。
 3. 在 Bash 中构建并检查本次产物。可用 [typst-package-check](https://github.com/typst/package-check) 的本机命令在 `$package` 内运行 `typst-package-check check`，或使用下面的容器。
 
 ```bash

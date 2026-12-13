@@ -33,6 +33,7 @@ FILES = [
     "src/shared/components.typ", "src/shared/entries.typ", "src/shared/icons.typ",
     "src/themes/base.typ", *(f"src/themes/{name}.typ" for name in THEMES),
 ]
+PREVIEWS = [Path("docs") / f"{name}{suffix}.webp" for name in THEMES for suffix in ("", "-cover")]
 
 
 def use_project_fonts():
@@ -54,24 +55,33 @@ def readme():
     return text
 
 
-def render(project, output, ppi, *options):
+def render(project, output, ppi, *, source="main.typ", theme=None):
+    options = ["--input", f"theme={theme}"] if theme else []
     subprocess.run([
         "typst", "compile", "--package-path", project.parent, "--pages", "1",
-        "--ppi", str(ppi), *options, project / "main.typ", output,
+        "--ppi", str(ppi), *options, project / source, output,
     ], check=True)
 
 
+def webp(png):
+    output = png.with_suffix(".webp")
+    if shutil.which("cwebp"):
+        subprocess.run(["cwebp", "-quiet", "-lossless", png, "-o", output], check=True)
+    else:
+        subprocess.run(["magick", png, "-define", "webp:lossless=true", output], check=True)
+
+
 def previews(project):
+    shutil.copyfile(ROOT / "scripts/gallery.typ", project / "gallery.typ")
     for name in THEMES:
-        png = project / f"{name}.png"
-        webp = project / f"{name}.webp"
-        render(project, png, 144, "--input", f"theme={name}")
-        if shutil.which("cwebp"):
-            subprocess.run(["cwebp", "-quiet", "-lossless", png, "-o", webp], check=True)
-        else:
-            subprocess.run(["magick", png, "-define", "webp:lossless=true", webp], check=True)
-    for name in THEMES:
-        shutil.copyfile(project / f"{name}.webp", ROOT / f"docs/{name}.webp")
+        page = project / f"{name}.png"
+        cover = project / f"{name}-cover.png"
+        render(project, page, 144, theme=name)
+        webp(page)
+        render(project, cover, 180, source="gallery.typ", theme=name)
+        webp(cover)
+    for path in PREVIEWS:
+        shutil.copyfile(project / path.name, ROOT / path)
 
 
 def build(packages: Path, *, refresh=False) -> Path:
@@ -99,8 +109,8 @@ def build(packages: Path, *, refresh=False) -> Path:
         if refresh:
             previews(project)
         (pkg / "docs").mkdir()
-        for name in THEMES:
-            shutil.copyfile(ROOT / f"docs/{name}.webp", pkg / f"docs/{name}.webp")
+        for path in PREVIEWS:
+            shutil.copyfile(ROOT / path, pkg / path)
         pkg.rename(target)
     return target
 

@@ -40,9 +40,14 @@ def check_examples(tmp):
         text = (ROOT / doc).read_text(encoding="utf-8")
         if f"]({web})" not in text or f"typst init {SPEC} " not in text:
             raise SystemExit(f"{doc} 的 Web App 链接和 typst init 应使用 {SPEC}")
-        for link in re.findall(r"\]\(([^)]+)\)", text):
+        links = re.findall(r"\]\(([^)]+)\)", text)
+        links.extend(re.findall(r'\b(?:href|src)="([^"]+)"', text))
+        for link in links:
             if not link.startswith(("https://", "#")) and not (ROOT / link).is_file():
                 raise SystemExit(f"{doc} 链接的文件不存在 {link}")
+        covers = re.findall(r'<a\s+href="docs/([^"]+)\.webp">\s*<img\s+src="docs/([^"]+)-cover\.webp"', text)
+        if sorted(covers) != sorted((name, name) for name in THEMES):
+            raise SystemExit(f"{doc} 每个主题都应有一张链接到对应整页的封面")
         samples = re.findall(r"^```typst[ \t]*\n(.*?)^```[ \t]*$", text, re.MULTILINE | re.DOTALL)
         if not samples or len(samples) != text.count("```typst"):
             raise SystemExit(f"{doc} 缺少完整的 Typst 示例")
